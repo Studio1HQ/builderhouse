@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Register your team", description: "R
 
 export default function SignupPage() {
   return (
-    <AuthShell title="Register your team." sub="The team leader registers for everyone: team details, your details, then your teammates. You choose your track later in the dashboard.">
+    <AuthShell title="Register your team." sub="The team leader registers for everyone: team details, your details, then your teammates. Tracks are chosen on hackathon day, when you submit your project.">
       <TeamSignup />
     </AuthShell>
   );

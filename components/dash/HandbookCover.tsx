@@ -26,7 +26,7 @@ const MILKY = (() => {
   return dots;
 })();
 
-function MilkyWay() {
+export function MilkyWay() {
   return (
     <svg className="hbc-milky" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <defs>

@@ -50,7 +50,7 @@ export const DOCS: Doc[] = [
     slug: "privacy-policy", title: "Privacy Policy", group: "Legal",
     summary: "How we collect and use your information.",
     sections: [
-      { h: "What we collect", list: ["Information you give us: name, email, college or organisation, role, team details and project submissions.", "Newsletter sign-ups and referral activity.", "Basic technical data such as browser type, needed to run the site securely."] },
+      { h: "What we collect", list: ["Information you give us: name, email, phone, college or organisation, GitHub and LinkedIn profiles, team details and project submissions.", "Newsletter sign-ups and referral activity.", "Basic technical data such as browser type, needed to run the site securely."] },
       { h: "How we use it", list: ["To run the hackathon: registration, communication, judging and certificates.", "To send launch updates you've subscribed to.", "To keep the platform secure and prevent abuse."] },
       { h: "Sharing", p: ["We don't sell your data. We may share limited information with judges, mentors and sponsors only where needed to run the event, and with service providers who help us operate the platform."] },
       { h: "Your choices", p: [`You can unsubscribe from emails at any time and ask us to access, correct or delete your data by contacting ${CONTACT}.`] },

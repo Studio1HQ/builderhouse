@@ -231,7 +231,7 @@ export default function TeamSignup() {
         <p>Your leader account is ready and all {size} crew members are saved. Everyone on the team gets a confirmation email.</p>
         <ol className="ts-next">
           <li><b>Check your inbox</b><span>Confirmation emails are on their way to each member.</span></li>
-          <li><b>Choose your track</b><span>Pick your track from My team in the dashboard.</span></li>
+          <li><b>Build on hackathon day</b><span>Problem statements go live on the day; pick your track when you submit your project.</span></li>
           <li><b>Stay in the loop</b><span>Announcements and support tickets live in the dashboard and on Discord.</span></li>
         </ol>
         <Link href="/dashboard" className="btn btn-primary btn-block">Open your dashboard</Link>
@@ -308,7 +308,7 @@ export default function TeamSignup() {
             <div className="ts-sum-main">
               <span className="ts-sum-k">Team</span>
               <b className="ts-sum-name">{team.team}</b>
-              <span className="ts-sum-meta">{size} members · Track chosen later in the dashboard</span>
+              <span className="ts-sum-meta">{size} members · Track chosen at submission</span>
             </div>
             <button type="button" className="ts-edit" onClick={() => setStep(0)}>Edit</button>
           </div>

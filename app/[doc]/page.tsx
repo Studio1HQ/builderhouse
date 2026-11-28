@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import PixelLogo from "@/components/PixelLogo";
 import PixelStars from "@/components/PixelStars";
+import PixelPlanet from "@/components/PixelPlanet";
+import { MilkyWay } from "@/components/dash/HandbookCover";
 import { DOCS, getDoc } from "@/lib/docs";
 
 export const dynamicParams = false; // unknown slugs → 404
@@ -14,28 +16,31 @@ export async function generateMetadata({ params }: { params: Promise<{ doc: stri
   return d ? { title: d.title, description: d.summary } : {};
 }
 
+/** Guidelines & policies: one document per page, centred, over a quiet galaxy backdrop. */
 export default async function DocPage({ params }: { params: Promise<{ doc: string }> }) {
   const doc = getDoc((await params).doc);
   if (!doc) notFound();
-  const groups = ["Guidelines", "Legal"] as const;
+  const others = DOCS.filter((d) => d.slug !== doc.slug);
   return (
     <div className="docp">
-      <div className="docp-stars"><PixelStars density={0.7} /></div>
+      <div className="docp-sky" aria-hidden="true">
+        <div className="docp-stars"><PixelStars density={0.7} /></div>
+        <div className="docp-milky"><MilkyWay /></div>
+        <div className="docp-pl docp-saturn"><PixelPlanet kind="saturn" cells={30} speed={0} tilt={-0.24} className="px" /></div>
+        <div className="docp-pl docp-jupiter"><PixelPlanet kind="jupiter" cells={34} speed={0} className="px" /></div>
+        <div className="docp-pl docp-moon"><PixelPlanet kind="moon" cells={18} speed={0} className="px" /></div>
+        <div className="docp-pl docp-mars"><PixelPlanet kind="mars" cells={12} speed={0} className="px" /></div>
+      </div>
       <header className="docp-head container">
-        <Link href="/" aria-label="Builder House home"><PixelLogo className="brand-logo" /></Link>
+        <div className="docp-brand">
+          <Link href="/" aria-label="Builder House home"><PixelLogo year className="brand-logo" /></Link>
+          <span className="docp-sep" aria-hidden="true" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <a href="https://studio1hq.com" target="_blank" rel="noopener noreferrer" aria-label="Studio1"><img src="/studio1-logo-dark.svg" alt="Studio1" className="docp-s1" /></a>
+        </div>
         <Link href="/" className="auth-back">Back to site</Link>
       </header>
-      <div className="container docp-grid">
-        <nav className="docp-nav" aria-label="Guidelines and policies">
-          {groups.map((g) => (
-            <div key={g}>
-              <span className="docp-nav-h">{g}</span>
-              {DOCS.filter((d) => d.group === g).map((d) => (
-                <Link key={d.slug} href={`/${d.slug}`} className={d.slug === doc.slug ? "on" : ""} aria-current={d.slug === doc.slug ? "page" : undefined}>{d.title}</Link>
-              ))}
-            </div>
-          ))}
-        </nav>
+      <main className="container docp-main">
         <article className="docp-body">
           <span className="docp-kicker">{doc.group}</span>
           <h1>{doc.title}</h1>
@@ -47,9 +52,13 @@ export default async function DocPage({ params }: { params: Promise<{ doc: strin
               {s.list && <ul>{s.list.map((t, i) => <li key={i}>{t}</li>)}</ul>}
             </section>
           ))}
-          <p className="docp-foot">Builder House 2027 · a hackathon by Studio1</p>
+          <nav className="docp-more" aria-label="Other guidelines and policies">
+            <span>Also read</span>
+            <div>{others.map((d) => <Link key={d.slug} href={`/${d.slug}`}>{d.title}</Link>)}</div>
+          </nav>
+          <p className="docp-foot">Builder House 2027 · Kolkata&apos;s flagship hackathon · Organized by Studio1</p>
         </article>
-      </div>
+      </main>
     </div>
   );
 }
