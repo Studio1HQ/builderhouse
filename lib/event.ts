@@ -1,5 +1,5 @@
 // All event content lives here — edit this file to update the whole site.
-// See THEME.md for the design system and section order.
+// See docs/THEME.md for the design system and section order.
 
 export const SOON = "Coming soon";
 
@@ -9,8 +9,8 @@ export const SOON = "Coming soon";
 // original chiptunes generated live in the browser (lib/chiptune.ts).
 export type Track = { title: string; src?: string; synth?: number };
 export const PLAYLIST: Track[] = [
-  { title: "Config Chase", src: "/audio/config-chase.mp3" },
-  { title: "Track 2", src: "/audio/track-2.mp3" },
+  { title: "Cornfield Chase", src: "/audio/cornfield-chase.mp3" },
+  { title: "Space Song", src: "/audio/space-song.mp3" },
   { title: "Orbit Run", synth: 0 },
   { title: "Launch Window", synth: 1 },
 ];

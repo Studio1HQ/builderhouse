@@ -83,11 +83,11 @@ Event content (dates, domains, people, sponsors, FAQ) lives in **`lib/event.ts`*
 - HMAC-signed session cookies, a middleware-gated dashboard, rate-limited APIs, security headers, and server-side release gating, so locked content is never sent to the browser.
 - Static pre-rendering and CDN caching, cached read APIs, and visibility-aware polling.
 
-See **[SCALING.md](SCALING.md)** for the production plan (Postgres, Redis, queues/Kafka, observability, load testing).
+See **[docs/SCALING.md](docs/SCALING.md)** for the production plan (Postgres, Redis, queues/Kafka, observability, load testing).
 
 ## Design system
 
-The theme, section order, art inventory, colour, type and do/don't rules are documented in **[THEME.md](THEME.md)**.
+The theme, section order, art inventory, colour, type and do/don't rules are documented in **[docs/THEME.md](docs/THEME.md)**.
 
 ## Credits
 

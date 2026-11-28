@@ -51,6 +51,7 @@ export function LoginForm() {
       <Field label="Password"><input className="field" name="password" type="password" required autoComplete="current-password" placeholder="••••••••" /></Field>
       <button className="btn btn-primary btn-block" type="submit" disabled={state === "sending"}>{state === "sending" ? "Logging in…" : "Log in"}</button>
       {state === "error" && <p className="news-msg error" role="alert">{err}</p>}
+      <p className="auth-demo">Demo mode: enter any email and password to open the dashboard.</p>
       <p className="auth-alt">New here? <Link href="/signup">Create an account</Link></p>
     </form>
   );

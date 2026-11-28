@@ -28,6 +28,7 @@ export default function PixelStars({ className, density = 1 }: { className?: str
       const r = parent.getBoundingClientRect();
       cols = Math.ceil(r.width / PX);
       rows = Math.ceil(r.height / PX);
+      if (cols < 1 || rows < 1) { stars = []; milky = null; return; }
       canvas.width = cols;
       canvas.height = rows;
       let s = 1234;
@@ -69,8 +70,13 @@ export default function PixelStars({ className, density = 1 }: { className?: str
     let nextMeteor = 3;
 
     const draw = (t: number) => {
+      // nothing to draw while the container is hidden / zero-sized (e.g. collapsed on mobile)
+      if (cols < 1 || rows < 1) return;
+      try { paint(t); } catch { /* never let a canvas glitch take the page down */ }
+    };
+    const paint = (t: number) => {
       ctx.clearRect(0, 0, cols, rows);
-      if (milky) ctx.drawImage(milky, 0, 0);
+      if (milky && milky.width > 0 && milky.height > 0) ctx.drawImage(milky, 0, 0);
 
       for (const st of stars) {
         const tw = 0.5 + 0.5 * Math.sin(t * st.sp + st.ph);
