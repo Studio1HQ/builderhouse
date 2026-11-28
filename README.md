@@ -4,6 +4,20 @@
 
 This repository holds the event website and the participant ("crew") dashboard. The whole experience is one continuous pixel-art journey from deep space down to the ground: scrolling the landing page is a descent from orbit, through the atmosphere and sky, to the grass.
 
+![Builder House 2027: hero](docs/screenshots/hero.png)
+
+---
+
+## Screenshots
+
+| Landing page | Certificates, badges & stickers |
+|---|---|
+| ![Landing page](docs/screenshots/landing.png) | ![Certificates, badges and sticker sheet](docs/screenshots/certificates-stickers.png) |
+
+| Login | Guidelines | 404 |
+|---|---|---|
+| ![Login](docs/screenshots/login.png) | ![Participant Handbook](docs/screenshots/guidelines.png) | ![404](docs/screenshots/404.png) |
+
 ---
 
 ## Highlights
