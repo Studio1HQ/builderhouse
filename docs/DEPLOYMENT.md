@@ -160,6 +160,7 @@ If the email settings are missing, signups still work. The emails are skipped an
 | `EMAIL_REPLY_TO` | `contact@studio1hq.com` |
 | `RELEASE_RESOURCES`, `RELEASE_CREDITS`, `RELEASE_PROBLEMS`, `RELEASE_SUBMISSIONS` | leave empty until you want them unlocked (see step 10) |
 | `NEXT_PUBLIC_EVENT_START`, `NEXT_PUBLIC_EVENT_END`, `NEXT_PUBLIC_EVENT_VENUE` | leave empty until the dates and venue are announced |
+| `NEXT_PUBLIC_REGISTRATION_OPEN` | leave empty while registrations are closed (landing page shows "coming soon"); set `true` on launch day and redeploy |
 
 **Do not** set `DNS_SERVERS` on Vercel. That's only for local machines whose ISP blocks Neon. Also don't set the `DEMO_EMAIL`, `DEMO_PASSWORD`, `DEMO_NAME` or `DEMO_FULLNAME` demo values in production.
 
@@ -257,6 +258,7 @@ When everything passes, delete the test team and test accounts (admin **Teams �
 
 ## 10. Going-live checklist
 
+- [ ] On launch day: `NEXT_PUBLIC_REGISTRATION_OPEN=true`, then redeploy, so Register / Log in appear on the landing page.
 - [ ] `DEMO_LOGIN=off` on the participant site (no demo login on the public site).
 - [ ] `SESSION_SECRET` and both `NEON_AUTH_COOKIE_SECRET`s set to long random values (different from your laptop's).
 - [ ] `NEXT_PUBLIC_SITE_URL` is the real address, on **both** apps.
@@ -315,6 +317,7 @@ Every push to `main` on GitHub redeploys that app automatically on Vercel.
 | `EMAIL_REPLY_TO` | No | Where replies go |
 | `RELEASE_RESOURCES`, `RELEASE_CREDITS`, `RELEASE_PROBLEMS`, `RELEASE_SUBMISSIONS` | No | Unlock times for dashboard sections; empty = locked |
 | `NEXT_PUBLIC_EVENT_START`, `NEXT_PUBLIC_EVENT_END`, `NEXT_PUBLIC_EVENT_VENUE` | No | Event details for Google results |
+| `NEXT_PUBLIC_REGISTRATION_OPEN` | No | `true` shows Register / Log in on the landing page; otherwise "coming soon". /signup and /login work either way |
 | `DNS_SERVERS` | Local only | e.g. `1.1.1.1,8.8.8.8` when your ISP's DNS refuses `*.neon.tech`. Never on Vercel |
 
 ### Admin panel (`Studio1HQ/hackathon-admin`)
@@ -342,6 +345,7 @@ Every push to `main` on GitHub redeploys that app automatically on Vercel.
 | Images in emails are broken | `NEXT_PUBLIC_SITE_URL` is wrong or missing on the app that sent it |
 | First page load after a quiet period is slow | Neon was paused (free plan); it wakes in a second or two and the app retries automatically |
 | Admin login works but you're sent back to sign in | That email isn't in `ADMIN_EMAILS` or Settings → Admin access |
+| Locally: every page shows "Internal Server Error" | The dev server is older than the code (e.g. after `npm install` or a Next.js upgrade). Stop it, delete the `.next` folder, run `npm run dev` again |
 | Locally: `getaddrinfo ENOTFOUND … neon.tech` / "Query refused" | Your ISP's DNS blocks Neon. Set `DNS_SERVERS=1.1.1.1,8.8.8.8` in `.env.local`, or change your computer's DNS to 1.1.1.1 |
 | Env var change has no effect | Vercel only reads env vars at deploy time. **Redeploy** after changing them |
 | Demo login works on the live site | `DEMO_LOGIN` isn't `off`. Set it and redeploy |

@@ -114,7 +114,7 @@ export default function SpaceRift({ className }: { className?: string }) {
     const hole = () => (h > w ? { x: w * 0.5, y: h * 0.8, r: Math.min(w, h) * 0.16 } : { x: w * 0.72, y: h * 0.5, r: Math.min(w, h) * 0.14 });
 
     const bhCv = document.createElement("canvas");
-    const BH_PX = 3; // css px per black-hole pixel
+    const BH_PX = 4; // css px per black-hole pixel (chunky, like the rest of the pixel art)
     const drawBlackHole = (t: number, fg: CanvasRenderingContext2D) => {
       const { x, y, r } = hole();
       const boost = 1 + flare * 0.8;
@@ -234,11 +234,22 @@ export default function SpaceRift({ className }: { className?: string }) {
         }
       }
       if (bhCv.width !== Math.ceil(w / BH_PX) || bhCv.height !== Math.ceil(h / BH_PX)) { bhCv.width = Math.ceil(w / BH_PX); bhCv.height = Math.ceil(h / BH_PX); }
-      const bg = bhCv.getContext("2d");
+      const bg = bhCv.getContext("2d", { willReadFrequently: true });
       if (bg) {
         bg.setTransform(1 / BH_PX, 0, 0, 1 / BH_PX, 0, 0);
         bg.clearRect(0, 0, w, h);
         drawBlackHole(t, bg);
+        // posterize: flat colour steps and hard alpha steps, so it reads as pixel art rather than a blurred render
+        const id = bg.getImageData(0, 0, bhCv.width, bhCv.height), px = id.data;
+        for (let i = 0; i < px.length; i += 4) {
+          const a = px[i + 3];
+          if (a < 18) { px[i + 3] = 0; continue; }
+          px[i] = Math.min(255, Math.round(px[i] / 40) * 40);
+          px[i + 1] = Math.min(255, Math.round(px[i + 1] / 40) * 40);
+          px[i + 2] = Math.min(255, Math.round(px[i + 2] / 40) * 40);
+          px[i + 3] = Math.min(255, Math.round(a / 64) * 64 || 64);
+        }
+        bg.putImageData(id, 0, 0);
         fg.imageSmoothingEnabled = false;
         fg.drawImage(bhCv, 0, 0, bhCv.width * BH_PX, bhCv.height * BH_PX);
       }

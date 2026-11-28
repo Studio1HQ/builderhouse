@@ -55,10 +55,10 @@
 
 /* sticker sheet v2 */
 .stk2 { display: grid; grid-template-columns: 1fr 340px; gap: 20px; align-items: start; }
-.stk2-sheet { border-radius: 14px; overflow: hidden; border: 1px solid var(--d-line); background: #231541; }
+.stk2-sheet { border-radius: 14px; overflow: hidden; border: 1px solid var(--d-line); background: #0b0b10; }
 .stk2-sheet img { width: 100%; height: auto; display: block; image-rendering: pixelated; }
 .stk2-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.stk2-grid button { aspect-ratio: 1; padding: 8px; border-radius: 12px; background: #231541; border: 2px solid transparent; cursor: pointer; display: grid; place-items: center; transition: border-color 0.2s, transform 0.2s; }
+.stk2-grid button { aspect-ratio: 1; padding: 8px; border-radius: 12px; background: #0b0b10; border: 2px solid var(--d-line); cursor: pointer; display: grid; place-items: center; transition: border-color 0.2s, transform 0.2s; }
 .stk2-grid button:hover { transform: translateY(-2px); }
 .stk2-grid button.on { border-color: #7be05a; }
 .stk2-grid img { max-width: 100%; max-height: 100%; image-rendering: pixelated; }
@@ -121,3 +121,22 @@
     -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .hbp-page:last-child { break-after: auto; page-break-after: auto; }
 }
+
+/* ---------- handbook cover: galaxy ---------- */
+.hbc-galaxy { background: radial-gradient(120% 70% at 70% 15%, #1a1446 0%, #0a0b1f 45%, #04050c 100%); }
+.hbc-milky { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.hbc-pl { position: absolute; pointer-events: none; }
+.hbc-pl canvas, .hbc-pl .px { width: 100%; height: auto; display: block; image-rendering: pixelated; }
+.hbc-saturn { width: 30%; left: -6%; top: 14%; }
+.hbc-jupiter { width: 22%; right: -5%; top: 9%; }
+.hbc-neptune { width: 9%; right: 16%; top: 40%; }
+.hbc-mars { width: 7%; left: 14%; top: 50%; }
+.hbc-moon { width: 11%; right: 9%; top: 58%; }
+.hbc-galaxy .hbc-main { margin-top: -4%; gap: 14px; }
+.hbc-galaxy .hbc-title { margin-top: 10px; }
+.hbc-galaxy .hbc-earth { z-index: 0; }
+.hbc-galaxy .hbc-foot { z-index: 2; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8); }
+/* small planets kept clear of the title block */
+.hbc-neptune { width: 8%; left: 34%; right: auto; top: 13%; }
+.hbc-mars { width: 6%; left: 9%; top: 68%; }
+.hbc-moon { width: 10%; right: 7%; top: 70%; }

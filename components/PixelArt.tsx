@@ -63,8 +63,9 @@ export function Sun({ className }: { className?: string }) {
 }
 
 const CLOUDS: { w: number; h: number; base: number; puffs: [number, number, number][] }[] = [
-  { w: 56, h: 22, base: 19, puffs: [[10, 14, 6], [19, 10, 8], [30, 8, 9.5], [41, 11, 7.5], [49, 15, 5], [25, 15, 7], [37, 15, 6.5]] },
-  { w: 40, h: 17, base: 14, puffs: [[8, 10, 5], [16, 7, 6.5], [25, 7, 6], [32, 10, 4.5], [20, 11, 5.5]] },
+  // puffs sit at least 1px below the top edge so the outline is never clipped
+  { w: 56, h: 25, base: 22, puffs: [[10, 17, 6], [19, 13, 8], [30, 11, 9.5], [41, 14, 7.5], [49, 18, 5], [25, 18, 7], [37, 18, 6.5]] },
+  { w: 40, h: 19, base: 16, puffs: [[8, 12, 5], [16, 9, 6.5], [25, 9, 6], [32, 12, 4.5], [20, 13, 5.5]] },
 ];
 const CLOUD_RAMP = ["#b6cde6", "#d3e3f3", "#eaf2fb", "#f8fbff", "#ffffff"];
 

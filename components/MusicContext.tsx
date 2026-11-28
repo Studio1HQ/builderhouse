@@ -108,6 +108,20 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
     if (PLAYLIST[idx].synth !== undefined) { synth.current?.pause(); setPlaying(false); } else audio.current?.pause();
   }, [idx]);
 
+  // autoplay the space track on arrival (unless the visitor paused it before). Browsers that allow
+  // autoplay start right away; the rest block it, and the first click / tap / key below starts it instead.
+  useEffect(() => {
+    if (store.get("bh-paused") === "1") return;
+    const id = window.setTimeout(() => {
+      if (started.current) return;
+      const a = audio.current;
+      if (PLAYLIST[idx].synth !== undefined || !a?.getAttribute("src")) return; // synth audio always needs a gesture
+      a.play().then(() => { started.current = true; }).catch(() => { /* blocked: wait for a gesture */ });
+    }, 700);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // browsers need a user gesture before sound: start on the first click / tap / key anywhere
   useEffect(() => {
     const kick = (e: Event) => {

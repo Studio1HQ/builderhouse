@@ -98,6 +98,16 @@ function Turntable({ playing, className = "", label }: { playing: boolean; class
   );
 }
 
+/** Small record in the track's own label colours (playlist). */
+function MiniCD({ label, spin }: { label?: [string, string, string]; spin: boolean }) {
+  const disc = label ? DISC.map((r) => (r.c in LABEL_KEYS ? { ...r, c: label[LABEL_KEYS[r.c]] } : r)) : DISC;
+  return (
+    <svg viewBox="4 4 27 27" shapeRendering="crispEdges" className={`mp-cd${spin ? " is-spinning" : ""}`} aria-hidden="true">
+      <g className="mp-cd-disc" style={{ transformOrigin: "17.5px 17.5px" }}><Rects px={disc} /></g>
+    </svg>
+  );
+}
+
 const fmt = (s: number) => (isFinite(s) && s > 0 ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}` : "0:00");
 
 /** Turntable player UI. Playback state lives in MusicProvider (root layout), so it continues across pages. */
@@ -105,6 +115,8 @@ export default function MusicPlayer() {
   const m = useMusic();
   const root = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
+  const [swapping, setSwapping] = useState(false);
+  const deck = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!open) return;
     const close = (e: Event) => { if (!root.current?.contains(e.target as Node)) setOpen(false); };
@@ -115,6 +127,37 @@ export default function MusicPlayer() {
   }, [open]);
   if (!m) return null;
   const { idx, track, isSynth, playing, muted, volume, time, progress, availState, toggle, go, pick, setMute, onVol, seek } = m;
+
+  // pick a record: it pops out of the list, flies onto the turntable, lands and starts playing
+  const choose = (i: number, from: HTMLElement | null) => {
+    if (swapping) return;
+    if (i === idx) { toggle(); return; }
+    const src = from?.querySelector(".mp-cd")?.getBoundingClientRect();
+    const dk = deck.current?.querySelector("svg")?.getBoundingClientRect();
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!src || !dk || reduce || typeof Element.prototype.animate !== "function") { pick(i); return; }
+    // target: the platter centre of the deck (viewBox 48×34, disc centre 17.5,17.5, diameter ~27)
+    const size = (dk.width * 27) / 48;
+    const tx = dk.left + (dk.width * 17.5) / 48 - size / 2, ty = dk.top + (dk.height * 17.5) / 34 - size / 2;
+    const fly = from!.querySelector(".mp-cd")!.cloneNode(true) as SVGElement;
+    fly.setAttribute("class", "mp-cd mp-cd-fly");
+    Object.assign(fly.style, { left: `${src.left}px`, top: `${src.top}px`, width: `${src.width}px`, height: `${src.height}px` });
+    document.body.appendChild(fly);
+    setSwapping(true);
+    const k = size / src.width, dx = tx - src.left, dy = ty - src.top;
+    const a = fly.animate([
+      { transform: "translate(0, 0) scale(1) rotate(0deg)", offset: 0 },
+      { transform: "translate(-4px, -18px) scale(1.5) rotate(-40deg)", offset: 0.28, easing: "cubic-bezier(.3,0,.2,1)" },
+      { transform: `translate(${dx * 0.55}px, ${dy * 0.55 - 34}px) scale(${(1.5 + k) / 2}) rotate(220deg)`, offset: 0.62 },
+      { transform: `translate(${dx}px, ${dy}px) scale(${k * 1.06}) rotate(470deg)`, offset: 0.9 },
+      { transform: `translate(${dx}px, ${dy}px) scale(${k}) rotate(540deg)`, offset: 1 },
+    ], { duration: 760, easing: "ease-in-out", fill: "forwards" });
+    a.onfinish = () => {
+      pick(i);
+      requestAnimationFrame(() => { fly.remove(); setSwapping(false); });
+      deck.current?.animate([{ transform: "scale(1)" }, { transform: "scale(1.035)" }, { transform: "scale(1)" }], { duration: 260, easing: "ease-out" });
+    };
+  };
 
   const SEG = 32;
   return (
@@ -129,7 +172,7 @@ export default function MusicPlayer() {
       {open && (
         <div className="mp-panel" role="dialog" aria-label="Music player">
           <div className="mp-head">
-            <button type="button" className="mp-deck" onClick={toggle} aria-label={playing ? "Pause" : "Play"}>
+            <button type="button" ref={deck} className={`mp-deck${swapping ? " is-swapping" : ""}`} onClick={toggle} aria-label={playing ? "Pause" : "Play"}>
               <Turntable playing={playing} className="tt-deck" label={track.label} />
             </button>
             <div className="mp-info">
@@ -160,9 +203,10 @@ export default function MusicPlayer() {
           <ol className="mp-list">
             {PLAYLIST.map((t, i) => (
               <li key={t.title}>
-                <button type="button" className={i === idx ? "on" : ""} disabled={!availState[i]} onClick={() => pick(i)}>
-                  <span className="mp-n">{String(i + 1).padStart(2, "0")}</span>
-                  <span className="mp-tn">{t.title}</span>
+                <button type="button" className={i === idx ? "on" : ""} disabled={!availState[i]} onClick={(e) => choose(i, e.currentTarget)}
+                  aria-label={`${t.title}${t.artist ? ` by ${t.artist}` : ""}${i === idx ? (playing ? " (playing)" : " (paused)") : ""}`}>
+                  <MiniCD label={t.label} spin={i === idx && playing} />
+                  <span className="mp-tt"><span className="mp-tn">{t.title}</span>{t.artist && <span className="mp-ta">{t.artist}</span>}</span>
                   {!availState[i] && <span className="mp-miss">Not added</span>}
                   {i === idx && playing && <span className="mp-eq sm" aria-hidden="true"><i /><i /><i /></span>}
                 </button>

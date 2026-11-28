@@ -20,6 +20,7 @@ import {
   BlackHole, Bird, Bush, Helicopter, Plane, CardFx, Cyclist, Hills, Person, PixelIcon, Pine, Rocket, Silhouette, Tree,
 } from "@/components/Sprites";
 import { EVENT, SOON } from "@/lib/event";
+import { REGISTRATION_OPEN } from "@/lib/launch";
 import { DOCS } from "@/lib/docs";
 
 // mosaic colour per domain: AI orange, Web3 violet, Cybersecurity green, Open Build pink
@@ -85,6 +86,16 @@ function PeopleGrid({ people, light = false, offset = 0, label }: { people: { na
   );
 }
 
+/** Pixel padlock for the locked "coming soon" buttons. */
+function LockGlyph() {
+  return (
+    <svg className="lock-glyph" viewBox="0 0 7 8" shapeRendering="crispEdges" aria-hidden="true">
+      <path d="M2 0h3v1H2zM1 1h1v2H1zM5 1h1v2H5zM0 3h7v5H0z" fill="currentColor" />
+      <path d="M3 5h1v1H3z" fill="#0b1020" />
+    </svg>
+  );
+}
+
 export default function Home() {
   return (
     <>
@@ -102,8 +113,14 @@ export default function Home() {
           </nav>
           <div className="nav-right">
             <MusicPlayer />
-            <Link href="/login" className="nav-login">Log in</Link>
-            <Link href="/signup" className="btn btn-primary btn-sm">Register</Link>
+            {REGISTRATION_OPEN ? (
+              <>
+                <Link href="/login" className="nav-login">Log in</Link>
+                <Link href="/signup" className="btn btn-primary btn-sm">Register</Link>
+              </>
+            ) : (
+              <span className="btn btn-sm btn-soon" aria-disabled="true"><LockGlyph />Register · Soon</span>
+            )}
           </div>
         </div>
       </header>
@@ -137,7 +154,9 @@ export default function Home() {
             </div>
             <p className="hero-lede">A two-stage hackathon for people who ship. Prototype online for 48 hours, then build it for real at a 12-hour in-person finale across AI, Web3, Cybersecurity, FinTech and more.</p>
             <div className="hero-cta">
-              <Link href="/signup" className="btn btn-primary">Register now</Link>
+              {REGISTRATION_OPEN
+                ? <Link href="/signup" className="btn btn-primary">Register now</Link>
+                : <span className="btn btn-soon" aria-disabled="true"><LockGlyph />Registrations coming soon</span>}
               <a href="#about" className="btn btn-glass">Explore</a>
             </div>
           </div>

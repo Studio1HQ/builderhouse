@@ -91,11 +91,22 @@ export default function PixelLogo({ className, variant = "inline", assemble = fa
   const lines = stacked ? ["BUILDER", "HOUSE 2027"] : [year ? "BUILDER HOUSE 2027" : "BUILDER HOUSE"];
   const W = tx + Math.max(...lines.map(textWidth));
   const ys = stacked ? [4, 14] : [3];
-  const runs = lines.flatMap((l, i) => textRuns(l, tx, ys[i]));
+  // text runs tagged with their letter index, so the preloader can type whole letters (never half-drawn glyphs)
+  let k = 0;
+  const runs = lines.flatMap((l, i) => {
+    let x = tx;
+    return [...l].flatMap((ch) => {
+      const rs = textRuns(ch, x, ys[i]).map((r) => ({ ...r, k }));
+      x += GLYPHS[ch][0].length + 1;
+      if (ch !== " ") k++;
+      return rs;
+    });
+  });
+  const letter = (n: number) => (assemble ? { className: "asm", style: { animationDelay: `${250 + n * 55}ms` } } : {});
   return (
     <svg className={className} viewBox={`0 0 ${W} ${S}`} shapeRendering="crispEdges" role="img" aria-label="Builder House 2027">
       {em.map((p, i) => <rect key={`e${i}`} x={p.x} y={p.y} width={1.02} height={1.02} fill="currentColor" {...asm(p.x, p.y)} />)}
-      {runs.map((r, i) => <rect key={`t${i}`} x={r.x} y={r.y} width={r.w + 0.02} height={1.02} fill="currentColor" {...asm(r.x + 40, r.y)} />)}
+      {runs.map((r, i) => <rect key={`t${i}`} x={r.x} y={r.y} width={r.w + 0.02} height={1.02} fill="currentColor" {...letter(r.k)} />)}
     </svg>
   );
 }
