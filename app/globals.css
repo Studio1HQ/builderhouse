@@ -2273,3 +2273,11 @@ button.slot-lever:focus-visible { outline: 2px solid #ffd34d; }
 
 /* timeline cards: mostly solid so the starfield doesn't show through */
 .tl-item .tl-card, .tl-item > .glass { background: linear-gradient(180deg, rgba(20, 22, 30, 0.94), rgba(11, 12, 18, 0.96)) !important; }
+
+/* neutral grey tint (not blue) for the machine and perk cards */
+.slot-cab { background: #141418; }
+.slot-head { background: #0b0b0e; }
+.slot-reels { background: linear-gradient(180deg, #030304, #0e0e12); box-shadow: inset 0 calc(var(--u) * 3) calc(var(--u) * 4) rgba(0, 0, 0, 0.9), inset calc(var(--u) * 2) 0 calc(var(--u) * 3) rgba(0, 0, 0, 0.6), inset calc(var(--u) * -2) 0 calc(var(--u) * 3) rgba(0, 0, 0, 0.6), inset 0 calc(var(--u) * -1) 0 rgba(255, 214, 102, 0.35), 0 0 0 var(--u) #0b0b0e; }
+.slot-tray { background: linear-gradient(180deg, #050506, #1c1c22) !important; }
+.pp-perks li { background: linear-gradient(180deg, #1e1e24, #111115); }
+.pp-perk-ico { background: linear-gradient(180deg, #030304, #0e0e12); box-shadow: inset 0 4px 6px rgba(0, 0, 0, 0.9), inset 0 -2px 0 color-mix(in srgb, var(--pc) 45%, transparent), 0 0 0 2px #0b0b0e; }
