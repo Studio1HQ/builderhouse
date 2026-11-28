@@ -3,7 +3,6 @@
 import { useEffect, useRef } from "react";
 import PixelLogo, { textRuns, textWidth } from "@/components/PixelLogo";
 import PixelPlanet from "@/components/PixelPlanet";
-import PixelStars from "@/components/PixelStars";
 
 /**
  * Social media artwork (rendered at exact pixel sizes by scripts/render-socials.mjs).
@@ -222,7 +221,7 @@ export default function SocialArt({ format }: { format: Format }) {
   const t = L.text;
   return (
     <div className={`sx sx-${format}`} style={{ width: w, height: h }}>
-      <div className="sx-stars"><PixelStars density={1.3} /></div>
+      <MilkyWay w={w} h={h} className="sxm-milky" />
       <div className="sx-sun" style={{ left: L.sun.x * w, top: L.sun.y * h, width: L.sun.d * s * 1.2 }}><PixelSun cells={Math.round((L.sun.d * s) / 4)} className="sx-px" /></div>
       {L.bodies.map((b) => (
         <div key={b.kind} className="sx-body" style={{ left: b.x * w, top: b.y * h, width: b.d * s * (b.kind === "saturn" ? 1.9 : 1) }}>
