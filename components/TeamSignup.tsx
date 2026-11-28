@@ -14,6 +14,10 @@ type Team = { team: string; size: number; domain: string; org: string; city: str
 const EMPTY: Person = { name: "", email: "", phone: "", github: "", linkedin: "", role: "" };
 const ROLES = ["Developer", "Designer", "Product", "ML / Data", "Other"];
 
+export function ReqStar() {
+  return <Star />;
+}
+
 function Star() {
   return (
     <svg className="req-star" viewBox="0 0 5 5" shapeRendering="crispEdges" aria-hidden="true">

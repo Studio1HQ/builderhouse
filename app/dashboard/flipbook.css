@@ -68,3 +68,56 @@
 .stk-side { min-width: 0; }
 .stk2-grid button { min-width: 0; overflow: hidden; }
 .stk2-grid img { width: 100%; height: 100%; object-fit: contain; }
+
+/* ---------- handbook v2: cover art, logos, PDF ---------- */
+.fb-toc { display: flex; gap: 10px; }
+.fb-toc .fb-select { flex: 1; min-width: 0; }
+.fb-pdf { height: 42px; flex: none; }
+.fb-stage { touch-action: pan-y; }
+.fb-book { width: min(600px, 100%); }
+.fb-cover, .fb-back { padding: 0; overflow: hidden; }
+.hbc { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: clamp(20px, 5%, 40px);
+  background: radial-gradient(120% 70% at 50% 100%, #0d2a5c 0%, #070a18 45%, #030409 100%); color: #fff; overflow: hidden; text-align: center; }
+.hbc-stars { position: absolute; inset: 0; pointer-events: none; }
+.hbc-stars i { position: absolute; left: 0; top: 0; width: 2px; height: 2px; background: transparent; }
+.hbc-stars .a { box-shadow: 34px 40px #fff, 120px 22px rgba(255,255,255,.6), 210px 70px #fff, 300px 30px rgba(255,255,255,.5), 380px 90px #fff, 460px 50px rgba(255,255,255,.7), 520px 120px #fff, 60px 160px rgba(255,255,255,.5), 150px 220px #fff, 250px 180px rgba(255,255,255,.6), 340px 240px #fff, 430px 200px rgba(255,255,255,.5), 500px 260px #fff, 80px 300px rgba(255,255,255,.6), 560px 330px #fff, 20px 380px rgba(255,255,255,.5); }
+.hbc-stars .b { width: 3px; height: 3px; box-shadow: 90px 110px #cfe3ff, 270px 130px #fff, 410px 160px #ffe9a8, 180px 340px #fff, 470px 380px #cfe3ff; animation: hbcTw 3.4s ease-in-out infinite; }
+.hbc-stars .c { box-shadow: 140px 70px rgba(255,255,255,.4), 330px 110px rgba(255,255,255,.4), 520px 210px rgba(255,255,255,.4), 40px 250px rgba(255,255,255,.4), 300px 300px rgba(255,255,255,.4); animation: hbcTw 4.6s ease-in-out infinite -2s; }
+@keyframes hbcTw { 50% { opacity: 0.35; } }
+.hbc-top { position: relative; display: flex; justify-content: space-between; }
+.hbc-kicker { font-size: 10px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(255, 255, 255, 0.55); }
+.hbc-main { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: -8%; }
+.hbc-logo { width: 72%; height: auto; color: #fff; }
+.hbc-logo-sm { width: 70%; height: auto; color: #fff; }
+.hbc-rule { width: 48px; height: 3px; background: #7be05a; margin: 8px 0 2px; }
+.hbc-title { font-size: clamp(22px, 4.4vw, 34px); font-weight: 700; letter-spacing: -0.035em; }
+.hbc-title-sm { font-size: clamp(18px, 3.4vw, 24px); margin-top: 10px; }
+.hbc-sub { font-size: clamp(12px, 2vw, 14px); color: rgba(255, 255, 255, 0.65); max-width: 30ch; }
+.hbc-earth { position: absolute; left: 50%; bottom: -58%; width: 125%; transform: translateX(-50%); pointer-events: none; }
+.hbc-earth canvas, .hbc-earth .px { width: 100%; height: auto; display: block; image-rendering: pixelated; }
+.hbc-foot { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 10px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(255, 255, 255, 0.7); }
+.hbc-s1 { height: 22px; width: auto; }
+.hbc-back { background: radial-gradient(120% 80% at 50% 0%, #0d2a5c 0%, #070a18 50%, #030409 100%); justify-content: center; gap: 40px; }
+.hbc-back .hbc-main { margin-top: 0; }
+.fb-run { align-items: center; }
+.fb-run-logo { height: 12px; width: auto; color: #1a1712; }
+.fb-run-s1 { height: 14px; width: auto; opacity: 0.85; }
+@media (max-width: 600px) { .fb-toc { flex-direction: column; } .fb-pdf { width: 100%; } .fb-book { aspect-ratio: 1 / 1.45; } .hbc-s1 { height: 18px; } }
+
+/* ---------- handbook print / PDF ---------- */
+.hbp { display: flex; flex-direction: column; align-items: center; gap: 24px; }
+.hbp-note { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size: 14px; color: var(--d-muted); }
+.hbp-page { position: relative; width: min(794px, 100%); aspect-ratio: 210 / 297; overflow: hidden; border-radius: 6px; background: #f4efe4; }
+.hbp-dark { background: #030409; }
+.hbp-inner { position: absolute; inset: 0; border-radius: 0; overflow: visible; padding: 56px 64px 72px; }
+@page { size: A4; margin: 0; }
+@media print {
+  html.hb-printing, html.hb-printing body { background: #fff !important; }
+  html.hb-printing .ds-side, html.hb-printing .ds-top, html.hb-printing .no-print, html.hb-printing .mp { display: none !important; }
+  html.hb-printing .ds { display: block !important; min-height: 0 !important; }
+  html.hb-printing .ds-main { padding: 0 !important; margin: 0 !important; }
+  .hbp { gap: 0; }
+  .hbp-page { width: 210mm; height: 297mm; aspect-ratio: auto; border-radius: 0; break-after: page; page-break-after: always;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .hbp-page:last-child { break-after: auto; page-break-after: auto; }
+}

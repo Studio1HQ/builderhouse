@@ -478,3 +478,31 @@ a.rcard:hover { border-color: var(--d-line-2); transform: translateY(-2px); }
 
 .ds-mail { width: 22px; height: auto; image-rendering: pixelated; transition: transform 0.2s var(--ease, ease); }
 .ds-icon-btn:hover .ds-mail { transform: translateY(-1px) rotate(-4deg); }
+
+/* timeline v2: grid rows — node column, text, pill; the dotted rail runs through node centres */
+.dtl { padding: 0 4px; }
+.dtl::before { content: none; }
+.dtl li { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; column-gap: 16px; padding: 16px 0; }
+.dtl li::before { content: ""; position: absolute; left: 13px; top: 0; bottom: 0; width: 2px;
+  background: repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.22) 0 4px, transparent 4px 8px); }
+.dtl li:first-child::before { top: 50%; }
+.dtl li:last-child::before { bottom: 50%; }
+.dtl .dtl-node { position: relative; left: auto; top: auto; margin: 0 auto; z-index: 1; width: 14px; height: 14px; box-sizing: border-box;
+  background: #17171d; border: 2px solid rgba(255, 255, 255, 0.35); box-shadow: 0 0 0 4px var(--d-card, #111116); }
+.dtl li.now .dtl-node { background: var(--d-green); border-color: var(--d-green); }
+.dtl li > div { gap: 3px; }
+.dtl-lg li { padding: 20px 0; }
+
+/* top-bar inbox: just the envelope, no button chrome, no hover motion */
+.ds-icon-btn:has(.ds-mail) { width: auto; height: auto; padding: 4px; background: none; border: 0; border-radius: 0; }
+.ds-icon-btn:has(.ds-mail):hover { border: 0; }
+.ds-icon-btn:hover .ds-mail { transform: none; }
+.ds-mail { transition: none; width: 26px; }
+.ds-icon-btn:has(.ds-mail) .ds-badge { top: -6px; right: -8px; }
+.pb-glyph { width: 26px; height: 26px; image-rendering: pixelated; }
+.pb-ico .pb-glyph { width: 26px; }
+.f-opt { margin-left: 6px; font-size: 10px; letter-spacing: 0.08em; color: var(--d-muted); text-transform: uppercase; opacity: 0.8; }
+
+.dtl li { grid-template-columns: 28px 36px minmax(0, 1fr) auto; }
+.dtl-ico { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 9px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--d-line); }
+.dtl-glyph { width: 20px; height: 20px; image-rendering: pixelated; }

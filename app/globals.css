@@ -1864,3 +1864,34 @@ html[data-alt="light"] .alt-marker::before { background: #1a7fe8; box-shadow: 0 
 @media (max-width: 700px) { .plane-px { width: 64px; } .heli { width: 52px; } }
 .fly-plane { top: 70px; }
 .fly-heli { top: 96px; }
+
+/* engraved hole v2 */
+.hole-cv { filter: none; }
+.hole-pix { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+.hole-inner { position: absolute; inset: 40px; border-radius: 34px; overflow: hidden; }
+.hole-inner::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  box-shadow: inset 0 26px 40px -12px #000, inset 0 0 36px 6px rgba(0, 0, 0, 0.9); }
+.hole-fine { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hole-bh { min-height: 1px; }
+.btn-airlock { height: 52px; padding: 0 26px; flex: none; border: 0; border-radius: 12px; cursor: pointer;
+  font: inherit; font-size: 15px; font-weight: 600; color: #05060a; background: #fff;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.4) inset, 0 8px 24px -10px rgba(255, 255, 255, 0.35); transition: transform 0.15s, background 0.2s; }
+.btn-airlock:hover { background: #e9edf5; }
+.btn-airlock:active { transform: translateY(1px); }
+.btn-airlock:disabled { opacity: 0.75; cursor: default; }
+@media (max-width: 560px) { .btn-airlock { width: 100%; } }
+.f-l .req-star { margin-left: 4px; }
+
+/* timeline stage glyphs */
+.tl-card { align-items: center; gap: 18px; }
+.tl-ico { display: grid; place-items: center; width: 52px; height: 52px; flex: none; border-radius: 12px; }
+.tl-glyph { width: 28px; height: 28px; image-rendering: pixelated; }
+.tl-txt { flex: 1; min-width: 0; }
+@media (max-width: 600px) { .tl-ico { width: 42px; height: 42px; } .tl-glyph { width: 22px; height: 22px; } }
+/* crew pass: designation tag + team line */
+.p2-lvl { padding: 2px 8px; border: 2px solid currentColor; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; opacity: 1; }
+.p2-team { display: flex; align-items: baseline; gap: 8px; font-size: 14px; font-weight: 700; margin-top: -2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.p2-team span { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.7; }
+.p2-foot { justify-content: space-between; }
+.hole-inner { inset: 50px; border-radius: 90px / 70px; }
+@media (max-width: 960px) { .hole-inner { inset: 44px; border-radius: 60px; } }

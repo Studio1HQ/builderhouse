@@ -1,14 +1,13 @@
 "use client";
 
-import { useState } from "react";
-import BlackHoleLoop from "@/components/BlackHoleLoop";
+import { useRef, useState } from "react";
 
 /** Email-only launch-updates signup. Posts to /api/newsletter. */
 export default function Newsletter() {
   const [email, setEmail] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "done" | "error">("idle");
   const [msg, setMsg] = useState("");
-  const [hot, setHot] = useState(false);
+  const btn = useRef<HTMLButtonElement>(null);
 
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -23,6 +22,9 @@ export default function Newsletter() {
       const data = await res.json();
       if (!res.ok || !data.ok) throw new Error(data.error || "Something went wrong.");
       setState("done");
+      // send the mail into the black hole (SpaceRift listens for this)
+      const b = btn.current?.getBoundingClientRect();
+      window.dispatchEvent(new CustomEvent("bh-absorb", { detail: b ? { x: b.left + b.width / 2, y: b.top + b.height / 2 } : undefined }));
       setMsg(data.already ? "You're already on the list." : "You're in. Launch updates are headed your way.");
       setEmail("");
     } catch (err) {
@@ -39,9 +41,8 @@ export default function Newsletter() {
           id="news-email" className="field news-field" type="email" required autoComplete="email" placeholder="you@domain.com"
           value={email} onChange={(e) => setEmail(e.target.value)} aria-invalid={state === "error"}
         />
-        <button className="btn-portal" type="submit" disabled={state === "sending"} onPointerEnter={() => setHot(true)} onPointerLeave={() => setHot(false)}>
-          <BlackHoleLoop className="bp-space" fast={hot || state === "sending"} />
-          <span className="bp-label">{state === "sending" ? "Opening…" : "Enter the airlock"}</span>
+        <button ref={btn} className="btn-airlock" type="submit" disabled={state === "sending"}>
+          {state === "sending" ? "Sending…" : state === "done" ? "You're in" : "Enter the airlock"}
         </button>
       </div>
       <input type="text" name="company" tabIndex={-1} autoComplete="off" className="hp" aria-hidden="true" />

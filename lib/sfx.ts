@@ -88,3 +88,43 @@ export function playDeck(on = true) {
     /* audio unavailable */
   }
 }
+
+/** Paper page-turn: a soft swish (band-passed noise sweeping up) ending in a light flap. */
+export function playPageTurn() {
+  try {
+    const ctx = getCtx();
+    const t = ctx.currentTime + 0.005, dur = 0.42;
+    const len = Math.floor(ctx.sampleRate * dur);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      const p = i / len;
+      const env = Math.sin(Math.PI * Math.min(1, p * 1.15)) ** 1.6;      // swell then fade
+      const flutter = 0.75 + 0.25 * Math.sin(p * 90 + Math.sin(p * 13) * 4); // paper flutter
+      d[i] = (Math.random() * 2 - 1) * env * flutter;
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const bp = ctx.createBiquadFilter();
+    bp.type = "bandpass"; bp.Q.value = 0.9;
+    bp.frequency.setValueAtTime(900, t);
+    bp.frequency.exponentialRampToValueAtTime(3600, t + dur * 0.7);
+    const hp = ctx.createBiquadFilter();
+    hp.type = "highpass"; hp.frequency.value = 400;
+    const g = ctx.createGain(); g.gain.value = 0.32;
+    src.connect(bp).connect(hp).connect(g).connect(ctx.destination);
+    src.start(t);
+    // the flap as the page lands
+    const len2 = Math.floor(ctx.sampleRate * 0.05);
+    const b2 = ctx.createBuffer(1, len2, ctx.sampleRate);
+    const d2 = b2.getChannelData(0);
+    for (let i = 0; i < len2; i++) d2[i] = (Math.random() * 2 - 1) * (1 - i / len2) ** 3;
+    const s2 = ctx.createBufferSource(); s2.buffer = b2;
+    const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 1800;
+    const g2 = ctx.createGain(); g2.gain.value = 0.28;
+    s2.connect(lp).connect(g2).connect(ctx.destination);
+    s2.start(t + dur * 0.82);
+  } catch {
+    /* audio unavailable */
+  }
+}

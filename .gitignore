@@ -9,4 +9,3 @@ data/
 !.env.example
 
 # licensed/copyrighted music stays local
-public/audio/*.mp3

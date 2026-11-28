@@ -5,7 +5,8 @@ import ScrollFX from "@/components/ScrollFX";
 import PrizeCounter from "@/components/PrizeCounter";
 import JsonLd from "@/components/JsonLd";
 import SpaceRift from "@/components/SpaceRift";
-import TrackGlyph from "@/components/TrackGlyph";
+import TrackGlyph, { TRACK_COLORS } from "@/components/TrackGlyph";
+import StageGlyph, { STAGE_COLORS } from "@/components/StageGlyph";
 import { LiveAstronaut, LiveSatellite } from "@/components/LiveSprites";
 import Preloader from "@/components/Preloader";
 import Reveal from "@/components/Reveal";
@@ -21,7 +22,6 @@ import { EVENT, SOON } from "@/lib/event";
 import { DOCS } from "@/lib/docs";
 
 // mosaic colour per domain: AI orange, Web3 violet, Cybersecurity green, Open Build pink
-const TRACK_COLORS = ["#ff7a2f", "#5bc0ff", "#2fbf5b", "#ffd21f", "#7be05a", "#4d7cff"];
 
 const NAV = [
   ["About", "#about"],
@@ -197,7 +197,8 @@ export default function Home() {
                 <Reveal key={t.title} delay={i * 90} className="tl-item">
                   <span className="tl-node" aria-hidden="true" />
                   <div className="glass tl-card">
-                    <div>
+                    <span className="tl-ico" style={{ boxShadow: `inset 0 0 0 1px ${STAGE_COLORS[i]}55`, background: `${STAGE_COLORS[i]}14` }}><StageGlyph i={i} className="tl-glyph" /></span>
+                    <div className="tl-txt">
                       <h3>{t.title}</h3>
                       <p>{t.detail}</p>
                     </div>
@@ -299,7 +300,7 @@ export default function Home() {
                   </div>
                   <Newsletter />
                 </div>
-                <div className="hole-bh" aria-hidden="true"><BlackHole className="px hole-bh-px" /></div>
+                <div className="hole-bh" aria-hidden="true" />
               </div>
             </Reveal>
           </div>

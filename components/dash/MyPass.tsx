@@ -7,13 +7,14 @@ import { logoRects } from "@/components/PixelLogo";
 import { portraitMap } from "@/components/Sprites";
 import { AVATARS, CUSTOM, useAvatarState } from "@/components/dash/UserAvatar";
 
-const PASS = { id: "#0001", level: "0007", slot: "1/30" };
+
 
 /** Draws the crew pass onto a canvas at 2x and returns a PNG blob. */
-async function makePass(name: string, avatarIndex: number, photo: string | null = null): Promise<Blob | null> {
+type PassInfo = { team: string; role: string };
+async function makePass(name: string, avatarIndex: number, photo: string | null = null, info: PassInfo = { team: "", role: "Dev" }): Promise<Blob | null> {
   const a = AVATARS[avatarIndex % AVATARS.length];
   const K = 2; // scale
-  const W = 300 * K, H = 430 * K;
+  const W = 300 * K, H = 452 * K;
   const c = document.createElement("canvas");
   c.width = W; c.height = H;
   const g = c.getContext("2d")!;
@@ -37,7 +38,7 @@ async function makePass(name: string, avatarIndex: number, photo: string | null 
   g.fillStyle = "#ffcf9e";
   L.rects.forEach((r) => g.fillRect(pad + 10 * K + r.x * ls, pad + 6.5 * K + r.y * ls, r.w * ls + 0.5, ls + 0.5));
   g.font = font(700, 10); g.textAlign = "right"; g.textBaseline = "middle";
-  g.fillText(`LVL ${PASS.level}`, W - pad - 10 * K, pad + 13 * K);
+  g.fillText(info.role.toUpperCase(), W - pad - 10 * K, pad + 13 * K);
 
   // art window + portrait
   const ax = pad, ay = pad + 34 * K, aw = W - pad * 2, ah = 200 * K;
@@ -59,10 +60,14 @@ async function makePass(name: string, avatarIndex: number, photo: string | null 
   // meta + name
   g.fillStyle = ink; g.textBaseline = "alphabetic";
   g.font = font(700, 10); g.textAlign = "left";
-  g.fillText(`CREW PASS · ${PASS.id}`, pad, ay + ah + 22 * K);
-  g.textAlign = "right"; g.fillText(PASS.slot, W - pad, ay + ah + 22 * K);
-  g.textAlign = "left"; g.font = font(800, 34);
-  g.fillText(name, pad, ay + ah + 60 * K, W - pad * 2);
+  g.fillText("CREW PASS", pad, ay + ah + 22 * K);
+  g.textAlign = "right"; g.fillText("KOLKATA · ’27", W - pad, ay + ah + 22 * K);
+  g.textAlign = "left"; g.font = font(800, 30);
+  g.fillText(name, pad, ay + ah + 56 * K, W - pad * 2);
+  g.font = font(700, 10); g.globalAlpha = 0.7;
+  g.fillText("TEAM", pad, ay + ah + 78 * K);
+  g.globalAlpha = 1; g.font = font(700, 14);
+  g.fillText(info.team, pad + 38 * K, ay + ah + 78 * K, W - pad * 2 - 38 * K);
 
   // footer: Studio1 mark + name, barcode, 2027 badge
   const fy = H - pad - 30 * K;
@@ -70,8 +75,6 @@ async function makePass(name: string, avatarIndex: number, photo: string | null 
   const lk = await studio1Lockup(ink, ink);
   const lc = (18 * K) / lk.H;
   lk.cells.forEach((cc, j) => { if (cc) { g.fillStyle = cc; g.fillRect(pad + (j % lk.W) * lc, fy + 6 * K + Math.floor(j / lk.W) * lc, Math.ceil(lc), Math.ceil(lc)); } });
-  let bx = pad + lk.W * lc + 14 * K;
-  [3, 1, 2, 1, 3, 2, 1, 1].forEach((w) => { g.fillRect(bx, fy + 7 * K, w * K, 17 * K); bx += (w + 2) * K; });
   g.lineWidth = 3 * K; g.strokeStyle = ink;
   g.strokeRect(W - pad - 62 * K, fy + 1.5 * K, 60 * K, 28 * K);
   g.font = font(800, 14); g.textAlign = "center";
@@ -82,8 +85,8 @@ async function makePass(name: string, avatarIndex: number, photo: string | null 
 
 const fileName = (name: string) => `builder-house-crew-pass-${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.png`;
 
-async function downloadPass(name: string, avatarIndex: number, photo: string | null = null) {
-  const blob = await makePass(name, avatarIndex, photo);
+async function downloadPass(name: string, avatarIndex: number, photo: string | null = null, info?: PassInfo) {
+  const blob = await makePass(name, avatarIndex, photo, info);
   if (!blob) return;
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
@@ -96,7 +99,8 @@ async function downloadPass(name: string, avatarIndex: number, photo: string | n
 }
 
 /** Crew pass using the chosen avatar/photo, with download + share sheet (shares the referral link). */
-export default function MyPass({ name, refCode }: { name: string; refCode: string }) {
+export default function MyPass({ name, refCode, team, role }: { name: string; refCode: string; team: string; role: string }) {
+  const info = { team, role };
   const [st] = useAvatarState();
   const i = st.index === CUSTOM ? 0 : st.index;
   const photo = st.index === CUSTOM ? st.photo : null;
@@ -113,19 +117,19 @@ export default function MyPass({ name, refCode }: { name: string; refCode: strin
 
   const nativeShare = async () => {
     setNote("");
-    const blob = await makePass(name, i, photo);
+    const blob = await makePass(name, i, photo, info);
     if (!blob) return;
     const file = new File([blob], fileName(name), { type: "image/png" });
     const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
     if (nav.share && nav.canShare?.({ files: [file] })) {
       try { await nav.share({ files: [file], title: "My Builder House crew pass", text: `${text} ${link}` }); } catch { /* cancelled */ }
     } else {
-      await downloadPass(name, i, photo);
+      await downloadPass(name, i, photo, info);
       setNote("Pass saved. Attach it to your post.");
     }
   };
   const instagram = async () => {
-    await downloadPass(name, i, photo);
+    await downloadPass(name, i, photo, info);
     try { await navigator.clipboard.writeText(`${text} ${link}`); } catch { /* ignore */ }
     setNote("Pass saved and caption copied. Post it to your Instagram story.");
     window.open("https://www.instagram.com/", "_blank", "noopener,noreferrer");
@@ -136,11 +140,11 @@ export default function MyPass({ name, refCode }: { name: string; refCode: strin
 
   return (
     <div className="mypass">
-      <CrewPass name={name} id={PASS.id} level={PASS.level} slot={PASS.slot} avatar={a.v} bg={a.bg} photo={photo} />
+      <CrewPass name={name} team={team} role={role} avatar={a.v} bg={a.bg} photo={photo} />
       <div className="mypass-btns">
         <button
           type="button" className="btn btn-primary btn-sm" disabled={busy}
-          onClick={async () => { setBusy(true); try { await downloadPass(name, i, photo); } finally { setBusy(false); } }}
+          onClick={async () => { setBusy(true); try { await downloadPass(name, i, photo, info); } finally { setBusy(false); } }}
         >
           {busy ? "Preparing…" : "Download pass"}
         </button>

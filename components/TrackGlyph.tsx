@@ -2,6 +2,9 @@
  * Animated single-colour pixel glyphs for the domain cards (11×11 grid, 4 frames).
  * Frames swap with a stepped CSS animation, so the art "moves" like a sprite.
  */
+/** One colour per domain, in EVENT.domains order (landing cards + dashboard). */
+export const TRACK_COLORS = ["#ff7a2f", "#5bc0ff", "#2fbf5b", "#ffd21f", "#7be05a", "#4d7cff"];
+
 type P = [number, number];
 const range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 const rect = (x0: number, y0: number, x1: number, y1: number, fill = false): P[] =>
@@ -54,7 +57,7 @@ export default function TrackGlyph({ icon, color, className }: { icon: string; c
     <svg className={className} viewBox="0 0 11 11" shapeRendering="crispEdges" aria-hidden="true">
       {frames.map((f, i) => (
         <g key={i} className="trk-f" style={{ animationDelay: `${(i - 4) * 0.55}s` }}>
-          {f.map(([x, y]) => <rect key={`${x}-${y}`} x={x} y={y} width={1.02} height={1.02} fill={color} />)}
+          {[...new Set(f.map(([x, y]) => `${x}-${y}`))].map((k) => { const [x, y] = k.split("-").map(Number); return <rect key={k} x={x} y={y} width={1.02} height={1.02} fill={color} />; })}
         </g>
       ))}
     </svg>

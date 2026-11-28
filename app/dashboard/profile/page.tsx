@@ -2,7 +2,7 @@ import { Card, PageHead } from "@/components/dash/ui";
 import MyPass from "@/components/dash/MyPass";
 import AvatarPicker from "@/components/dash/AvatarPicker";
 import ReferralCard from "@/components/dash/ReferralCard";
-import { DEMO_EMAIL, DEMO_FULLNAME, DEMO_NAME } from "@/lib/demoAuth";
+import { DEMO_EMAIL, DEMO_FULLNAME, DEMO_ROLE, DEMO_TEAM, DEMO_NAME } from "@/lib/demoAuth";
 
 const REF = DEMO_NAME.toUpperCase().replace(/[^A-Z0-9]+/g, "-");
 
@@ -23,7 +23,7 @@ export default function Profile() {
             </dl>
           </Card>
         </div>
-        <Card title="Your crew pass" icon="cert" className="pass-card"><MyPass name={DEMO_FULLNAME} refCode={REF} /></Card>
+        <Card title="Your crew pass" icon="cert" className="pass-card"><MyPass name={DEMO_FULLNAME} team={DEMO_TEAM} role={DEMO_ROLE} refCode={REF} /></Card>
       </div>
     </div>
   );

@@ -1,3 +1,4 @@
+import StageGlyph from "@/components/StageGlyph";
 import { Card, PageHead, Pill } from "@/components/dash/ui";
 import { EVENT } from "@/lib/event";
 
@@ -10,6 +11,7 @@ export default function Timeline() {
           {EVENT.timeline.map((t, i) => (
             <li key={t.title} className={i === 0 ? "now" : ""}>
               <span className="dtl-node" aria-hidden="true" />
+              <span className="dtl-ico"><StageGlyph i={i} className="dtl-glyph" /></span>
               <div><b>{t.title}</b><span>{t.detail}</span></div>
               <Pill tone={i === 0 ? "live" : "soon"}>{t.when}</Pill>
             </li>

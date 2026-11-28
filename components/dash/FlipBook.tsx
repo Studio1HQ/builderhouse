@@ -1,36 +1,25 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import PixelLogo from "@/components/PixelLogo";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import { CHAPTERS } from "@/components/dash/Handbook";
+import { HandbookBack, HandbookCover, HandbookRunHead } from "@/components/dash/HandbookCover";
+import { playPageTurn } from "@/lib/sfx";
 
 type Page = { kind: "cover" } | { kind: "chapter"; i: number } | { kind: "back" };
 const PAGES: Page[] = [{ kind: "cover" }, ...CHAPTERS.map((_, i) => ({ kind: "chapter" as const, i })), { kind: "back" }];
 
 function PageView({ page, n }: { page: Page; n: number }) {
   if (page.kind === "cover") {
-    return (
-      <div className="fb-page fb-cover">
-        <PixelLogo variant="stacked" className="fb-cover-logo" />
-        <span className="fb-cover-t">Builder Handbook</span>
-        <span className="fb-cover-s">Builder House 2027 · by Studio1</span>
-        <span className="fb-cover-ed">Edition ’27 · Pre-launch</span>
-      </div>
-    );
+    return <div className="fb-page fb-cover"><HandbookCover /></div>;
   }
   if (page.kind === "back") {
-    return (
-      <div className="fb-page fb-back">
-        <PixelLogo className="fb-back-logo" year />
-        <p>See you on the launch pad.</p>
-        <span>A Studio1 event</span>
-      </div>
-    );
+    return <div className="fb-page fb-back"><HandbookBack /></div>;
   }
   const c = CHAPTERS[page.i];
   return (
     <div className="fb-page">
-      <div className="fb-run"><span>Builder House 2027</span><span>by Studio1</span></div>
+      <HandbookRunHead />
       <span className="hb-chno">Chapter {String(page.i + 1).padStart(2, "0")}</span>
       <h2 className="fb-h">{c.t}</h2>
       <div className="hb-body fb-body">{c.body}</div>
@@ -47,7 +36,16 @@ export default function FlipBook() {
   const go = (to: number) => {
     if (flip || to === idx || to < 0 || to >= PAGES.length) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setIdx(to); return; }
+    playPageTurn();
     setFlip({ from: idx, to, dir: to > idx ? "next" : "prev" });
+  };
+  // swipe to turn on touch screens
+  const touch = useRef<number | null>(null);
+  const onDown = (e: React.PointerEvent) => { if (e.pointerType !== "mouse") touch.current = e.clientX; };
+  const onUp = (e: React.PointerEvent) => {
+    if (touch.current === null) return;
+    const dx = e.clientX - touch.current; touch.current = null;
+    if (Math.abs(dx) > 40) go(dx < 0 ? idx + 1 : idx - 1);
   };
   const done = () => { if (flip) { setIdx(flip.to); setFlip(null); } };
 
@@ -77,9 +75,10 @@ export default function FlipBook() {
           <option value={-1}>Cover</option>
           {CHAPTERS.map((c, i) => <option key={c.id} value={i}>{String(i + 1).padStart(2, "0")} · {c.t}</option>)}
         </select>
+        <Link href="/dashboard/handbook/print" target="_blank" className="btn btn-glass fb-pdf">Download PDF</Link>
       </div>
 
-      <div className="fb-stage">
+      <div className="fb-stage" onPointerDown={onDown} onPointerUp={onUp}>
         <div className="fb-book">
           <div className="fb-edges" aria-hidden="true" />
           <div className="fb-sheet"><PageView page={PAGES[base]} n={base} /></div>
