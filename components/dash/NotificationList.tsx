@@ -59,28 +59,54 @@ const ITEMS = [
   { id: "soon", icon: "calendar", tag: "Event", t: "Registrations opening soon", b: "Dates, venue and prizes will be announced here first.", when: "This week", href: "/dashboard/timeline" },
 ];
 const KEY = "bh-read";
-export const NOTE_IDS = ITEMS.map((i) => i.id);
+type Note = (typeof ITEMS)[number] | { id: string; icon: string; tag: string; t: string; b: string; when: string; href: string | null };
+
+/* Announcements published from the admin panel come first, then the built-in notes. Fetched once per page load. */
+const ago = (iso: string) => {
+  const m = Math.max(0, (Date.now() - new Date(iso).getTime()) / 60000);
+  return m < 2 ? "Just now" : m < 60 ? `${Math.round(m)}m ago` : m < 1440 ? `${Math.round(m / 60)}h ago` : `${Math.round(m / 1440)}d ago`;
+};
+let notesCache: Note[] | null = null;
+let notesReq: Promise<Note[]> | null = null;
+function loadNotes(): Promise<Note[]> {
+  notesReq ??= fetch("/api/announcements").then((r) => r.json()).then((d: { items?: { id: string; title: string; body: string; tag: string; link: string | null; created_at: string }[] }) => {
+    const db: Note[] = (d.items ?? []).map((a) => ({
+      id: `a-${a.id}`, icon: a.tag === "Account" ? "mail" : a.tag === "Crew" ? "pass" : "calendar", tag: a.tag, t: a.title, b: a.body, when: ago(a.created_at), href: a.link,
+    }));
+    notesCache = [...db, ...ITEMS];
+    return notesCache;
+  }).catch(() => (notesCache = [...ITEMS]));
+  return notesReq;
+}
+export function useNotes(): Note[] {
+  const [n, setN] = useState<Note[]>(notesCache ?? ITEMS);
+  useEffect(() => { let alive = true; loadNotes().then((x) => alive && setN(x)); return () => { alive = false; }; }, []);
+  return n;
+}
 
 /** Unread notification count, kept in sync across the inbox page and the top-bar badge. */
 export function useUnreadCount() {
+  const notes = useNotes();
   const [n, setN] = useState(0);
   useEffect(() => {
-    const calc = () => { try { const r: string[] = JSON.parse(localStorage.getItem(KEY) || "[]"); setN(NOTE_IDS.filter((id) => !r.includes(id)).length); } catch { setN(NOTE_IDS.length); } };
+    const ids = notes.map((x) => x.id);
+    const calc = () => { try { const r: string[] = JSON.parse(localStorage.getItem(KEY) || "[]"); setN(ids.filter((id) => !r.includes(id)).length); } catch { setN(ids.length); } };
     calc();
     window.addEventListener("bh-read-change", calc); window.addEventListener("storage", calc);
     return () => { window.removeEventListener("bh-read-change", calc); window.removeEventListener("storage", calc); };
-  }, []);
+  }, [notes]);
   return n;
 }
 
 export default function NotificationList() {
+  const notes = useNotes();
   const [read, setRead] = useState<string[]>([]);
   const [tab, setTab] = useState<"all" | "unread">("all");
   useEffect(() => { try { setRead(JSON.parse(localStorage.getItem(KEY) || "[]")); } catch { /* storage unavailable */ } }, []);
   const save = (ids: string[]) => { setRead(ids); try { localStorage.setItem(KEY, JSON.stringify(ids)); } catch { /* storage unavailable */ } window.dispatchEvent(new Event("bh-read-change")); };
   const markRead = (id: string) => { if (!read.includes(id)) save([...read, id]); };
-  const unreadCount = ITEMS.filter((i) => !read.includes(i.id)).length;
-  const shown = tab === "all" ? ITEMS : ITEMS.filter((i) => !read.includes(i.id));
+  const unreadCount = notes.filter((i) => !read.includes(i.id)).length;
+  const shown = tab === "all" ? notes : notes.filter((i) => !read.includes(i.id));
 
   return (
     <section className="inbox">
@@ -91,7 +117,7 @@ export default function NotificationList() {
             Unread{unreadCount > 0 && <span className="inbox-count">{unreadCount}</span>}
           </button>
         </div>
-        {unreadCount > 0 && <button type="button" className="inbox-all" onClick={() => save(ITEMS.map((i) => i.id))}>Mark all as read</button>}
+        {unreadCount > 0 && <button type="button" className="inbox-all" onClick={() => save(notes.map((i) => i.id))}>Mark all as read</button>}
       </header>
 
       {shown.length === 0 ? (
@@ -106,7 +132,7 @@ export default function NotificationList() {
             const unread = !read.includes(n.id);
             const body = (
               <>
-                <span className="inbox-ico" style={{ background: `${GLYPHS[n.icon].color}14`, boxShadow: `inset 0 0 0 1px ${GLYPHS[n.icon].color}40` }}>
+                <span className="inbox-ico" style={{ background: `${(GLYPHS[n.icon] ?? GLYPHS.calendar).color}14`, boxShadow: `inset 0 0 0 1px ${(GLYPHS[n.icon] ?? GLYPHS.calendar).color}40` }}>
                   <Glyph name={n.icon} className="inbox-glyph" />
                 </span>
                 <span className="inbox-main">
