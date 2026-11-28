@@ -1,0 +1,90 @@
+/* Social media kit: fixed-size artboards rendered by scripts/render-socials.mjs */
+html, body { margin: 0; background: #000; }
+.sx { position: relative; overflow: hidden; background: radial-gradient(120% 90% at 85% 0%, #1a0c06 0%, #050509 45%, #000 100%); color: #fff; font-family: var(--font-sans); }
+.sx-stars { position: absolute; inset: 0; opacity: 0.9; }
+.sx-stars canvas { width: 100%; height: 100%; display: block; }
+.sx-sun, .sx-body { position: absolute; transform: translate(-50%, -50%); }
+.sx-px { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+.sx-sun { filter: drop-shadow(0 0 60px rgba(255, 140, 40, 0.45)); }
+.sx-body { filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.6)); }
+
+.sx-text { position: absolute; z-index: 2; display: flex; flex-direction: column; gap: 22px; transform: translateY(-10%); }
+.sx-right { align-items: flex-end; text-align: right; }
+.sx-center { align-items: center; text-align: center; }
+.sx-left { align-items: flex-start; text-align: left; transform: translateY(-50%); }
+
+.sx-chip { display: inline-flex; align-items: center; gap: 14px; padding: 12px 18px; border: 2px solid rgba(123, 224, 90, 0.5); background: rgba(10, 20, 8, 0.6); }
+.sx-chip i { width: 12px; height: 12px; background: #7be05a; box-shadow: 0 0 14px #7be05a; }
+.sx-chip-t { height: 20px; width: auto; }
+.sx-logo { width: 100%; height: auto; color: #fff; filter: drop-shadow(0 6px 0 rgba(0, 0, 0, 0.5)); }
+.sx-logo-inline { width: 100%; height: auto; color: #fff; }
+.sx-line { font-size: 40px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; }
+.sx-sub { font-size: 22px; font-weight: 500; color: rgba(255, 255, 255, 0.7); line-height: 1.45; max-width: 100%; }
+.sx-by { display: inline-flex; align-items: center; gap: 14px; font-size: 15px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(255, 255, 255, 0.6); }
+.sx-by img { height: 34px; width: auto; }
+
+.sx-kicker { height: 26px; width: auto; }
+.sx-amount { font-size: 118px; font-weight: 800; letter-spacing: -0.05em; line-height: 0.95;
+  background: linear-gradient(180deg, #fffbe3 0%, #ffe89a 45%, #f2c14e 75%, #d99a24 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 6px 0 rgba(0, 0, 0, 0.45)); }
+.sx-prize .sx-line { font-size: 26px; font-weight: 500; color: rgba(255, 255, 255, 0.8); max-width: 520px; }
+.sx-prize .sx-logo-inline { width: 78%; margin-top: 10px; }
+
+/* story: bigger type */
+.sx-story .sx-text { gap: 30px; }
+.sx-story .sx-chip-t { height: 26px; }
+.sx-story .sx-line { font-size: 58px; }
+.sx-story .sx-sub { font-size: 28px; max-width: 760px; }
+.sx-story .sx-by img { height: 44px; }
+
+/* landscape */
+.sx-landscape .sx-line { font-size: 36px; }
+.sx-landscape .sx-sub { font-size: 19px; }
+.sx-landscape .sx-text { gap: 18px; }
+
+/* banners: compact text column */
+.sx-x-header .sx-text, .sx-linkedin-banner .sx-text { gap: 14px; }
+.sx-x-header .sx-chip, .sx-linkedin-banner .sx-chip { padding: 8px 12px; gap: 10px; }
+.sx-x-header .sx-chip-t, .sx-linkedin-banner .sx-chip-t { height: 14px; }
+.sx-x-header .sx-line, .sx-linkedin-banner .sx-line { font-size: 26px; }
+.sx-x-header .sx-by, .sx-linkedin-banner .sx-by { font-size: 11px; }
+.sx-x-header .sx-by img, .sx-linkedin-banner .sx-by img { height: 24px; }
+
+/* minimal series */
+.sxm { background: radial-gradient(90% 80% at 50% 45%, #1b1b1f 0%, #0b0b0d 60%, #050506 100%); }
+.sxm-stars { opacity: 0.45; }
+.sxm-caption { position: absolute; left: 8.5%; top: 9%; z-index: 3; display: flex; flex-direction: column; gap: 14px; filter: drop-shadow(0 0 10px rgba(255, 217, 74, 0.75)) drop-shadow(0 0 24px rgba(255, 190, 40, 0.35)); }
+.sxm-line { height: 34px; width: auto; }
+.sxm-line + .sxm-line { margin-left: 18px; }
+.sxm-planet { filter: drop-shadow(0 30px 60px rgba(0, 0, 0, 0.7)); z-index: 1; }
+.sxm-dust { position: absolute; right: -4%; bottom: -4%; width: 62%; height: auto; image-rendering: pixelated; z-index: 2; opacity: 0.92; }
+.sxm-spark { position: absolute; left: 9%; top: 52%; width: 46px; height: 46px; z-index: 3; filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.8)); }
+.sxm-foot { position: absolute; left: 8.5%; right: 8.5%; bottom: 6%; z-index: 4; display: flex; align-items: center; gap: 22px; }
+.sxm-logo { height: 26px; width: auto; color: #fff; }
+.sxm-soon { display: inline-flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(255, 255, 255, 0.75); }
+.sxm-soon i { width: 9px; height: 9px; background: #7be05a; box-shadow: 0 0 10px #7be05a; }
+.sxm-s1 { height: 30px; width: auto; margin-left: auto; }
+.sxm-tall .sxm-caption { top: 10%; }
+.sxm-tall .sxm-line { height: 46px; }
+.sxm-tall .sxm-dust { width: 90%; }
+.sxm-tall .sxm-spark { top: 70%; }
+.sxm-tall .sxm-foot { bottom: 5%; flex-wrap: wrap; }
+.sxm-tall .sxm-logo { height: 34px; }
+
+/* coming-soon tag: no dot, clean pixel lettering */
+.sx-chip { padding: 12px 20px; border: 2px solid #7be05a; background: rgba(123, 224, 90, 0.08); }
+.sx-x-header .sx-chip, .sx-linkedin-banner .sx-chip { padding: 8px 14px; }
+.sxm-soon { padding: 6px 12px; border: 1.5px solid rgba(255, 255, 255, 0.35); letter-spacing: 0.2em; color: #fff; }
+
+/* key facts as three stat blocks */
+.sx-stats { display: inline-flex; gap: 0; border: 1.5px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.03); }
+.sx-stats > span { display: flex; flex-direction: column; gap: 4px; padding: 12px 22px; text-align: left; white-space: nowrap; }
+.sx-stats > span + span { border-left: 1.5px solid rgba(255, 255, 255, 0.16); }
+.sx-stats b { font-size: 30px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; color: #fff; }
+.sx-stats i { font-style: normal; font-size: 13px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255, 255, 255, 0.6); }
+.sx-story .sx-stats > span { padding: 16px 30px; }
+.sx-story .sx-stats b { font-size: 40px; }
+.sx-story .sx-stats i { font-size: 16px; }
+.sx-landscape .sx-stats > span { padding: 10px 16px; }
+.sx-landscape .sx-stats b { font-size: 24px; }
+.sx-landscape .sx-stats i { font-size: 11px; }

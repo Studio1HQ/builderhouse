@@ -1921,3 +1921,31 @@ html[data-alt="light"] .alt-marker::before { background: #1a7fe8; box-shadow: 0 
 .p3-code span { font-size: 8px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; }
 .p3-team.is-empty { opacity: 0.55; font-style: italic; }
 .p3-code svg { height: 20px; }
+
+/* email field with pixel envelope */
+.news-input { position: relative; flex: 1; min-width: 0; display: flex; }
+.news-input .news-field { width: 100%; padding-left: 50px; }
+.news-mail { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); width: 22px; height: auto; image-rendering: pixelated; pointer-events: none; opacity: 0.9; }
+
+/* aircraft follow the scroll (ScrollFlyer sets the transform) */
+.fly-plane, .fly-heli { animation: none; transform: translate3d(-200px, 0, 0); }
+@media (prefers-reduced-motion: reduce) { .flyer { display: none; } }
+
+/* stage glyphs: two-frame stepped animation */
+.stg .stg-a { animation: stgA 1.6s steps(1) infinite; animation-delay: var(--stg-d, 0s); }
+.stg .stg-b { opacity: 0; animation: stgB 1.6s steps(1) infinite; animation-delay: var(--stg-d, 0s); }
+@keyframes stgA { 0% { opacity: 1; } 50% { opacity: 0; } }
+@keyframes stgB { 0% { opacity: 0; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .stg .stg-a { animation: none; opacity: 1; } .stg .stg-b { display: none; } }
+
+/* auth art: instant CSS first paint (stars + Earth glow) under the canvases, so the panel never shows empty */
+.auth-art { background: radial-gradient(90% 60% at 50% 100%, #0b2a5c 0%, #050814 45%, #000 100%); }
+.auth-art::before { content: ""; position: absolute; left: 0; top: 0; width: 2px; height: 2px; z-index: -2; background: transparent;
+  box-shadow: 40px 60px #fff, 120px 140px rgba(255,255,255,.6), 210px 40px #fff, 300px 210px rgba(255,255,255,.5), 380px 90px #fff, 460px 300px rgba(255,255,255,.7), 540px 160px #fff, 620px 60px rgba(255,255,255,.6), 90px 330px #fff, 180px 420px rgba(255,255,255,.5), 260px 520px #fff, 350px 380px rgba(255,255,255,.6), 440px 470px #fff, 520px 560px rgba(255,255,255,.5), 610px 400px #fff, 680px 250px rgba(255,255,255,.6), 60px 600px rgba(255,255,255,.5), 150px 700px #fff, 330px 650px rgba(255,255,255,.6), 560px 690px #fff; }
+.aa-earth::before { content: ""; position: absolute; inset: 0; aspect-ratio: 1; border-radius: 50%; z-index: -1;
+  background: radial-gradient(circle at 40% 35%, #3f8fe0 0%, #1d5fb0 40%, #0b2f6a 75%, #061a3d 100%); box-shadow: 0 0 80px 10px rgba(80, 160, 255, 0.25); }
+.aa-earth { aspect-ratio: 1; }
+.auth-art canvas { animation: artIn 0.5s ease both; }
+@keyframes artIn { from { opacity: 0; } }
+#faq .obj-cloud-e { left: 6%; top: 420px; }
+#faq .obj-cloud-e { top: 480px; }

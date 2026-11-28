@@ -4,6 +4,7 @@ import PixelStars from "@/components/PixelStars";
 import ScrollFX from "@/components/ScrollFX";
 import PrizeCounter from "@/components/PrizeCounter";
 import JsonLd from "@/components/JsonLd";
+import ScrollFlyer from "@/components/ScrollFlyer";
 import SpaceRift from "@/components/SpaceRift";
 import TrackGlyph, { TRACK_COLORS } from "@/components/TrackGlyph";
 import StageGlyph, { STAGE_COLORS } from "@/components/StageGlyph";
@@ -250,7 +251,7 @@ export default function Home() {
         <section id="team" className="sec team" data-tone="light" data-layer="Troposphere">
           <div className="obj obj-cloud-c"><div data-parallax="0.3"><PixelCloud className="px cloud drift" /></div></div>
           <div className="obj flock f-3"><Bird className="b1" /><Bird className="b2" /></div>
-          <div className="flyer fly-plane" aria-hidden="true"><Plane className="px plane-px" /></div>
+          <ScrollFlyer className="flyer fly-plane"><Plane className="px plane-px" /></ScrollFlyer>
           <div className="container">
             <Head eyebrow="Team" title="The crew behind the house." soon light />
             <PeopleGrid people={EVENT.team} light offset={0} label="Crew" />
@@ -261,7 +262,7 @@ export default function Home() {
         <section id="sponsors" className="sec sponsors" data-tone="light" data-layer="Sky">
           <div className="obj obj-cloud-d"><div data-parallax="0.18"><PixelCloud variant={1} className="px cloud cloud-sm drift-rev" /></div></div>
           <div className="obj flock f-4"><Bird className="b1" /><Bird className="b2" /><Bird className="b3" /></div>
-          <div className="flyer fly-heli" aria-hidden="true"><Helicopter className="heli-px" /></div>
+          <ScrollFlyer className="flyer fly-heli" dir={-1}><Helicopter className="heli-px" /></ScrollFlyer>
           <div className="container">
             <Head eyebrow="Sponsors & partners" title="Backed by builders." soon light />
             <div className="tiers">
@@ -294,7 +295,6 @@ export default function Home() {
               <div className="hole-body">
                 <div className="news-main">
                   <div className="news-copy">
-                    <p className="eyebrow">Launch updates</p>
                     <h2 className="h2">Be first through the airlock.</h2>
                     <p className="news-lede">Dates, venue and registrations land in your inbox before anywhere else.</p>
                   </div>

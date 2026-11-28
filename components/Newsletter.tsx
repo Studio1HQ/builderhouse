@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { MailIcon } from "@/components/Sprites";
 
 /** Email-only launch-updates signup. Posts to /api/newsletter. */
 export default function Newsletter() {
@@ -37,10 +38,13 @@ export default function Newsletter() {
     <form className="news" onSubmit={submit} noValidate>
       <div className="news-row">
         <label htmlFor="news-email" className="sr-only">Email address</label>
-        <input
-          id="news-email" className="field news-field" type="email" required autoComplete="email" placeholder="you@domain.com"
-          value={email} onChange={(e) => setEmail(e.target.value)} aria-invalid={state === "error"}
-        />
+        <span className="news-input">
+          <MailIcon className="news-mail" />
+          <input
+            id="news-email" className="field news-field" type="email" required autoComplete="email" placeholder="Enter your email address"
+            value={email} onChange={(e) => setEmail(e.target.value)} aria-invalid={state === "error"}
+          />
+        </span>
         <button ref={btn} className="btn-airlock" type="submit" disabled={state === "sending"}>
           {state === "sending" ? "Sending…" : state === "done" ? "You're in" : "Enter the airlock"}
         </button>

@@ -16,7 +16,7 @@ export default function AuthShell({ title, sub, children }: { title: string; sub
         <div className="obj aa-moon"><PixelPlanet kind="moon" cells={22} speed={0.05} className="px" /></div>
         <div className="obj aa-astro"><Astronaut className="px float-spin" /></div>
         <div className="obj aa-sat"><Satellite className="px" /></div>
-        <div className="aa-earth"><PixelPlanet kind="earth" cells={150} speed={0.05} viewLat={20} startLon={10} light={[-0.3, 0.82, 0.48]} className="px" /></div>
+        <div className="aa-earth"><PixelPlanet kind="earth" cells={110} speed={0.05} viewLat={20} startLon={10} light={[-0.3, 0.82, 0.48]} className="px" /></div>
         <Link href="/" className="aa-logo" aria-label="Builder House home"><PixelLogo className="brand-logo" /></Link>
         <div className="aa-caption">
           <span className="eyebrow">Mission ’27</span>

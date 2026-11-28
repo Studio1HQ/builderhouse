@@ -113,7 +113,9 @@ export default function SpaceRift({ className }: { className?: string }) {
     };
     const hole = () => (h > w ? { x: w * 0.5, y: h * 0.8, r: Math.min(w, h) * 0.16 } : { x: w * 0.72, y: h * 0.5, r: Math.min(w, h) * 0.14 });
 
-    const drawBlackHole = (t: number) => {
+    const bhCv = document.createElement("canvas");
+    const BH_PX = 3; // css px per black-hole pixel
+    const drawBlackHole = (t: number, fg: CanvasRenderingContext2D) => {
       const { x, y, r } = hole();
       const boost = 1 + flare * 0.8;
       fg.save();
@@ -231,7 +233,15 @@ export default function SpaceRift({ className }: { className?: string }) {
           fg.beginPath(); fg.moveTo(s.x, s.y); fg.lineTo(s.x - s.vx * len, s.y - s.vy * len); fg.stroke();
         }
       }
-      drawBlackHole(t);
+      if (bhCv.width !== Math.ceil(w / BH_PX) || bhCv.height !== Math.ceil(h / BH_PX)) { bhCv.width = Math.ceil(w / BH_PX); bhCv.height = Math.ceil(h / BH_PX); }
+      const bg = bhCv.getContext("2d");
+      if (bg) {
+        bg.setTransform(1 / BH_PX, 0, 0, 1 / BH_PX, 0, 0);
+        bg.clearRect(0, 0, w, h);
+        drawBlackHole(t, bg);
+        fg.imageSmoothingEnabled = false;
+        fg.drawImage(bhCv, 0, 0, bhCv.width * BH_PX, bhCv.height * BH_PX);
+      }
       drawMail(dt);
       flare = Math.max(0, flare - dt * 0.8);
     };

@@ -1,6 +1,17 @@
 /** Pixel glyphs for the five event stages (landing timeline + dashboard), in EVENT.timeline order. */
-const STAGES: { map: string[]; color: string }[] = [
-  { color: "#2fbf5b", map: [ // Registrations open: clipboard with a tick
+const STAGES: { map: string[]; alt: string[]; color: string }[] = [
+  { color: "#2fbf5b", alt: [
+    "...#####...",
+    ".###...###.",
+    ".#.#####.#.",
+    ".#.......#.",
+    ".#.......#.",
+    ".#.......#.",
+    ".#.#.....#.",
+    ".#..#....#.",
+    ".#.......#.",
+    ".#########.",
+  ], map: [ // Registrations open: clipboard with a tick
     "...#####...",
     ".###...###.",
     ".#.#####.#.",
@@ -12,7 +23,18 @@ const STAGES: { map: string[]; color: string }[] = [
     ".#.......#.",
     ".#########.",
   ] },
-  { color: "#5bc0ff", map: [ // Round 1: online build sprint (laptop)
+  { color: "#5bc0ff", alt: [
+    "..#######..",
+    "..#.....#..",
+    "..#.###.#..",
+    "..#.....#..",
+    "..#.#.#.#..",
+    "..#.....#..",
+    "..#######..",
+    "...........",
+    ".#########.",
+    "###########",
+  ], map: [ // Round 1: online build sprint (laptop)
     "..#######..",
     "..#.....#..",
     "..#.##..#..",
@@ -24,7 +46,18 @@ const STAGES: { map: string[]; color: string }[] = [
     ".#########.",
     "###########",
   ] },
-  { color: "#ff7a2f", map: [ // The Cut: scissors
+  { color: "#ff7a2f", alt: [
+    "...#...#...",
+    "...#...#...",
+    "....#.#....",
+    "....#.#....",
+    ".....#.....",
+    "....#.#....",
+    ".###.###...",
+    "#..#.#..#..",
+    "#..#.#..#..",
+    ".##...##...",
+  ], map: [ // The Cut: scissors
     "#.......#..",
     ".#.....#...",
     "..#...#....",
@@ -36,7 +69,19 @@ const STAGES: { map: string[]; color: string }[] = [
     "#..#.#..#..",
     ".##...##...",
   ] },
-  { color: "#9b6bff", map: [ // Round 2: the house (in-person finale)
+  { color: "#9b6bff", alt: [
+    ".........#.",
+    "....###.#..",
+    "...##.##...",
+    "..##...##..",
+    ".##.....##.",
+    "###########",
+    ".#.##.##.#.",
+    ".#.##.##.#.",
+    ".#...#...#.",
+    ".#...#...#.",
+    ".#########.",
+  ], map: [ // Round 2: the house (in-person finale)
     ".....#.....",
     "....###....",
     "...##.##...",
@@ -49,7 +94,18 @@ const STAGES: { map: string[]; color: string }[] = [
     ".#...#...#.",
     ".#########.",
   ] },
-  { color: "#ffd21f", map: [ // Demos & awards: trophy
+  { color: "#ffd21f", alt: [
+    ".#########.",
+    "##.##.##.##",
+    "#..#####..#",
+    "##.#####.##",
+    "...#####...",
+    "....###....",
+    ".....#.....",
+    ".....#.....",
+    "...#####...",
+    "...#####...",
+  ], map: [ // Demos & awards: trophy
     ".#########.",
     "##.#####.##",
     "#..#####..#",
@@ -65,12 +121,19 @@ const STAGES: { map: string[]; color: string }[] = [
 
 export const STAGE_COLORS = STAGES.map((s) => s.color);
 
-export default function StageGlyph({ i, className, color }: { i: number; className?: string; color?: string }) {
+function Frame({ map, color, className }: { map: string[]; color: string; className?: string }) {
+  return <g className={className}>{map.flatMap((row, y) => [...row].map((c, x) => (c === "#" ? <rect key={`${x}-${y}`} x={x} y={y} width={1.02} height={1.02} fill={color} /> : null)))}</g>;
+}
+
+/** Two-frame pixel animation (stepped, like a sprite); `still` renders frame A only. */
+export default function StageGlyph({ i, className, color, still = false }: { i: number; className?: string; color?: string; still?: boolean }) {
   const s = STAGES[i % STAGES.length];
   const W = Math.max(...s.map.map((r) => r.length));
+  const c = color ?? s.color;
   return (
-    <svg className={className} viewBox={`0 0 ${W} ${s.map.length}`} shapeRendering="crispEdges" aria-hidden="true">
-      {s.map.flatMap((row, y) => [...row].map((c, x) => (c === "#" ? <rect key={`${x}-${y}`} x={x} y={y} width={1.02} height={1.02} fill={color ?? s.color} /> : null)))}
+    <svg className={`stg ${className ?? ""}`} viewBox={`0 0 ${W} ${s.map.length}`} shapeRendering="crispEdges" aria-hidden="true" style={{ ["--stg-d" as string]: `${-i * 0.37}s` }}>
+      <Frame map={s.map} color={c} className={still ? "" : "stg-a"} />
+      {!still && <Frame map={s.alt} color={c} className="stg-b" />}
     </svg>
   );
 }
