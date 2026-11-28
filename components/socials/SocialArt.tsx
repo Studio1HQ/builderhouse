@@ -130,29 +130,54 @@ function PixelText({ text, color, className }: { text: string; color: string; cl
   );
 }
 
-/* drifting dust (dithered, beige) sweeping in from a corner */
-function Dust({ className, seed = 1 }: { className?: string; seed?: number }) {
+/* Milky Way: a soft diagonal band of fine stars and faint glow, drawn at full resolution */
+function MilkyWay({ w, h, className }: { w: number; h: number; className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const cv = ref.current, g = cv?.getContext("2d");
     if (!cv || !g) return;
-    const W = 180, H = 180;
-    cv.width = W; cv.height = H;
-    const img = g.createImageData(W, H), d = img.data;
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-      const nx = x / W, ny = y / H;
-      // a curved band rising from the bottom-right corner
-      const band = Math.abs((1 - nx) * 0.9 - (1 - ny) * 0.55 - 0.18 + Math.sin(nx * 5 + seed) * 0.05);
-      const n = noise(x / 8 + seed * 10, y / 8) * 0.6 + noise(x / 2.5, y / 2.5 + seed) * 0.4;
-      const v = Math.max(0, 1 - band / 0.22) * (0.35 + n * 0.9) * Math.min(1, (nx + ny) * 0.9);
-      const b = BAYER[(y & 3) * 4 + (x & 3)];
-      if (v > 0.25 + b * 0.55) {
-        const o = (y * W + x) * 4, warm = v > 0.75;
-        d[o] = warm ? 236 : 200; d[o + 1] = warm ? 220 : 186; d[o + 2] = warm ? 196 : 164; d[o + 3] = Math.round(Math.min(1, v) * 255);
-      }
+    cv.width = w; cv.height = h;
+    // band runs from bottom-left to top-right
+    const ax = -0.1 * w, ay = 0.95 * h, bx = 1.1 * w, by = 0.05 * h;
+    const len = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / len, uy = (by - ay) / len;
+    const width = Math.min(w, h) * 0.16;
+    const dist = (x: number, y: number) => Math.abs((x - ax) * uy - (y - ay) * ux);
+    // glow: many soft blobs along the band, warm core fading to cool edges
+    g.globalCompositeOperation = "lighter";
+    for (let i = 0; i < 90; i++) {
+      const t = hash(i, 1) , off = (hash(i, 2) - 0.5) * width * 1.2;
+      const x = ax + ux * len * t - uy * off, y = ay + uy * len * t + ux * off;
+      const r = width * (0.5 + hash(i, 3) * 0.9);
+      const gr = g.createRadialGradient(x, y, 0, x, y, r);
+      const warm = Math.abs(off) < width * 0.3;
+      gr.addColorStop(0, warm ? "rgba(255,226,196,0.045)" : "rgba(170,180,255,0.035)");
+      gr.addColorStop(1, "rgba(0,0,0,0)");
+      g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
     }
-    g.putImageData(img, 0, 0);
-  }, [seed]);
+    // dark dust lane through the middle of the band
+    g.globalCompositeOperation = "source-over";
+    for (let i = 0; i < 40; i++) {
+      const t = hash(i, 7), off = (noise(i * 0.7, 3) - 0.5) * width * 0.35;
+      const x = ax + ux * len * t - uy * off, y = ay + uy * len * t + ux * off;
+      const r = width * (0.18 + hash(i, 8) * 0.25);
+      const gr = g.createRadialGradient(x, y, 0, x, y, r);
+      gr.addColorStop(0, "rgba(5,5,8,0.35)"); gr.addColorStop(1, "rgba(5,5,8,0)");
+      g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+    }
+    // stars: dense in the band, sparse elsewhere; 1px, a few brighter
+    const n = Math.round((w * h) / 140);
+    for (let i = 0; i < n; i++) {
+      const x = hash(i, 11) * w, y = hash(i, 12) * h;
+      const d = dist(x, y) / width;
+      const p = Math.exp(-d * d * 1.6) * 0.92 + 0.08;
+      if (hash(i, 13) > p) continue;
+      const bright = hash(i, 14);
+      const a = 0.25 + bright * 0.6;
+      g.fillStyle = bright > 0.97 ? `rgba(255,240,220,${a})` : bright > 0.8 ? `rgba(210,225,255,${a})` : `rgba(255,255,255,${a * 0.8})`;
+      const sz = bright > 0.985 ? 2 : 1;
+      g.fillRect(Math.round(x), Math.round(y), sz, sz);
+    }
+  }, [w, h]);
   return <canvas ref={ref} className={className} aria-hidden="true" />;
 }
 
@@ -170,14 +195,13 @@ function MinimalArt({ format }: { format: Format }) {
   const s = Math.min(w, h), tall = h > w;
   return (
     <div className={`sx sxm ${tall ? "sxm-tall" : ""}`} style={{ width: w, height: h }}>
-      <div className="sx-stars sxm-stars"><PixelStars density={0.5} /></div>
+      <MilkyWay w={w} h={h} className="sxm-milky" />
       <div className="sxm-caption">
         {m.lines.map((l) => <PixelText key={l} text={l} color="#ffd94a" className="sxm-line" />)}
       </div>
       <div className="sx-body sxm-planet" style={{ left: w / 2, top: m.cy * h, width: m.d * s * (m.kind === "saturn" ? 1.9 : 1) }}>
-        <PixelPlanet kind={m.kind} cells={Math.round((m.d * s * (m.kind === "saturn" ? 1.9 : 1)) / 4)} speed={0} tilt={m.kind === "saturn" ? -0.3 : 0} viewLat={m.kind === "earth" ? 18 : 0} startLon={20} light={[-0.45, 0.6, 0.66]} className="sx-px" />
+        <PixelPlanet kind={m.kind} cells={Math.round((m.d * s * (m.kind === "saturn" ? 1.9 : 1)) / 4)} speed={0} tilt={m.kind === "saturn" ? -0.3 : 0} viewLat={m.kind === "earth" ? 18 : 0} startLon={20} light={[-0.3, 0.32, 0.9]} className="sx-px" />
       </div>
-      <Dust className="sxm-dust" seed={m.kind.length} />
       <Sparkle className="sxm-spark" />
       <div className="sxm-foot">
         <PixelLogo year className="sxm-logo" />

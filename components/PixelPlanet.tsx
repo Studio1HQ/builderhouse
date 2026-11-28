@@ -158,7 +158,7 @@ function buildTex(kind: PlanetKind): Tex {
         }
       } else if (kind === "mars") {
         const n = fbm(x * 3, y * 3, z * 3, 13);
-        id = Math.abs(lat) > 70 ? 1 : 0;
+        id = 0; // no polar caps: at the limb they read as stray lines
         b = n > 0.58 ? -1 : n < 0.4 ? 1 : 0;
       } else if (kind === "jupiter") {
         const w = (fbm(x * 3, y * 6, z * 3, 31) - 0.5) * 1.6;
