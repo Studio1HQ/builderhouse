@@ -1,0 +1,9 @@
+// Demo-only login so the dashboard can be previewed before registrations open.
+// Not real authentication: replace with a proper auth provider before launch.
+// Override the credentials with DEMO_EMAIL / DEMO_PASSWORD env vars.
+export const DEMO_EMAIL = (process.env.DEMO_EMAIL || "souradeep@studio1hq.com").toLowerCase();
+export const DEMO_PASSWORD = process.env.DEMO_PASSWORD || "souradeep@studio1hq.com";
+export const DEMO_NAME = process.env.DEMO_NAME || "Souradeep";
+export const DEMO_FULLNAME = process.env.DEMO_FULLNAME || "Souradeep Pradhan";
+export const SESSION_COOKIE = "bh_session";
+export const SESSION_VALUE = "demo";

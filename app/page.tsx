@@ -1,0 +1,380 @@
+import Link from "next/link";
+import PixelPlanet from "@/components/PixelPlanet";
+import PixelStars from "@/components/PixelStars";
+import ScrollFX from "@/components/ScrollFX";
+import PrizeCounter from "@/components/PrizeCounter";
+import Mosaic from "@/components/Mosaic";
+import { LiveAstronaut, LiveSatellite } from "@/components/LiveSprites";
+import Preloader from "@/components/Preloader";
+import Reveal from "@/components/Reveal";
+import PixelLogo from "@/components/PixelLogo";
+import TypeChip from "@/components/TypeChip";
+import Newsletter from "@/components/Newsletter";
+import MusicPlayer from "@/components/MusicPlayer";
+import { PixelCloud, Sun, grassTile, soilTile } from "@/components/PixelArt";
+import {
+  BlackHole, Bird, Bush, CardFx, Cyclist, Hills, Person, PixelIcon, Pine, Rocket, Silhouette, Tree,
+} from "@/components/Sprites";
+import { EVENT, SOON } from "@/lib/event";
+import { DOCS } from "@/lib/docs";
+
+// mosaic colour per domain: AI orange, Web3 violet, Cybersecurity green, Open Build pink
+const MOSAIC = ["#ff7a2f", "#9b6bff", "#2fbf5b", "#ff4f96"];
+
+const NAV = [
+  ["About", "#about"],
+  ["Timeline", "#timeline"],
+  ["Domains", "#domains"],
+  ["Team", "#team"],
+  ["Sponsors", "#sponsors"],
+  ["FAQ", "#faq"],
+] as const;
+
+function ByStudio1({ className = "" }: { className?: string }) {
+  return (
+    <span className={`by ${className}`}>
+      <span className="by-label">by</span>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/studio1-logo-dark.svg" alt="Studio1" className="by-logo" width={100} height={24} />
+    </span>
+  );
+}
+
+function SoonChip({ light = false }: { light?: boolean }) {
+  return (
+    <span className={`chip ${light ? "chip-light" : ""}`}>
+      <span className="chip-dot" aria-hidden="true" />
+      {SOON}
+    </span>
+  );
+}
+
+function Head({ eyebrow, title, soon, light }: { eyebrow: string; title: string; soon?: boolean; light?: boolean }) {
+  return (
+    <Reveal className="section-head">
+      <div className="head-row">
+        <p className="eyebrow">{eyebrow}</p>
+        {soon && <SoonChip light={light} />}
+      </div>
+      <h2 className="h2">{title}</h2>
+    </Reveal>
+  );
+}
+
+function PeopleGrid({ people, light = false, offset = 0, label }: { people: { name: string; role: string; org?: string }[]; light?: boolean; offset?: number; label: string }) {
+  return (
+    <div className="people">
+      {people.map((p, i) => (
+        <Reveal key={i} delay={i * 70} className={`person ${light ? "person-light" : ""}`}>
+          <span className="avatar">
+            <Silhouette v={(i + offset) % 2} className="px avatar-px" />
+          </span>
+          <span className="person-meta">
+            <span className="person-row">
+              <span className="person-name">{p.name || "To be announced"}</span>
+              {!p.name && <span className="soon-pill"><i aria-hidden="true" />Soon</span>}
+            </span>
+            <span className="person-role">{p.role || label}</span>
+          </span>
+        </Reveal>
+      ))}
+    </div>
+  );
+}
+
+export default function Home() {
+  return (
+    <>
+      <Preloader />
+      <ScrollFX />
+
+      <header className="nav">
+        <div className="container nav-inner">
+          <a href="#top" className="brand" aria-label={`${EVENT.name} home`}>
+            <PixelLogo className="brand-logo" />
+          </a>
+          <nav className="nav-links" aria-label="Primary">
+            {NAV.map(([l, h]) => <a key={h} href={h}>{l}</a>)}
+          </nav>
+          <div className="nav-right">
+            <MusicPlayer />
+            <Link href="/login" className="nav-login">Log in</Link>
+            <Link href="/signup" className="btn btn-primary btn-sm">Register</Link>
+          </div>
+        </div>
+      </header>
+
+      <aside className="altimeter" aria-hidden="true">
+        <span className="alt-label" id="alt-label">Orbit</span>
+        <span className="alt-track"><span className="alt-marker" id="alt-marker" /></span>
+        <span className="alt-value" id="alt-value">400 km</span>
+      </aside>
+
+      <main id="top" className="world">
+        <div className="world-stars"><PixelStars density={1.2} /></div>
+
+        {/* ============ 1. HERO — deep space ============ */}
+        <section className="sec hero" data-tone="dark" data-layer="Orbit">
+          <div className="obj h-saturn"><div data-parallax="0.32"><PixelPlanet kind="saturn" cells={34} speed={0.15} tilt={-0.24} className="px planet-saturn" /></div></div>
+          <div className="obj h-neptune"><div data-parallax="0.18"><PixelPlanet kind="neptune" cells={14} speed={0.2} className="px planet-neptune-sm" /></div></div>
+          <div className="obj h-mercury"><div data-parallax="0.12"><PixelPlanet kind="mercury" cells={10} speed={0.3} className="px planet-xs" /></div></div>
+          <div className="obj h-venus"><div data-parallax="0.16"><PixelPlanet kind="venus" cells={14} speed={0.12} className="px planet-sm" /></div></div>
+          <div className="obj h-uranus"><div data-parallax="0.22"><PixelPlanet kind="uranus" cells={16} speed={0.16} tilt={1.4} className="px planet-md" /></div></div>
+          <div className="obj h-pluto"><div data-parallax="0.3"><PixelPlanet kind="pluto" cells={8} speed={0.1} className="px planet-xxs" /></div></div>
+          <div className="obj h-jupiter"><div data-parallax="0.26"><PixelPlanet kind="jupiter" cells={46} speed={0.16} tilt={0.06} className="px planet-jupiter" /></div></div>
+          <div className="obj h-mars"><div data-parallax="0.4"><PixelPlanet kind="mars" cells={16} speed={0.25} className="px planet-mars" /></div></div>
+          <div className="obj h-astro"><div data-parallax="0.5"><LiveAstronaut className="px astro float-spin" /></div></div>
+
+          <div className="container hero-copy">
+            <TypeChip lines={["Hackathon by Studio1", "Offline finale · 12 hours", "AI · Web3 · Cybersecurity", "Registrations opening soon"]} />
+            <div className="title-block">
+              <h1 className="hero-title">{EVENT.name.toLowerCase()} {EVENT.year}</h1>
+              <ByStudio1 className="hero-by" />
+            </div>
+            <p className="hero-lede">A two-stage hackathon for people who ship. Prototype online for 48 hours, then build it for real at a 12-hour in-person finale across AI, Web3 and Cybersecurity.</p>
+            <div className="hero-cta">
+              <Link href="/signup" className="btn btn-primary">Register now</Link>
+              <a href="#about" className="btn btn-glass">Explore</a>
+            </div>
+          </div>
+
+          <div className="earth-stage">
+            <div className="earth-wrap">
+              <PixelPlanet kind="earth" cells={170} speed={0.045} viewLat={22} startLon={-15} light={[-0.25, 0.93, 0.27]} className="px earth" label="Pixel art Earth" />
+              <div className="earth-prize"><PrizeCounter value={EVENT.prizePool} suffix="+" label="Prize pool" sub="In credits, goodies, swags, certificates, prizes and more" /></div>
+            </div>
+            <div className="obj h-moon"><div data-parallax="0.12"><PixelPlanet kind="moon" cells={26} speed={0.05} className="px planet-moon" /></div></div>
+            <div className="orbit-path" aria-hidden="true">
+              <div className="orbit-x"><div className="orbit-y"><LiveSatellite className="px sat-orbit" /></div></div>
+            </div>
+          </div>
+        </section>
+
+        {/* ============ 2. ABOUT — orbit ============ */}
+        <section id="about" className="sec about" data-tone="dark" data-layer="Orbit">
+          <div className="obj a-bh"><div data-parallax="0.18"><BlackHole className="px bh-small" /></div></div>
+          <div className="obj a-astro"><div data-parallax="0.3"><LiveAstronaut className="px astro-2 tumble" /></div></div>
+          <div className="obj a-sat"><LiveSatellite className="px sat-cross" /></div>
+
+          <div className="container">
+            <div className="about-grid">
+              <Reveal>
+                <p className="eyebrow">About</p>
+                <h2 className="h2">{EVENT.about.title}</h2>
+              </Reveal>
+              <Reveal delay={100}>
+                <p className="about-body">{EVENT.about.body}</p>
+              </Reveal>
+            </div>
+            <div className="facts-grid">
+              {EVENT.about.facts.map((f, i) => (
+                <Reveal key={f.k} delay={i * 80} className="glass fact fx-card">
+                  <CardFx />
+                  <span className="fact-icon"><PixelIcon name={f.icon} className="fact-px" /></span>
+                  <span className="fact-k">{f.k}</span>
+                  <span className="fact-v">{f.v}</span>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ============ 3. TIMELINE — outer space ============ */}
+        <section id="timeline" className="sec timeline-sec" data-tone="dark" data-layer="Thermosphere">
+          <div className="obj t-bh"><div data-parallax="0.18"><BlackHole className="px blackhole" /></div></div>
+          <div className="obj t-neptune"><div data-parallax="0.22"><PixelPlanet kind="neptune" cells={22} speed={0.2} className="px planet-neptune" /></div></div>
+          <div className="obj obj-rocket-fly"><Rocket className="px rocket-fly" /></div>
+
+          <div className="container narrow">
+            <Head eyebrow="Timeline" title="Rounds & schedule." soon />
+            <ol className="timeline">
+              {EVENT.timeline.map((t, i) => (
+                <Reveal key={t.title} delay={i * 90} className="tl-item">
+                  <span className="tl-node" aria-hidden="true" />
+                  <div className="glass tl-card">
+                    <div>
+                      <h3>{t.title}</h3>
+                      <p>{t.detail}</p>
+                    </div>
+                    <span className="tl-when">{t.when}</span>
+                  </div>
+                </Reveal>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        {/* ============ 4. DOMAINS — atmosphere ============ */}
+        <section id="domains" className="sec domains" data-tone="dark" data-layer="Mesosphere">
+          <div className="container">
+            <Head eyebrow="Domains" title="Pick your arena." />
+            <div className="tracks">
+              {EVENT.domains.map((t, i) => (
+                <Reveal key={t.name} delay={i * 80} className={`dom2 dom2-${i}`}>
+                  <Mosaic icon={t.icon} color={MOSAIC[i]} seed={i + 3} className="dom2-mz" />
+                  <h3>{t.name}</h3>
+                  <p>{t.blurb}</p>
+                  <div className="dom2-tags">{t.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ============ 5. JUDGES — high sky ============ */}
+        <section id="judges" className="sec judges" data-tone="dark" data-layer="Stratosphere">
+          <div className="obj obj-sun"><div data-parallax="0.15"><Sun className="sun" /></div></div>
+          <div className="obj obj-cloud-a"><div data-parallax="0.25"><PixelCloud className="px cloud drift" /></div></div>
+          <div className="obj flock f-1"><Bird className="b1" /><Bird className="b2" /><Bird className="b3" /><Bird className="b4" /></div>
+          <div className="container">
+            <Head eyebrow="Judges" title="Judges panel." soon />
+            <PeopleGrid people={EVENT.judges} label="Judge" />
+          </div>
+        </section>
+
+        {/* ============ 6. MENTORS — sky ============ */}
+        <section id="mentors" className="sec mentors" data-tone="dark" data-layer="Stratosphere">
+          <div className="obj obj-cloud-b"><div data-parallax="0.4"><PixelCloud variant={1} className="px cloud cloud-sm drift-rev" /></div></div>
+          <div className="obj flock f-2"><Bird className="b1" /><Bird className="b2" /><Bird className="b3" /></div>
+          <div className="container">
+            <Head eyebrow="Mentors" title="Builders who've shipped." soon />
+            <PeopleGrid people={EVENT.mentors} offset={1} label="Mentor" />
+          </div>
+        </section>
+
+        {/* ============ 7. TEAM — low sky ============ */}
+        <section id="team" className="sec team" data-tone="light" data-layer="Troposphere">
+          <div className="obj obj-cloud-c"><div data-parallax="0.3"><PixelCloud className="px cloud drift" /></div></div>
+          <div className="obj flock f-3"><Bird className="b1" /><Bird className="b2" /></div>
+          <div className="container">
+            <Head eyebrow="Team" title="The crew behind the house." soon light />
+            <PeopleGrid people={EVENT.team} light offset={0} label="Crew" />
+          </div>
+        </section>
+
+        {/* ============ 8. SPONSORS ============ */}
+        <section id="sponsors" className="sec sponsors" data-tone="light" data-layer="Sky">
+          <div className="obj obj-cloud-d"><div data-parallax="0.18"><PixelCloud variant={1} className="px cloud cloud-sm drift-rev" /></div></div>
+          <div className="obj flock f-4"><Bird className="b1" /><Bird className="b2" /><Bird className="b3" /></div>
+          <div className="container">
+            <Head eyebrow="Sponsors & partners" title="Backed by builders." soon light />
+            <div className="tiers">
+              {EVENT.sponsors.map((t, ti) => (
+                <Reveal key={t.tier} delay={ti * 80} className="tier">
+                  <span className="tier-label">{t.tier}</span>
+                  <div className={`tier-row cols-${Math.min(t.slots, 6)}`}>
+                    {Array.from({ length: t.slots }).map((_, i) => (
+                      <div key={i} className={`logo-slot ${ti === 0 ? "is-lg" : ""}`}>
+                        {t.logos[i] ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={t.logos[i]} alt="" />
+                        ) : (
+                          <span>{SOON}</span>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ============ 8b. NEWSLETTER ============ */}
+        <section id="updates" className="sec newsletter" data-tone="light" data-layer="Sky">
+          <div className="container">
+            <Reveal className="news-card news-split">
+              <div className="news-main">
+                <div className="news-copy">
+                  <p className="eyebrow">Launch updates</p>
+                  <h2 className="h2">Be first through the airlock.</h2>
+                  <p className="news-lede">Dates, venue and registrations land in your inbox before anywhere else.</p>
+                </div>
+                <Newsletter />
+              </div>
+              <div className="news-space" aria-hidden="true">
+                <PixelPlanet kind="neptune" cells={26} speed={0.15} className="px news-planet" />
+                <LiveSatellite className="px news-sat2" />
+                <span className="news-star s1" /><span className="news-star s2" /><span className="news-star s3" /><span className="news-star s4" />
+              </div>
+            </Reveal>
+          </div>
+        </section>
+
+        {/* ============ 9. FAQ — ground ============ */}
+        <section id="faq" className="sec ground" data-tone="light" data-layer="Ground">
+          <div className="obj obj-cloud-e"><div data-parallax="0.2"><PixelCloud className="px cloud drift" /></div></div>
+          <div className="obj flock f-5"><Bird className="b1" /><Bird className="b2" /></div>
+          <div className="container faq-grid">
+            <Reveal>
+              <p className="eyebrow">FAQ</p>
+              <h2 className="h2">Questions, answered.</h2>
+            </Reveal>
+            <div className="faq glass glass-light">
+              {EVENT.faq.map((f) => (
+                <details key={f.q}>
+                  <summary>{f.q}<span className="faq-plus" aria-hidden="true" /></summary>
+                  <p>{f.a}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+          <div className="land" aria-hidden="true">
+            <Hills className="hills" />
+            <Pine className="px pine p1" />
+            <Tree v={1} className="px tree t1" />
+            <Pine className="px pine p2" />
+            <Tree v={0} className="px tree t2" />
+            <Tree v={2} className="px tree t3" />
+            <Pine className="px pine p3" />
+            <Bush className="px bush u1" />
+            <Bush className="px bush u2" />
+            <Bush className="px bush u3" />
+            <div className="walkers">
+              <Person v={0} className="w1" />
+              <Person v={1} className="w2" />
+              <Person v={2} className="w3" />
+              <Person v={3} className="w4" />
+              <Person v={1} className="runner r1" />
+              <Person v={2} className="runner r2" />
+              <Cyclist v={0} className="c1" />
+              <Cyclist v={1} className="c2" />
+            </div>
+            <div className="grass" style={{ backgroundImage: grassTile() }} />
+          </div>
+        </section>
+      </main>
+
+      {/* ============ 10. FOOTER — soil ============ */}
+      <footer className="footer" data-tone="dark" style={{ backgroundImage: `linear-gradient(180deg, rgba(18,11,6,0) 0px, rgba(18,11,6,0.55) 70px, #120b06 150px), ${soilTile()}` }}>
+        <div className="container">
+          <div className="foot-grid">
+            <div className="foot-brand">
+              <PixelLogo variant="stacked" className="footer-logo" />
+              <ByStudio1 />
+            </div>
+            <nav className="foot-col" aria-label="Event">
+              <span className="foot-h">Event</span>
+              {NAV.map(([l, h]) => <a key={h} href={h}>{l}</a>)}
+            </nav>
+            <nav className="foot-col" aria-label="Guidelines">
+              <span className="foot-h">Guidelines</span>
+              {DOCS.filter((d) => d.group === "Guidelines").map((d) => <Link key={d.slug} href={`/${d.slug}`}>{d.title}</Link>)}
+            </nav>
+            <nav className="foot-col" aria-label="Legal">
+              <span className="foot-h">Legal</span>
+              {DOCS.filter((d) => d.group === "Legal").map((d) => <Link key={d.slug} href={`/${d.slug}`}>{d.title}</Link>)}
+              <span className="foot-h foot-h2">Crew</span>
+              <Link href="/login">Log in</Link>
+              <Link href="/signup">Register</Link>
+            </nav>
+          </div>
+          <div className="footer-bottom">
+            <span>© 2027 {EVENT.name} · A {EVENT.host} event</span>
+            <span>Made by <a href="https://souradeep.me" target="_blank" rel="noopener noreferrer" className="credit">Souradeep</a></span>
+          </div>
+        </div>
+      </footer>
+    </>
+  );
+}

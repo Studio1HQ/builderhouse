@@ -1,0 +1,80 @@
+# Builder House 2027
+
+**A two-stage hackathon by [Studio1](https://studio1hq.com): a 48-hour online build sprint, then a 12-hour in-person finale across AI, Web3, Cybersecurity and Open Build.**
+
+This repository holds the event website and the participant ("crew") dashboard. The whole experience is one continuous pixel-art journey from deep space down to the ground: scrolling the landing page is a descent from orbit, through the atmosphere and sky, to the grass.
+
+---
+
+## Highlights
+
+**Landing site**
+- Deep-space hero: a live, shaded pixel Earth plus Mercury through Pluto, a glittering starfield with a Milky Way band and meteors, and an animated astronaut and satellite.
+- A prize-pool counter on the Earth, with spinning pixel coins.
+- Sections: About, Rounds & Timeline, Domains (pixel mosaic cards), Judges, Mentors, Team, Sponsors & Partners, Launch updates (newsletter), FAQ, and a ground scene with walkers and cyclists.
+- An altimeter showing how far you are through the page, a launch preloader, a turntable music player (original chiptune tracks generated live in the browser), and pixel-art 404 and error screens.
+
+**Crew dashboard** (`/dashboard`, sign-in required)
+- Overview, Problem statements (sealed until release), Round timeline, Resources (gated by release date), Submit project, My team (invites, progress) and a live Leaderboard.
+- Profile with avatar presets or a photo upload (optional pixelation), a downloadable and shareable **crew pass**, and a referral programme with live counts and goodies tiers.
+- Certificates (Participation, Top 30, Top 10, Winner) and rank badges, all rendered in the browser to high-resolution PNG.
+- A printable pixel **sticker sheet** and a flip-book **Handbook**.
+
+**Guidelines & policies:** Participant Handbook, Submission Guidelines, Code of Conduct, Travel Guidelines, Privacy Policy, Terms and Refund Policy.
+
+## Tech stack
+
+- [Next.js 15](https://nextjs.org) (App Router) · React 19 · TypeScript
+- Plain CSS, no UI framework. Instrument Sans via `next/font`.
+- All pixel art is procedural or hand-mapped and rendered to SVG/Canvas. There are no image assets except the brand logos.
+- Web Audio for the chiptune player and UI sounds.
+
+## Getting started
+
+```bash
+npm install
+cp .env.example .env.local   # then fill in the values
+npm run dev                  # http://localhost:3000
+```
+
+```bash
+npm run build && npm start   # production build
+```
+
+### Environment variables
+
+| Variable | Purpose |
+|----------|---------|
+| `SESSION_SECRET` | Signs the dashboard session cookie. Use a long random string. |
+| `DEMO_EMAIL`, `DEMO_PASSWORD` | Preview login for the dashboard. Replace with real auth before launch. |
+| `DEMO_NAME`, `DEMO_FULLNAME` | Display name and full name used across the dashboard, pass and certificates. |
+| `RELEASE_RESOURCES`, `RELEASE_CREDITS`, `RELEASE_PROBLEMS`, `RELEASE_SUBMISSIONS` | ISO dates that unlock gated content. Unset means locked. |
+
+## Project structure
+
+```
+app/                 routes: landing, /login, /signup, /dashboard/*, /[doc] policies, API routes
+  api/               login · logout · newsletter · referral
+  dashboard/         crew dashboard pages + styles
+components/          UI + pixel art (planets, stars, sprites, logo, player, preloader…)
+  dash/              dashboard components (shell, pass, certificates, sticker book, flip-book…)
+lib/                 content (event.ts, docs.ts), auth/session, rate limiting, store, renderers
+public/              brand logos
+```
+
+Event content (dates, domains, people, sponsors, FAQ) lives in **`lib/event.ts`**. Guideline and policy copy lives in **`lib/docs.ts`**.
+
+## Security & scale
+
+- HMAC-signed session cookies, a middleware-gated dashboard, rate-limited APIs, security headers, and server-side release gating, so locked content is never sent to the browser.
+- Static pre-rendering and CDN caching, cached read APIs, and visibility-aware polling.
+
+See **[SCALING.md](SCALING.md)** for the production plan (Postgres, Redis, queues/Kafka, observability, load testing).
+
+## Design system
+
+The theme, section order, art inventory, colour, type and do/don't rules are documented in **[THEME.md](THEME.md)**.
+
+## Credits
+
+Built for Builder House 2027 · a Studio1 event · Made by [Souradeep](https://souradeep.me)
