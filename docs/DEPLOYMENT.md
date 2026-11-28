@@ -160,6 +160,8 @@ If the email settings are missing, signups still work. The emails are skipped an
 | `EMAIL_REPLY_TO` | `contact@studio1hq.com` |
 | `RELEASE_RESOURCES`, `RELEASE_CREDITS`, `RELEASE_PROBLEMS`, `RELEASE_SUBMISSIONS` | leave empty until you want them unlocked (see step 10) |
 | `NEXT_PUBLIC_EVENT_START`, `NEXT_PUBLIC_EVENT_END`, `NEXT_PUBLIC_EVENT_VENUE` | leave empty until the dates and venue are announced |
+| `ADMIN_EMAILS` | same owner emails as the admin panel (organisers preview every certificate) |
+| `NEXT_PUBLIC_CERT_SIGNER1_NAME` / `_ROLE`, `NEXT_PUBLIC_CERT_SIGNER2_NAME` / `_ROLE` | names and roles printed as signatures on certificates |
 | `NEXT_PUBLIC_REGISTRATION_OPEN` | leave empty while registrations are closed (landing page shows "coming soon"); set `true` on launch day and redeploy |
 
 **Do not** set `DNS_SERVERS` on Vercel. That's only for local machines whose ISP blocks Neon. Also don't set the `DEMO_EMAIL`, `DEMO_PASSWORD`, `DEMO_NAME` or `DEMO_FULLNAME` demo values in production.
@@ -286,6 +288,7 @@ When everything passes, delete the test team and test accounts (admin **Teams �
 | --- | --- |
 | Add or remove an organiser | Admin → Settings → Admin access |
 | Post an announcement (dashboard + optional email) | Admin → Announcements |
+| Issue / revoke certificates and badges | Admin → Awards (participants see only what is issued; IDs verify at `/verify/<ID>`) |
 | Download data | Admin → Exports (every export is logged) |
 | See who did what | Admin → Audit Logs |
 | Check system health / email | Admin → Settings |

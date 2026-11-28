@@ -132,30 +132,38 @@ export default function MusicPlayer() {
   const choose = (i: number, from: HTMLElement | null) => {
     if (swapping) return;
     if (i === idx) { toggle(); return; }
-    const src = from?.querySelector(".mp-cd")?.getBoundingClientRect();
-    const dk = deck.current?.querySelector("svg")?.getBoundingClientRect();
+    const srcEl = from?.querySelector<SVGElement>(".mp-cd");
+    const src = srcEl?.getBoundingClientRect();
+    // land exactly on the turntable's own disc
+    const dst = deck.current?.querySelector(".tt-disc")?.getBoundingClientRect();
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!src || !dk || reduce || typeof Element.prototype.animate !== "function") { pick(i); return; }
-    // target: the platter centre of the deck (viewBox 48×34, disc centre 17.5,17.5, diameter ~27)
-    const size = (dk.width * 27) / 48;
-    const tx = dk.left + (dk.width * 17.5) / 48 - size / 2, ty = dk.top + (dk.height * 17.5) / 34 - size / 2;
-    const fly = from!.querySelector(".mp-cd")!.cloneNode(true) as SVGElement;
+    if (!srcEl || !src || !dst || reduce || typeof Element.prototype.animate !== "function") { pick(i); return; }
+
+    const fly = srcEl.cloneNode(true) as SVGElement;
     fly.setAttribute("class", "mp-cd mp-cd-fly");
     Object.assign(fly.style, { left: `${src.left}px`, top: `${src.top}px`, width: `${src.width}px`, height: `${src.height}px` });
     document.body.appendChild(fly);
     setSwapping(true);
-    const k = size / src.width, dx = tx - src.left, dy = ty - src.top;
-    const a = fly.animate([
-      { transform: "translate(0, 0) scale(1) rotate(0deg)", offset: 0 },
-      { transform: "translate(-4px, -18px) scale(1.5) rotate(-40deg)", offset: 0.28, easing: "cubic-bezier(.3,0,.2,1)" },
-      { transform: `translate(${dx * 0.55}px, ${dy * 0.55 - 34}px) scale(${(1.5 + k) / 2}) rotate(220deg)`, offset: 0.62 },
-      { transform: `translate(${dx}px, ${dy}px) scale(${k * 1.06}) rotate(470deg)`, offset: 0.9 },
-      { transform: `translate(${dx}px, ${dy}px) scale(${k}) rotate(540deg)`, offset: 1 },
-    ], { duration: 760, easing: "ease-in-out", fill: "forwards" });
+
+    // centre-to-centre move along a curved path (quadratic arc), sampled so the motion is one smooth curve
+    const sx = src.left + src.width / 2, sy = src.top + src.height / 2;
+    const ex = dst.left + dst.width / 2, ey = dst.top + dst.height / 2;
+    const cx = (sx + ex) / 2, cy = Math.min(sy, ey) - 70;
+    const k = dst.width / src.width;
+    const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2); // easeInOutCubic
+    const frames: Keyframe[] = [];
+    const N = 24;
+    for (let f = 0; f <= N; f++) {
+      const t = ease(f / N), u = 1 - t;
+      const x = u * u * sx + 2 * u * t * cx + t * t * ex, y = u * u * sy + 2 * u * t * cy + t * t * ey;
+      const sc = 1 + (k - 1) * t + Math.sin(Math.PI * t) * 0.18;               // grows a little mid-flight
+      frames.push({ transform: `translate(${x - sx}px, ${y - sy}px) rotate(${t * 360}deg) scale(${sc})` });
+    }
+    const a = fly.animate(frames, { duration: 820, easing: "linear", fill: "forwards" });
     a.onfinish = () => {
       pick(i);
-      requestAnimationFrame(() => { fly.remove(); setSwapping(false); });
-      deck.current?.animate([{ transform: "scale(1)" }, { transform: "scale(1.035)" }, { transform: "scale(1)" }], { duration: 260, easing: "ease-out" });
+      setSwapping(false);                                                        // real disc fades back in (CSS)
+      fly.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: "ease-out", fill: "forwards" }).onfinish = () => fly.remove();
     };
   };
 

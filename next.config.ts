@@ -20,7 +20,16 @@ const nextConfig: NextConfig = {
   distDir: process.env.NEXT_DIST_DIR || ".next",
   async headers() {
     return [
-      { source: "/:path*", headers: SECURITY_HEADERS },
+      // everything except the handbook export page: never framed
+      { source: "/((?!dashboard/handbook/print).*)", headers: SECURITY_HEADERS },
+      // the handbook export page is loaded in a hidden same-origin frame to build the PDF
+      {
+        source: "/dashboard/handbook/print",
+        headers: SECURITY_HEADERS.map((h) =>
+          h.key === "X-Frame-Options" ? { ...h, value: "SAMEORIGIN" }
+          : h.key === "Content-Security-Policy" ? { ...h, value: h.value.replace("frame-ancestors 'none'", "frame-ancestors 'self'") }
+          : h),
+      },
       // never cache personalised dashboard HTML or API writes at the CDN
       { source: "/dashboard/:path*", headers: [{ key: "Cache-Control", value: "private, no-store" }] },
       { source: "/dashboard", headers: [{ key: "Cache-Control", value: "private, no-store" }] },

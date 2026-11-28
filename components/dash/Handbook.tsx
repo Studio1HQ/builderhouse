@@ -65,7 +65,7 @@ export const CHAPTERS: Ch[] = [
   ) },
   { id: "help", t: "Help & contact", body: (
     <>
-      <p>Stuck? Visit the help desk on-site, ask a mentor during office hours, or reach the crew through the official channels shared at registration.</p>
+      <p>Stuck? Open a support ticket in the Builder House Discord (the link is in your dashboard under Support) and a crew member will reply there. On-site, visit the help desk or ask a mentor during office hours.</p>
       <p className="hb-sign">See you on the launch pad.<br />The Builder House crew</p>
     </>
   ) },

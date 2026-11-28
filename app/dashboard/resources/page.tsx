@@ -2,6 +2,7 @@ import Link from "next/link";
 import { PageHead, Pill } from "@/components/dash/ui";
 import { PixelIcon } from "@/components/Sprites";
 import { isReleased, releaseLabel, type ReleaseKey } from "@/lib/releases";
+import { DISCORD_URL } from "@/lib/site";
 
 // Re-render every 5 minutes so groups unlock on schedule while staying cached and fast.
 export const revalidate = 300;
@@ -31,8 +32,9 @@ const GROUPS: Group[] = [
     ],
   },
   {
-    key: "open", title: "Support", sub: "Available now.",
+    key: "open", title: "Support", sub: "Need help? Open a ticket on Discord and the crew will pick it up.",
     items: [
+      { icon: "discord", t: "Open a support ticket", d: "Stuck on registration, your team or your build? Open a ticket in the Builder House Discord and a crew member replies there.", meta: DISCORD_URL ? "Discord · Tickets" : "Discord link shared soon", href: DISCORD_URL || undefined },
       { icon: "trophy", t: "Judging rubric", d: "Exactly how projects are scored: impact, depth, design and demo.", meta: "Handbook · Ch. 5", href: "/dashboard/handbook" },
       { icon: "team", t: "Mentor office hours", d: "1:1 slots with mentors open with Round 1. Bring a blocker, leave with a plan.", meta: "Opens with Round 1" },
       { icon: "check", t: "Code of conduct", d: "How we keep the house welcoming for everyone.", meta: "Handbook · Ch. 6", href: "/dashboard/handbook" },
@@ -47,7 +49,7 @@ export default function Resources() {
       {GROUPS.map((grp) => {
         const open = grp.key === "open" || isReleased(grp.key);
         return (
-          <section key={grp.title} className="rgroup">
+          <section key={grp.title} className="rgroup" id={grp.key === "open" ? "support" : undefined}>
             <header className="rgroup-h">
               <div><h2>{grp.title}</h2><p>{grp.sub}</p></div>
               {grp.key !== "open" && (open ? <Pill tone="done">Available</Pill> : <Pill tone="lock">{`Unlocks ${releaseLabel(grp.key)}`}</Pill>)}
@@ -68,6 +70,9 @@ export default function Resources() {
                       {href ? <span className="dlink">Open</span> : null}
                     </div>
                   </>
+                );
+                if (href?.startsWith("http")) return (
+                  <a key={r.t} href={href} target="_blank" rel="noopener noreferrer" className={`rcard ${r.icon === "discord" ? "rcard-discord" : ""}`}>{body}</a>
                 );
                 return href ? (
                   <Link key={r.t} href={href} className={`rcard ${open ? "" : "is-locked"}`}>{body}</Link>

@@ -1,10 +1,40 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { CHAPTERS } from "@/components/dash/Handbook";
 import { HandbookBack, HandbookCover, HandbookRunHead } from "@/components/dash/HandbookCover";
 import { playPageTurn } from "@/lib/sfx";
+
+/** Downloads the handbook PDF directly: the print layout builds it in a hidden frame and saves the file. */
+function PdfButton() {
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState(false);
+  const run = () => {
+    if (busy) return;
+    setBusy(true); setErr(false);
+    const frame = document.createElement("iframe");
+    frame.src = "/dashboard/handbook/print?export=1";
+    frame.setAttribute("aria-hidden", "true");
+    frame.tabIndex = -1;
+    // kept inside the viewport (Chrome pauses rendering in off-screen frames), invisible and behind everything
+    Object.assign(frame.style, { position: "fixed", left: "0", top: "0", width: "900px", height: "1300px", border: "0", opacity: "0", zIndex: "-1", pointerEvents: "none" });
+    const finish = (ok: boolean) => {
+      window.removeEventListener("message", onMsg);
+      clearTimeout(timer);
+      setBusy(false); setErr(!ok);
+      setTimeout(() => frame.remove(), 1500); // let the download start before removing the frame
+    };
+    const onMsg = (e: MessageEvent) => { if (e.origin === window.location.origin && e.data?.type === "hb-pdf") finish(!!e.data.ok); };
+    const timer = setTimeout(() => finish(false), 60000);
+    window.addEventListener("message", onMsg);
+    document.body.appendChild(frame);
+  };
+  return (
+    <button type="button" className="btn btn-glass fb-pdf" onClick={run} disabled={busy} aria-live="polite">
+      {busy ? "Preparing PDF…" : err ? "Try again" : "Download PDF"}
+    </button>
+  );
+}
 
 type Page = { kind: "cover" } | { kind: "chapter"; i: number } | { kind: "back" };
 const PAGES: Page[] = [{ kind: "cover" }, ...CHAPTERS.map((_, i) => ({ kind: "chapter" as const, i })), { kind: "back" }];
@@ -75,7 +105,7 @@ export default function FlipBook() {
           <option value={-1}>Cover</option>
           {CHAPTERS.map((c, i) => <option key={c.id} value={i}>{String(i + 1).padStart(2, "0")} · {c.t}</option>)}
         </select>
-        <Link href="/dashboard/handbook/print" target="_blank" className="btn btn-glass fb-pdf">Download PDF</Link>
+        <PdfButton />
       </div>
 
       <div className="fb-stage" onPointerDown={onDown} onPointerUp={onUp}>

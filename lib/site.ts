@@ -13,3 +13,6 @@ export const KEYWORDS = [
 ];
 // Kolkata, West Bengal (for geo meta tags)
 export const GEO = { region: "IN-WB", placename: "Kolkata, West Bengal, India", lat: 22.5726, lng: 88.3639 };
+
+/** Builder House Discord invite. Support works by opening a ticket there. Set NEXT_PUBLIC_DISCORD_URL. */
+export const DISCORD_URL = (process.env.NEXT_PUBLIC_DISCORD_URL || "").trim();

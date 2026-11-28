@@ -10,13 +10,41 @@ This repository holds the event website and the participant ("crew") dashboard. 
 
 ## Screenshots
 
-| Landing page | Certificates, badges & stickers |
-|---|---|
-| ![Landing page](docs/screenshots/landing.png) | ![Certificates, badges and sticker sheet](docs/screenshots/certificates-stickers.png) |
+### Participant site
 
-| Login | Guidelines | 404 |
+| Prize pool (pixel slot machine) | Login |
+|---|---|
+| ![Prize pool slot machine](docs/screenshots/prize-pool.png) | ![Login](docs/screenshots/login.png) |
+
+| Crew dashboard | Certificates & badges |
+|---|---|
+| ![Dashboard](docs/screenshots/dashboard.png) | ![Certificates and badges](docs/screenshots/certificates.png) |
+
+| Handbook | Sticker book | Certificate verification |
 |---|---|---|
-| ![Login](docs/screenshots/login.png) | ![Participant Handbook](docs/screenshots/guidelines.png) | ![404](docs/screenshots/404.png) |
+| ![Handbook](docs/screenshots/handbook.png) | ![Sticker book](docs/screenshots/stickers.png) | ![Verify a certificate](docs/screenshots/verify.png) |
+
+| Guidelines | 404 |
+|---|---|
+| ![Participant Handbook](docs/screenshots/guidelines.png) | ![404](docs/screenshots/404.png) |
+
+<details><summary>Full landing page</summary>
+
+![Landing page](docs/screenshots/landing.png)
+
+</details>
+
+### Admin panel ([Studio1HQ/hackathon-admin](https://github.com/Studio1HQ/hackathon-admin))
+
+| Dashboard | Awards (issue & verify certificates) |
+|---|---|
+| ![Admin dashboard](docs/screenshots/admin-overview.png) | ![Admin awards](docs/screenshots/admin-awards.png) |
+
+| Teams | Newsletter | Login |
+|---|---|---|
+| ![Admin teams](docs/screenshots/admin-teams.png) | ![Admin newsletter](docs/screenshots/admin-newsletter.png) | ![Admin login](docs/screenshots/admin-login.png) |
+
+Screenshots use temporary sample data that was removed afterwards. Deployment: see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ---
 
@@ -24,15 +52,16 @@ This repository holds the event website and the participant ("crew") dashboard. 
 
 **Landing site**
 - Deep-space hero: a live, shaded pixel Earth plus Mercury through Pluto, a glittering starfield with a Milky Way band and meteors, and an animated astronaut and satellite.
-- A prize-pool counter on the Earth, with spinning pixel coins.
+- A pixel-art slot machine for the prize pool: dithered, animated cabinet, reels that spin and settle one by one, a lever you can pull (with sound), and Studio1 coins.
 - Sections: About, Rounds & Timeline, Domains (pixel mosaic cards), Judges, Mentors, Team, Sponsors & Partners, Launch updates (newsletter), FAQ, and a ground scene with walkers and cyclists.
 - An altimeter showing how far you are through the page, a launch preloader, a turntable music player (original chiptune tracks generated live in the browser), and pixel-art 404 and error screens.
 
 **Crew dashboard** (`/dashboard`, sign-in required)
 - Overview, Problem statements (sealed until release), Round timeline, Resources (gated by release date), Submit project, My team (invites, progress) and a live Leaderboard.
 - Profile with avatar presets or a photo upload (optional pixelation), a downloadable and shareable **crew pass**, and a referral programme with live counts and goodies tiers.
-- Certificates (Participation, Top 30, Top 10, Winner) and rank badges, all rendered in the browser to high-resolution PNG.
-- A printable pixel **sticker sheet** and a flip-book **Handbook**.
+- Certificates and rank badges (Participation, Top 30, Top 10, Second and First Runner-up, Winner), issued from the admin panel, each with a public verification ID (`/verify/<ID>`). Organisers see every certificate in preview.
+- A printable pixel **sticker sheet** and a flip-book **Handbook** that downloads as a PDF in one click.
+- Support through Discord tickets (set `NEXT_PUBLIC_DISCORD_URL`).
 
 **Guidelines & policies:** Participant Handbook, Submission Guidelines, Code of Conduct, Travel Guidelines, Privacy Policy, Terms and Refund Policy.
 

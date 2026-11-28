@@ -73,6 +73,10 @@ export default function DashShell({ name, email, children }: { name: string; ema
               <PixelIcon name={m.icon} className="ds-ico" />{m.label}
             </Link>
           ))}
+          <span className="ds-group">Help</span>
+          <Link href="/dashboard/resources#support" className="ds-link ds-support">
+            <PixelIcon name="discord" className="ds-ico ds-ico-discord" />Support on Discord
+          </Link>
         </nav>
 
         <div className="ds-me" ref={pRef}>

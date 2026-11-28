@@ -199,7 +199,12 @@ export default function Home() {
               ))}
             </div>
             <div className="prize-row">
-              <PrizeCounter value={EVENT.prizePool} suffix="+" label="Prize pool" sub="In credits, goodies, swags, certificates, prizes and more" />
+              <PrizeCounter value={EVENT.prizePool} suffix="+" label="Prize pool" sub="In credits, goodies, swag, certificates and prizes"
+                perks={[
+                  { icon: "coins", t: "Cash & credits", d: "Cash prizes and partner credits", color: "#ffc531" },
+                  { icon: "gift", t: "Goodies & swag", d: "Tees, stickers and builder kits", color: "#ff6fa8" },
+                  { icon: "cert", t: "Certificates", d: "Verifiable, with rank badges", color: "#5aa9ff" },
+                ]} />
             </div>
           </div>
         </section>

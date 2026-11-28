@@ -140,3 +140,16 @@
 .hbc-neptune { width: 8%; left: 34%; right: auto; top: 13%; }
 .hbc-mars { width: 6%; left: 9%; top: 68%; }
 .hbc-moon { width: 10%; right: 7%; top: 70%; }
+/* cover v3: black, quieter Milky Way, static, pixel edition line */
+.hbc-galaxy { background: #000; }
+.hbc-galaxy .hbc-milky { opacity: 0.85; }
+.hbc-galaxy .hbc-main::before { content: ""; position: absolute; inset: -18% -12%; z-index: -1; background: radial-gradient(closest-side, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0)); }
+.hbc-galaxy .hbc-main { isolation: isolate; }
+.hbc-galaxy .hbc-top { justify-content: center; }
+.hbc-edition { height: 9px; width: auto; color: rgba(255, 255, 255, 0.75); }
+.hbc-galaxy *, .hbc-galaxy *::before { animation: none !important; }
+/* direct PDF export: page-only layout, square corners */
+html.hb-exporting .ds-side, html.hb-exporting .ds-top, html.hb-exporting .mp { display: none !important; }
+html.hb-exporting .ds { display: block !important; }
+html.hb-exporting .ds-main { padding: 24px 0 !important; margin: 0 !important; }
+html.hb-exporting .hbp-page { width: 794px; border-radius: 0; flex: none; }

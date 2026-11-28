@@ -3,21 +3,28 @@ import { logoRects } from "@/components/PixelLogo";
 import { ASTRO_DATA } from "@/components/Sprites";
 import { draw as drawGrid, sphere, type Grid } from "@/lib/pixelgrid";
 import { medalGrid } from "@/lib/medals";
+import { SITE_URL } from "@/lib/site";
 
-export type CertKind = "participation" | "finalist" | "top10" | "winner";
-export type BadgeKind = "participant" | "finalist" | "top10" | "winner";
+const VERIFY_HOST = SITE_URL.replace(/^https?:\/\//, "");
+
+export type CertKind = "participation" | "finalist" | "top10" | "runner2" | "runner1" | "winner";
+export type BadgeKind = "participant" | "finalist" | "top10" | "runner2" | "runner1" | "winner";
 
 export const CERTS: { kind: CertKind; title: string; line: string; unlock: string; accent: string }[] = [
   { kind: "participation", title: "Participation", line: "In recognition of building and shipping a project during Builder House 2027, a two-stage hackathon hosted by Studio1.", unlock: "After Round 1", accent: "#1a7fe8" },
   { kind: "finalist", title: "Top 30 Finalist", line: "In recognition of advancing to the offline finale as one of the top 30 teams at Builder House 2027, hosted by Studio1.", unlock: "After The Cut", accent: "#7a45ee" },
   { kind: "top10", title: "Top 10 Finalist", line: "In recognition of finishing among the top 10 teams at Builder House 2027, hosted by Studio1.", unlock: "After judging", accent: "#16a046" },
-  { kind: "winner", title: "Winner", line: "In recognition of winning first place at Builder House 2027, a two-stage hackathon hosted by Studio1.", unlock: "After awards", accent: "#f05a12" },
+  { kind: "runner2", title: "Second Runner-up", line: "In recognition of finishing third overall at Builder House 2027, a two-stage hackathon hosted by Studio1.", unlock: "After awards", accent: "#b4622a" },
+  { kind: "runner1", title: "First Runner-up", line: "In recognition of finishing second overall at Builder House 2027, a two-stage hackathon hosted by Studio1.", unlock: "After awards", accent: "#4b6584" },
+  { kind: "winner", title: "Winner", line: "In recognition of winning first place at Builder House 2027, a two-stage hackathon hosted by Studio1.", unlock: "After awards", accent: "#d4920a" },
 ];
 export const BADGES: { kind: BadgeKind; title: string; sub: string; unlock: string; c1: string; c2: string }[] = [
   { kind: "participant", title: "Builder", sub: "Builder", unlock: "After Round 1", c1: "#1a7fe8", c2: "#0d4fa3" },
   { kind: "finalist", title: "Top 30 Finalist", sub: "Top 30 Finalist", unlock: "After The Cut", c1: "#7a45ee", c2: "#5b2fc4" },
   { kind: "top10", title: "Top 10 Finalist", sub: "Top 10 Finalist", unlock: "After judging", c1: "#16a046", c2: "#0f7a33" },
-  { kind: "winner", title: "Winner", sub: "Winner", unlock: "After awards", c1: "#f05a12", c2: "#c4410c" },
+  { kind: "runner2", title: "Second Runner-up", sub: "Second Runner-up", unlock: "After awards", c1: "#b4622a", c2: "#8a4519" },
+  { kind: "runner1", title: "First Runner-up", sub: "First Runner-up", unlock: "After awards", c1: "#4b6584", c2: "#334a63" },
+  { kind: "winner", title: "Winner", sub: "Winner", unlock: "After awards", c1: "#d4920a", c2: "#a86f00" },
 ];
 
 const loadImg = (src: string) =>
@@ -44,102 +51,97 @@ function stamp(g: CanvasRenderingContext2D, W: number, H: number) {
   g.restore();
 }
 
+/** Signatories shown on certificates (set real names in env before issuing). */
+const SIGNERS = [
+  { name: process.env.NEXT_PUBLIC_CERT_SIGNER1_NAME || "Builder House", role: process.env.NEXT_PUBLIC_CERT_SIGNER1_ROLE || "Organiser, Studio1" },
+  { name: process.env.NEXT_PUBLIC_CERT_SIGNER2_NAME || "Studio One", role: process.env.NEXT_PUBLIC_CERT_SIGNER2_ROLE || "Programme Lead" },
+];
+
+/** Loads the bundled signature script (Mrs Saint Delafield, OFL) once. */
+let sigFontReady: Promise<boolean> | null = null;
+function loadSigFont() {
+  if (!sigFontReady) {
+    sigFontReady = (async () => {
+      try {
+        const f = new FontFace("BH Signature", "url(/fonts/signature.woff2)");
+        await f.load();
+        document.fonts.add(f);
+        return true;
+      } catch { return false; }
+    })();
+  }
+  return sigFontReady;
+}
+
 /**
- * Handwritten signature: a tall looped capital, a cursive run of arches with the odd ascender /
- * descender loop, a second smaller capital, and an underline flourish. Slanted, rising slightly,
- * drawn twice with a small offset so the stroke has pen pressure.
+ * Laurel branch, as on award seals: a gently curved stem with paired lanceolate leaves (outer leaves
+ * larger and more open, inner leaves smaller and tucked), shrinking toward a single tip leaf.
+ * `inner` is the x of the edge facing the title; side says which side of the title it sits on.
  */
-function signature(g: CanvasRenderingContext2D, x: number, y: number, w: number, seed: number, color: string) {
-  let s = seed;
-  const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  const path = new Path2D();
-  // capital: tall loop
-  path.moveTo(x + 4, y + 4);
-  path.bezierCurveTo(x - 14, y - 58, x + 46, y - 104, x + 52, y - 62);
-  path.bezierCurveTo(x + 56, y - 30, x + 14, y - 6, x + 30, y - 4);
-  let px = x + 30, py = y - 4;
-  const word = (letters: number, rise: number) => {
-    for (let i = 0; i < letters; i++) {
-      const ww = 15 + rnd() * 12, h = 14 + rnd() * 16, r = rnd();
-      const nx = px + ww, ny = py - rise;
-      if (r < 0.16) path.bezierCurveTo(px + ww * 1.1, py - h * 3.4, px - ww * 0.3, py - h * 3.2, nx, ny);       // ascender loop (l, h, b)
-      else if (r < 0.28) path.bezierCurveTo(px + ww * 0.9, py + h * 2.8, px - ww * 0.2, py + h * 2.4, nx, ny);  // descender loop (g, y)
-      else path.bezierCurveTo(px + ww * 0.15, py - h, px + ww * 0.85, py - h, nx, ny);                          // arch
-      px = nx; py = ny;
-    }
-  };
-  word(5 + Math.floor(rnd() * 2), 1.2);
-  // second capital, smaller
-  path.moveTo(px + 22, py + 2);
-  path.bezierCurveTo(px + 10, py - 46, px + 52, py - 70, px + 56, py - 40);
-  path.bezierCurveTo(px + 58, py - 18, px + 32, py - 4, px + 44, py - 2);
-  px += 44; py -= 2;
-  word(4 + Math.floor(rnd() * 3), 1.4);
-  // underline flourish sweeping back under the name
-  path.bezierCurveTo(px + 34, py + 6, x + w * 0.62, y + 34, x - 6, y + 26);
-
+function laurel(g: CanvasRenderingContext2D, inner: number, bottom: number, h: number, side: "left" | "right", color: string) {
   g.save();
-  g.translate(x, y); g.transform(1, 0, -0.28, 1, 0, 0); g.rotate(-0.05); g.translate(-x, -y);
-  g.lineCap = "round"; g.lineJoin = "round"; g.strokeStyle = color;
-  g.lineWidth = 2.8; g.globalAlpha = 0.95; g.stroke(path);
-  g.translate(0.9, 0.7); g.lineWidth = 1.6; g.globalAlpha = 0.55; g.stroke(path);
-  g.restore();
-}
-
-/** Laurel branch: paired leaves along a curved stem; dir = -1 mirrors it. */
-function laurel(g: CanvasRenderingContext2D, x: number, y: number, h: number, dir: 1 | -1, color: string) {
-  g.save();
-  g.translate(x, y); g.scale(dir, 1);
-  const stem = (t: number) => {
-    const ax = 0, ay = 0, bx = h * 0.42, by = -h * 0.42, cx = h * 0.2, cy = -h;
+  // draw as a left branch; mirror around `inner` for the right one
+  if (side === "right") { g.translate(inner, 0); g.scale(-1, 1); g.translate(-inner, 0); }
+  const sx = inner - h * 0.1;                                  // stem's start/end x
+  const P0 = { x: sx, y: bottom }, P1 = { x: sx - h * 0.3, y: bottom - h * 0.52 }, P2 = { x: sx + h * 0.02, y: bottom - h };
+  const at = (t: number) => {
     const u = 1 - t;
-    return {
-      x: u * u * ax + 2 * u * t * bx + t * t * cx,
-      y: u * u * ay + 2 * u * t * by + t * t * cy,
-      a: Math.atan2(2 * u * (by - ay) + 2 * t * (cy - by), 2 * u * (bx - ax) + 2 * t * (cx - bx)),
-    };
+    const x = u * u * P0.x + 2 * u * t * P1.x + t * t * P2.x, y = u * u * P0.y + 2 * u * t * P1.y + t * t * P2.y;
+    const tx = 2 * u * (P1.x - P0.x) + 2 * t * (P2.x - P1.x), ty = 2 * u * (P1.y - P0.y) + 2 * t * (P2.y - P1.y);
+    const l = Math.hypot(tx, ty);
+    return { x, y, tx: tx / l, ty: ty / l };
   };
-  g.strokeStyle = color; g.lineWidth = h * 0.018; g.lineCap = "round";
-  g.beginPath();
-  for (let i = 0; i <= 40; i++) { const p = stem(i / 40); if (i) g.lineTo(p.x, p.y); else g.moveTo(p.x, p.y); }
-  g.stroke();
+  // pointed leaf along +x: full in the lower third, long fine tip
+  const leaf = (len: number) => {
+    const w = len * 0.17;
+    g.beginPath(); g.moveTo(0, 0);
+    g.bezierCurveTo(len * 0.22, -w, len * 0.66, -w, len, 0);
+    g.bezierCurveTo(len * 0.66, w, len * 0.22, w, 0, 0);
+    g.fill();
+  };
+  const place = (x: number, y: number, dx: number, dy: number, len: number) => {
+    g.save(); g.translate(x, y); g.rotate(Math.atan2(dy, dx)); leaf(len); g.restore();
+  };
+  // stem
+  g.strokeStyle = color; g.lineCap = "round"; g.lineWidth = h * 0.014;
+  g.beginPath(); g.moveTo(P0.x, P0.y); g.quadraticCurveTo(P1.x, P1.y, P2.x, P2.y); g.stroke();
   g.fillStyle = color;
-  const n = 8;
+  const n = 6;
   for (let i = 0; i < n; i++) {
-    const t = 0.1 + (i / (n - 1)) * 0.85, p = stem(t), size = h * (0.15 - t * 0.05);
-    for (const side of [-1, 1]) {
-      g.save();
-      g.translate(p.x, p.y);
-      g.rotate(p.a + side * 0.75);
-      g.beginPath(); g.ellipse(size * 0.55, 0, size * 0.6, size * 0.22, 0, 0, Math.PI * 2); g.fill();
-      g.restore();
-    }
+    const t = 0.08 + (i / (n - 1)) * 0.8, q = at(t);
+    const nx = q.ty, ny = -q.tx;                                // outward normal (away from the title)
+    const len = h * (0.27 - t * 0.1);
+    const ao = 0.56, ai = 0.36;                                 // opening angles, outer / inner
+    place(q.x, q.y, q.tx * Math.cos(ao) + nx * Math.sin(ao), q.ty * Math.cos(ao) + ny * Math.sin(ao), len);
+    const qi = at(Math.min(0.95, t + 0.045));
+    g.globalAlpha = 0.9;
+    place(qi.x, qi.y, qi.tx * Math.cos(ai) - nx * Math.sin(ai), qi.ty * Math.cos(ai) - ny * Math.sin(ai), len * 0.78);
+    g.globalAlpha = 1;
   }
-  const tip = stem(1);
-  g.save(); g.translate(tip.x, tip.y); g.rotate(tip.a);
-  g.beginPath(); g.ellipse(h * 0.05, 0, h * 0.075, h * 0.026, 0, 0, Math.PI * 2); g.fill();
-  g.restore();
+  const tip = at(1);
+  place(tip.x, tip.y, tip.tx, tip.ty, h * 0.17);
   g.restore();
 }
 
-/** Foil seal with the event name around the rim. */
-function seal(g: CanvasRenderingContext2D, cx: number, cy: number, r: number, color: string, F: string) {
-  g.save();
-  g.beginPath();
-  for (let i = 0; i <= 72; i++) { const a = (i / 72) * Math.PI * 2, rr = r + (i % 2 ? 0 : 5); g.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); }
-  g.fillStyle = color; g.fill();
-  g.beginPath(); g.arc(cx, cy, r - 12, 0, Math.PI * 2); g.strokeStyle = "rgba(255,255,255,0.85)"; g.lineWidth = 3; g.stroke();
-  g.beginPath(); g.arc(cx, cy, r - 44, 0, Math.PI * 2); g.strokeStyle = "rgba(255,255,255,0.5)"; g.lineWidth = 1.5; g.stroke();
-  const text = "BUILDER HOUSE 2027 · STUDIO1 · ";
-  g.fillStyle = "#ffffff"; g.font = `700 15px ${F}`; g.textAlign = "center"; g.textBaseline = "middle";
-  for (let i = 0; i < text.length; i++) {
-    const a = (i / text.length) * Math.PI * 2 - Math.PI / 2;
-    g.save(); g.translate(cx + Math.cos(a) * (r - 28), cy + Math.sin(a) * (r - 28)); g.rotate(a + Math.PI / 2); g.fillText(text[i], 0, 0); g.restore();
+/** Draws a paragraph left-aligned with "Builder House 2027" and "Studio1" set in bold. */
+function richParagraph(g: CanvasRenderingContext2D, text: string, x: number, y: number, max: number, lh: number, F: string, size: number) {
+  const BOLD = /(Builder House 2027|Studio1)/g;
+  const words: { w: string; b: boolean }[] = [];
+  text.split(BOLD).forEach((part, i) => {
+    const bold = i % 2 === 1;
+    part.split(/(\s+)/).filter((w) => w.length).forEach((w) => words.push({ w, b: bold }));
+  });
+  const font = (b: boolean) => `${b ? 700 : 500} ${size}px ${F}`;
+  let cx = x, cy = y;
+  for (const t of words) {
+    g.font = font(t.b);
+    const w = g.measureText(t.w).width;
+    if (/^\s+$/.test(t.w)) { if (cx > x) cx += w; continue; }
+    if (cx + w > x + max && cx > x) { cx = x; cy += lh; }
+    g.fillStyle = t.b ? "#111013" : "#4a4650";
+    g.fillText(t.w, cx, cy);
+    cx += w;
   }
-  g.beginPath();
-  for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2 - Math.PI / 2, rr = i % 2 ? (r - 44) * 0.32 : (r - 44) * 0.78; g.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); }
-  g.closePath(); g.fillStyle = "#ffffff"; g.fill();
-  g.restore();
 }
 
 /** Wraps text to a max width; returns the lines. */
@@ -184,6 +186,12 @@ function tierPlanet(kind: CertKind): Grid {
     }
     return out;
   }
+  if (kind === "runner1") {
+    return sphere(11, (nx, ny, lv) => (Math.sin(nx * 6 + ny * 2) > 0.55 ? ["#5d6676", "#8b95a7", "#b9c2d0", "#e6ebf2"] : ["#6c7586", "#9aa4b5", "#c9d1dd", "#f1f4f8"])[lv]);
+  }
+  if (kind === "runner2") {
+    return sphere(11, (nx, ny, lv) => (Math.sin(ny * 7 + nx) > 0.3 ? ["#6e3414", "#9c4f22", "#c9743c", "#eaa66d"] : ["#7d3d18", "#ad5b2a", "#d8854b", "#f2b984"])[lv]);
+  }
   // winner: radiant Sun with pixel rays
   const core = sphere(10, (_nx, _ny, lv) => ["#f08a00", "#ffae00", "#ffd21f", "#fff3a0"][lv]);
   const W = core.W + 10, H = core.H + 10;
@@ -197,7 +205,7 @@ function tierPlanet(kind: CertKind): Grid {
   return out;
 }
 
-export async function drawCertificate(kind: CertKind, name: string, locked: boolean) {
+export async function drawCertificate(kind: CertKind, name: string, locked: boolean, id = "") {
   const c = CERTS.find((x) => x.kind === kind)!;
   const W = 2000, H = 1414;
   const cv = document.createElement("canvas");
@@ -226,60 +234,69 @@ export async function drawCertificate(kind: CertKind, name: string, locked: bool
   const A = ASTRO_DATA, as = 15;
   drawGrid(g, { W: A.W, H: A.H, cells: (() => { const cells: (string | null)[] = Array(A.W * A.H).fill(null); A.px.forEach((p) => { cells[p.y * A.W + p.x] = p.c; }); return cells; })() }, px0 + PW / 2 - (A.W * as) / 2, 640, as);
 
-  // left: classic certificate layout, centred in the paper area
-  const cx = px0 / 2;
+  // left: editorial layout on one left margin
   type LS = CanvasRenderingContext2D & { letterSpacing?: string };
-  g.strokeStyle = "rgba(17,16,19,0.14)"; g.lineWidth = 2; g.strokeRect(46, 46, px0 - 92, H - 92);
-  g.strokeStyle = c.accent; g.globalAlpha = 0.45; g.lineWidth = 1; g.strokeRect(60, 60, px0 - 120, H - 120); g.globalAlpha = 1;
+  const hasSig = await loadSigFont();
+  const L = 150, R = px0 - 150;
 
-  // logos
-  drawLogo(g, 130, 124, 34, ink, "inline", true);
+  // header: both logos, larger, on one baseline
+  drawLogo(g, L, 122, 42, ink, "inline", true);
   const s1 = await loadImg("/studio1-logo.svg");
-  if (s1) { const h = 38, w = (s1.width / s1.height) * h; g.drawImage(s1, px0 - 130 - w, 122, w, h); }
+  if (s1) { const h = 54, w = (s1.width / s1.height) * h; g.drawImage(s1, R - w, 116, w, h); }
 
-  g.textAlign = "center"; g.textBaseline = "alphabetic";
+  g.textAlign = "left"; g.textBaseline = "alphabetic";
   // eyebrow
-  g.fillStyle = muted; g.font = `600 28px ${F}`;
-  (g as LS).letterSpacing = "10px";
-  g.fillText(kind === "participation" ? "CERTIFICATE OF PARTICIPATION" : "CERTIFICATE OF ACHIEVEMENT", cx, 300);
+  g.fillStyle = muted; g.font = `600 24px ${F}`;
+  (g as LS).letterSpacing = "5px";
+  g.fillText(kind === "participation" ? "CERTIFICATE OF PARTICIPATION" : "CERTIFICATE OF ACHIEVEMENT", L, 330);
   (g as LS).letterSpacing = "0px";
 
-  // award title flanked by laurels
-  g.font = `800 ${c.title.length > 14 ? 78 : 88}px ${F}`;
-  const tw = Math.min(g.measureText(c.title).width, 760);
-  g.fillStyle = c.accent; g.fillText(c.title, cx, 452, 760);
-  laurel(g, cx - tw / 2 - 40, 478, 150, -1, c.accent);
-  laurel(g, cx + tw / 2 + 40, 478, 150, 1, c.accent);
+  // award title as a heading, framed by laurel sprigs (no pill)
+  const lh = 82, gap = 22, base = 452;                          // branch height; title baseline
+  g.font = `800 62px ${F}`;
+  const tw = g.measureText(c.title).width;
+  const lInner = L + lh * 0.5, tx0 = lInner + gap;            // left branch hugs the title
+  const bot = base - 22 + lh / 2;                                // branches centred on the title's x-height
+  laurel(g, lInner, bot, lh, "left", c.accent);
+  g.fillStyle = c.accent;
+  g.fillText(c.title, tx0, base);
+  laurel(g, tx0 + tw + gap, bot, lh, "right", c.accent);
 
   // recipient
-  g.fillStyle = muted; g.font = `500 30px ${F}`;
-  g.fillText("This certificate is proudly presented to", cx, 580);
-  g.fillStyle = ink; g.font = `800 ${name.length > 18 ? 96 : 112}px ${F}`;
-  g.fillText(name, cx, 712, px0 - 320);
-  g.fillStyle = "rgba(17,16,19,0.18)"; g.fillRect(cx - 360, 752, 720, 2);
+  g.fillStyle = muted; g.font = `500 28px ${F}`;
+  g.fillText("Presented to", L, 548);
+  g.fillStyle = ink; g.font = `800 ${name.length > 18 ? 100 : 116}px ${F}`;
+  (g as LS).letterSpacing = "-2px";
+  g.fillText(name, L - 4, 668, R - L);
+  (g as LS).letterSpacing = "0px";
 
   // citation
-  g.fillStyle = "#4a4650"; g.font = `500 30px ${F}`;
-  wrap(g, c.line, 900).forEach((l, i) => g.fillText(l, cx, 822 + i * 46));
+  richParagraph(g, c.line, L, 752, Math.min(980, R - L), 46, F, 30);
 
-  // signatures either side of the seal
-  const sigs: [string, string, number, number][] = [["Organiser", "Studio1", cx - 400, 11], ["Programme Lead", "Builder House 2027", cx + 400, 29]];
-  sigs.forEach(([role, org, x, sd]) => {
-    signature(g, x - 130, 1112, 260, sd, "#1b2a6b");
-    g.fillStyle = "rgba(17,16,19,0.3)"; g.fillRect(x - 170, 1150, 340, 2);
-    g.fillStyle = ink; g.font = `600 26px ${F}`; g.textAlign = "center"; g.fillText(role, x, 1192);
-    g.fillStyle = muted; g.font = `500 22px ${F}`; g.fillText(org, x, 1226);
+  // signatures (left) and seal (right)
+  SIGNERS.forEach((sgn, i) => {
+    const x = L + i * 440;
+    g.fillStyle = "#1b2a6b";
+    g.font = hasSig ? `400 76px "BH Signature"` : `italic 500 40px ${F}`;
+    g.fillText(sgn.name, x + 4, 1122, 360);
+    g.fillStyle = "rgba(17,16,19,0.28)"; g.fillRect(x, 1146, 360, 2);
+    g.fillStyle = ink; g.font = `600 24px ${F}`; g.fillText(sgn.role.split(",")[0], x, 1188);
+    g.fillStyle = muted; g.font = `500 21px ${F}`; g.fillText(sgn.role.includes(",") ? sgn.role.split(",")[1].trim() : "Builder House 2027", x, 1220);
   });
-  seal(g, cx, 1150, 96, c.accent, F);
-  g.textAlign = "center"; g.textBaseline = "alphabetic";
-  g.fillStyle = muted; g.font = `500 22px ${F}`; g.fillText("Kolkata · 2027", cx, 1300);
+  // footer: certificate ID and where to verify it (issued certificates only)
+  if (id) {
+    g.fillStyle = muted; g.font = `500 20px ${F}`;
+    g.fillText(`Certificate ID  ${id}`, L, 1332);
+    g.textAlign = "right"; g.fillText(`Verify at ${VERIFY_HOST}/verify/${id}`, R, 1332);
+    g.textAlign = "left";
+  }
 
   if (locked) stamp(g, W, H);
   return cv;
 }
 
 /** Google-Developer-style badge: one bold circular emblem, minimal text, light card. */
-export async function drawBadge(kind: BadgeKind, name: string, locked: boolean) {
+export async function drawBadge(kind: BadgeKind, name: string, locked: boolean, id = "") {
   const b = BADGES.find((x) => x.kind === kind)!;
   const S = 1080;
   const cv = document.createElement("canvas");
@@ -303,10 +320,8 @@ export async function drawBadge(kind: BadgeKind, name: string, locked: boolean) 
   g.textAlign = "center"; g.textBaseline = "alphabetic";
   g.fillStyle = "#111013"; g.font = `700 64px ${F}`;
   g.fillText(b.title, cx, 820);
-  g.fillStyle = "#77737d"; g.font = `500 30px ${F}`;
-  g.fillText("Builder House 2027", cx, 870);
-  g.fillStyle = "#3b3740"; g.font = `500 28px ${F}`;
-  g.fillText(`Awarded to ${name}`, cx, 916, S - 200);
+  g.fillStyle = "#3b3740"; g.font = `500 30px ${F}`;
+  g.fillText(`Awarded to ${name}`, cx, 880, S - 200);
 
   // logos row
   const L = logoRects("inline", true), lh = 22, lw = L.W * (lh / L.H);
@@ -316,6 +331,7 @@ export async function drawBadge(kind: BadgeKind, name: string, locked: boolean) 
   drawLogo(g, x0, 990, lh, "#111013", "inline", true);
   g.fillStyle = "rgba(17,16,19,0.15)"; g.fillRect(x0 + lw + gap / 2 - 1, 986, 2, 30);
   if (s1) g.drawImage(s1, x0 + lw + gap, 987, sw, sh);
+  if (id) { g.textAlign = "center"; g.fillStyle = "#9a96a0"; g.font = `500 20px ${F}`; g.fillText(`Verify at ${VERIFY_HOST}/verify/${id}`, cx, 1052); }
 
   if (locked) stamp(g, S, S);
   return cv;

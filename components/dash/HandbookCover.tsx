@@ -1,40 +1,58 @@
-import PixelLogo from "@/components/PixelLogo";
+import PixelLogo, { textRuns, textWidth } from "@/components/PixelLogo";
 import PixelPlanet from "@/components/PixelPlanet";
 
-/** Dotted pixel Milky Way: a diagonal band of stars, densest along its core, with warm and cool tints. */
+/**
+ * Dotted Milky Way: a gently curving diagonal band of fine star dots, densest along its core,
+ * split by a darker dust lane, with a soft violet-blue glow underneath and sparse field stars.
+ */
 const MILKY = (() => {
   let seed = 2027;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const gauss = () => (rnd() + rnd() + rnd() + rnd() - 2) / 2;               // ~N(0, 0.58)
   const dots: { x: number; y: number; s: number; o: number; c: string }[] = [];
-  const tints = ["#ffffff", "#ffffff", "#ffffff", "#cfe3ff", "#e6d6ff", "#ffe9c4"];
-  for (let i = 0; i < 900; i++) {
-    const t = rnd() * 1.3 - 0.15;                         // position along the band
-    const spread = (rnd() + rnd() + rnd() - 1.5) / 1.5;    // ~gaussian across the band
-    const wob = Math.sin(t * 7) * 2.2;
-    const x = t * 100, y = 118 - t * 104 + spread * 15 + wob;
+  const tints = ["#ffffff", "#ffffff", "#f2f4ff", "#dbe6ff", "#ece2ff", "#fff1dc"];
+  const band = (t: number) => ({ x: t * 100, y: 124 - t * 112 + Math.sin(t * 3.2) * 6 });
+  for (let i = 0; i < 2600; i++) {
+    const t = rnd() * 1.2 - 0.1, c = band(t), off = gauss() * 13;
+    const lane = Math.abs(off + Math.sin(t * 9) * 1.5) < 1.6 && rnd() < 0.75;   // dust lane: thin the core
+    if (lane) continue;
+    // offset perpendicular to the band direction (~45°)
+    const x = c.x + off * 0.7, y = c.y + off * 0.7;
     if (x < 0 || x > 100 || y < 0 || y > 140) continue;
-    const core = 1 - Math.min(1, Math.abs(spread));
-    dots.push({ x: Math.round(x * 2) / 2, y: Math.round(y * 2) / 2, s: rnd() < 0.06 ? 1 : 0.5, o: 0.18 + core * 0.6 * rnd() + 0.1, c: tints[Math.floor(rnd() * tints.length)] });
+    const core = Math.max(0, 1 - Math.abs(off) / 14);
+    dots.push({ x: Math.round(x * 4) / 4, y: Math.round(y * 4) / 4, s: rnd() < 0.04 ? 0.5 : 0.25, o: 0.12 + core * 0.55 * (0.4 + rnd() * 0.6), c: tints[Math.floor(rnd() * tints.length)] });
   }
-  // sparse field stars everywhere
-  for (let i = 0; i < 140; i++) dots.push({ x: Math.round(rnd() * 200) / 2, y: Math.round(rnd() * 280) / 2, s: rnd() < 0.12 ? 1 : 0.5, o: 0.25 + rnd() * 0.5, c: "#ffffff" });
+  for (let i = 0; i < 180; i++) dots.push({ x: Math.round(rnd() * 400) / 4, y: Math.round(rnd() * 560) / 4, s: rnd() < 0.1 ? 0.5 : 0.25, o: 0.3 + rnd() * 0.5, c: "#ffffff" });
   return dots;
 })();
 
 function MilkyWay() {
   return (
-    <svg className="hbc-milky" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice" shapeRendering="crispEdges" aria-hidden="true">
+    <svg className="hbc-milky" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <defs>
         <linearGradient id="hbc-band" x1="0" y1="1" x2="1" y2="0">
-          <stop offset="0" stopColor="#5b3fa8" stopOpacity="0" />
-          <stop offset="0.35" stopColor="#4a63c9" stopOpacity="0.28" />
-          <stop offset="0.6" stopColor="#8a5bd1" stopOpacity="0.24" />
-          <stop offset="1" stopColor="#2a3f8f" stopOpacity="0" />
+          <stop offset="0" stopColor="#3b2f7a" stopOpacity="0" />
+          <stop offset="0.3" stopColor="#3d4fa8" stopOpacity="0.22" />
+          <stop offset="0.55" stopColor="#7b5cc4" stopOpacity="0.2" />
+          <stop offset="0.8" stopColor="#2b3f86" stopOpacity="0.14" />
+          <stop offset="1" stopColor="#1c2a5c" stopOpacity="0" />
         </linearGradient>
-        <filter id="hbc-blur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5" /></filter>
+        <filter id="hbc-blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6" /></filter>
       </defs>
-      <path d="M-10 132 C 20 112, 45 80, 60 62 S 95 18, 112 4 L 112 -14 C 92 6, 62 40, 46 58 S 10 100, -10 112 Z" fill="url(#hbc-band)" filter="url(#hbc-blur)" />
-      {MILKY.map((d, i) => <rect key={i} x={d.x} y={d.y} width={d.s} height={d.s} fill={d.c} opacity={d.o} />)}
+      <path d="M-14 138 C 18 118, 40 92, 54 70 S 88 22, 116 2 L 116 -22 C 86 0, 58 40, 42 62 S 8 104, -14 116 Z" fill="url(#hbc-band)" filter="url(#hbc-blur)" />
+      <g shapeRendering="crispEdges">
+        {MILKY.map((d, i) => <rect key={i} x={d.x} y={d.y} width={d.s} height={d.s} fill={d.c} opacity={d.o} />)}
+      </g>
+    </svg>
+  );
+}
+
+/** A line of text in the logo's pixel lettering. */
+function PixelText({ text, className }: { text: string; className?: string }) {
+  const runs = textRuns(text, 0, 0), W = textWidth(text);
+  return (
+    <svg className={className} viewBox={`0 0 ${W} 7`} shapeRendering="crispEdges" role="img" aria-label={text}>
+      {runs.map((q, i) => <rect key={i} x={q.x} y={q.y} width={q.w + 0.02} height={1.02} fill="currentColor" />)}
     </svg>
   );
 }
@@ -44,22 +62,21 @@ export function HandbookCover() {
   return (
     <div className="hbc hbc-galaxy">
       <MilkyWay />
-      <div className="hbc-pl hbc-saturn" aria-hidden="true"><PixelPlanet kind="saturn" cells={30} speed={0.12} tilt={-0.24} className="px" /></div>
-      <div className="hbc-pl hbc-jupiter" aria-hidden="true"><PixelPlanet kind="jupiter" cells={34} speed={0.14} className="px" /></div>
-      <div className="hbc-pl hbc-neptune" aria-hidden="true"><PixelPlanet kind="neptune" cells={14} speed={0.2} className="px" /></div>
-      <div className="hbc-pl hbc-mars" aria-hidden="true"><PixelPlanet kind="mars" cells={12} speed={0.25} className="px" /></div>
-      <div className="hbc-pl hbc-moon" aria-hidden="true"><PixelPlanet kind="moon" cells={16} speed={0.05} className="px" /></div>
+      <div className="hbc-pl hbc-saturn" aria-hidden="true"><PixelPlanet kind="saturn" cells={30} speed={0} tilt={-0.24} className="px" /></div>
+      <div className="hbc-pl hbc-jupiter" aria-hidden="true"><PixelPlanet kind="jupiter" cells={34} speed={0} className="px" /></div>
+      <div className="hbc-pl hbc-neptune" aria-hidden="true"><PixelPlanet kind="neptune" cells={14} speed={0} className="px" /></div>
+      <div className="hbc-pl hbc-mars" aria-hidden="true"><PixelPlanet kind="mars" cells={12} speed={0} className="px" /></div>
+      <div className="hbc-pl hbc-moon" aria-hidden="true"><PixelPlanet kind="moon" cells={16} speed={0} className="px" /></div>
       <div className="hbc-top">
-        <span className="hbc-kicker">Edition ’27</span>
-        <span className="hbc-kicker">Kolkata · West Bengal</span>
+        <PixelText text="EDITION 2027" className="hbc-edition" />
       </div>
       <div className="hbc-main">
         <PixelLogo variant="stacked" className="hbc-logo" />
         <span className="hbc-title">The Builder Handbook</span>
-        <span className="hbc-sub">Everything you need from registration to demo day.</span>
+        <span className="hbc-sub">The official guide to Builder House 2027 by Studio1, from registration to demo day.</span>
       </div>
       <div className="hbc-earth" aria-hidden="true">
-        <PixelPlanet kind="earth" cells={120} speed={0.04} viewLat={18} startLon={20} light={[-0.3, 0.82, 0.48]} className="px" />
+        <PixelPlanet kind="earth" cells={120} speed={0} viewLat={18} startLon={20} light={[-0.3, 0.82, 0.48]} className="px" />
       </div>
       <div className="hbc-foot">
         <span>Presented by</span>
