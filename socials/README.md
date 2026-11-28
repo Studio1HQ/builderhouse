@@ -1,15 +1,14 @@
 # Builder House 2027: social media kit
 
-Ready-to-post images announcing the hackathon. They use the same pixel art, logo and typography as the website.
+Ready-to-post images announcing the hackathon: Builder House, Kolkata's flagship hackathon, organized by Studio1. They use the same pixel art, logo and typography as the website.
 
 ## Launch series (solar system)
 
 | File | Size | Use it for |
 | --- | --- | --- |
-| `instagram-post-coming-soon.png` | 1080 × 1080 | Instagram / LinkedIn feed post |
-| `instagram-post-prize-pool.png` | 1080 × 1080 | Prize pool announcement |
-| `instagram-story-coming-soon.png` | 1080 × 1920 | Instagram / WhatsApp story |
-| `x-linkedin-post-coming-soon.png` | 1200 × 675 | X / LinkedIn post with link |
+| `instagram-post-builder-house.png` | 1080 × 1080 | Instagram / LinkedIn feed post |
+| `instagram-story-builder-house.png` | 1080 × 1920 | Instagram / WhatsApp story |
+| `x-linkedin-post-builder-house.png` | 1200 × 675 | X / LinkedIn post with link |
 | `x-header.png` | 1500 × 500 | X profile header |
 | `linkedin-banner.png` | 1584 × 396 | LinkedIn page banner |
 

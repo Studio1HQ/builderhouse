@@ -9,10 +9,9 @@ import { join } from "node:path";
 const BASE = process.argv[2] || "http://localhost:3400";
 const CHROME = process.env.CHROME_PATH || (process.platform === "win32" ? "C:/Program Files/Google/Chrome/Application/chrome.exe" : process.platform === "darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "google-chrome");
 const KIT = {
-  post: [1080, 1080, "instagram-post-coming-soon.png"],
-  prize: [1080, 1080, "instagram-post-prize-pool.png"],
-  story: [1080, 1920, "instagram-story-coming-soon.png"],
-  landscape: [1200, 675, "x-linkedin-post-coming-soon.png"],
+  post: [1080, 1080, "instagram-post-builder-house.png"],
+  story: [1080, 1920, "instagram-story-builder-house.png"],
+  landscape: [1200, 675, "x-linkedin-post-builder-house.png"],
   "x-header": [1500, 500, "x-header.png"],
   "linkedin-banner": [1584, 396, "linkedin-banner.png"],
   moon: [1080, 1080, "instagram-post-see-you-in-kolkata.png"],

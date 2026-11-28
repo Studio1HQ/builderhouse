@@ -88,3 +88,4 @@ html, body { margin: 0; background: #000; }
 .sx-landscape .sx-stats > span { padding: 10px 16px; }
 .sx-landscape .sx-stats b { font-size: 24px; }
 .sx-landscape .sx-stats i { font-size: 11px; }
+.sxm-tag { font-size: 18px; font-weight: 600; color: rgba(255, 255, 255, 0.8); }

@@ -1,10 +1,9 @@
 // Social media kit formats (shared by the render page, the artwork and scripts/render-socials.mjs).
-export type Format = "post" | "prize" | "story" | "landscape" | "x-header" | "linkedin-banner" | "moon" | "earth" | "moon-story" | "earth-story" | "jupiter" | "saturn" | "mars" | "neptune" | "venus";
+export type Format = "post" | "story" | "landscape" | "x-header" | "linkedin-banner" | "moon" | "earth" | "moon-story" | "earth-story" | "jupiter" | "saturn" | "mars" | "neptune" | "venus";
 export const FORMATS: Record<Format, { w: number; h: number; file: string; label: string }> = {
-  post: { w: 1080, h: 1080, file: "instagram-post-coming-soon.png", label: "Instagram / LinkedIn post · 1080×1080" },
-  prize: { w: 1080, h: 1080, file: "instagram-post-prize-pool.png", label: "Prize pool post · 1080×1080" },
-  story: { w: 1080, h: 1920, file: "instagram-story-coming-soon.png", label: "Instagram / WhatsApp story · 1080×1920" },
-  landscape: { w: 1200, h: 675, file: "x-linkedin-post-coming-soon.png", label: "X / LinkedIn post · 1200×675" },
+  post: { w: 1080, h: 1080, file: "instagram-post-builder-house.png", label: "Instagram / LinkedIn post · 1080×1080" },
+  story: { w: 1080, h: 1920, file: "instagram-story-builder-house.png", label: "Instagram / WhatsApp story · 1080×1920" },
+  landscape: { w: 1200, h: 675, file: "x-linkedin-post-builder-house.png", label: "X / LinkedIn post · 1200×675" },
   "x-header": { w: 1500, h: 500, file: "x-header.png", label: "X header · 1500×500" },
   "linkedin-banner": { w: 1584, h: 396, file: "linkedin-banner.png", label: "LinkedIn banner · 1584×396" },
   moon: { w: 1080, h: 1080, file: "instagram-post-see-you-in-kolkata.png", label: "Minimal moon post · 1080×1080" },

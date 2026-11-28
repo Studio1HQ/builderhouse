@@ -42,15 +42,6 @@ const LAYOUTS: Partial<Record<Format, Layout>> = {
     ],
     text: { x: 0.94, y: 0.6, w: 0.5, align: "right" },
   },
-  prize: {
-    sun: { x: 1.02, y: -0.02, d: 0.86 },
-    bodies: [
-      { kind: "mercury", x: 0.6, y: 0.13, d: 0.05 }, { kind: "venus", x: 0.49, y: 0.19, d: 0.085 },
-      { kind: "earth", x: 0.355, y: 0.26, d: 0.115 }, { kind: "mars", x: 0.235, y: 0.355, d: 0.075 },
-      { kind: "jupiter", x: 0.13, y: 0.6, d: 0.24 }, { kind: "saturn", x: 0.2, y: 0.88, d: 0.22 },
-    ],
-    text: { x: 0.94, y: 0.56, w: 0.56, align: "right" },
-  },
   story: {
     sun: { x: 1.05, y: -0.01, d: 0.95 },
     bodies: [
@@ -191,7 +182,7 @@ function MinimalArt({ format }: { format: Format }) {
       <Sparkle className="sxm-spark" />
       <div className="sxm-foot">
         <PixelLogo year className="sxm-logo" />
-        <span className="sxm-soon">Coming soon</span>
+        <span className="sxm-tag">Kolkata&apos;s flagship hackathon</span>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/studio1-logo-dark.svg" alt="Studio1" className="sxm-s1" />
       </div>
@@ -219,29 +210,12 @@ export default function SocialArt({ format }: { format: Format }) {
         className={`sx-text sx-${t.align}`}
         style={{ width: t.w * w, top: t.y * h, ...(t.align === "right" ? { right: (1 - t.x) * w } : t.align === "center" ? { left: t.x * w - (t.w * w) / 2 } : { left: t.x * w }) }}
       >
-        {format === "prize" ? (
-          <>
-            <PixelText text="PRIZE POOL" color="#7be05a" className="sx-kicker" />
-            <span className="sx-amount">₹1,00,000+</span>
-            <span className="sx-line">In credits, goodies, swag, certificates and prizes.</span>
-            <PixelLogo year className="sx-logo-inline" />
-          </>
-        ) : (
-          <>
-            <span className="sx-chip"><PixelText text="COMING SOON" color="#7be05a" className="sx-chip-t" /></span>
-            {wide ? <PixelLogo year className="sx-logo-inline" /> : <PixelLogo variant="stacked" className="sx-logo" />}
-            <span className="sx-line">Kolkata&apos;s flagship hackathon</span>
-            {!wide && (
-              <span className="sx-stats">
-                <span><b>48h</b><i>Online sprint</i></span>
-                <span><b>12h</b><i>Offline finale</i></span>
-                <span><b>₹1L+</b><i>Prize pool</i></span>
-              </span>
-            )}
-          </>
-        )}
+                  <>
+                      {wide ? <PixelLogo year className="sx-logo-inline" /> : <PixelLogo variant="stacked" className="sx-logo" />}
+          <span className="sx-line">Kolkata&apos;s flagship hackathon</span>
+        </>
         <span className="sx-by">
-          <span>Presented by</span>
+          <span>Organized by</span>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/studio1-logo-dark.svg" alt="Studio1" />
         </span>
