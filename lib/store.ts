@@ -2,9 +2,13 @@
 // Dev/demo backend only. In production replace these two functions with a real
 // database (Postgres) / Redis — callers (API routes) don't need to change.
 import { promises as fs } from "fs";
+import os from "os";
 import path from "path";
 
-const DIR = path.join(process.cwd(), "data");
+// Serverless hosts (Vercel, Netlify, Lambda) have a read-only project folder: fall back to the
+// writable temp dir there so requests don't crash. Temp storage is NOT durable — use a database before launch.
+const SERVERLESS = !!(process.env.VERCEL || process.env.NETLIFY || process.env.AWS_LAMBDA_FUNCTION_NAME);
+const DIR = process.env.DATA_DIR || (SERVERLESS ? path.join(os.tmpdir(), "bh-data") : path.join(process.cwd(), "data"));
 const queues = new Map<string, Promise<unknown>>();
 
 export async function readJson<T>(name: string, fallback: T): Promise<T> {

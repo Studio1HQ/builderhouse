@@ -3,12 +3,12 @@
 import { useEffect, useRef } from "react";
 
 /**
- * A hole torn in the card: inside, deep space streams toward the viewer (warp starfield
- * with a faint nebula at the vanishing point); the edge crumbles into pixel debris,
- * as if space is eating through the page.
+ * The whole card is a hole punched out of the sky: a rounded/oval cut-out whose
+ * edges crumble into pixel debris on every side. Through it: deep space with a
+ * Milky Way band and twinkling stars (the black hole sprite sits on top in the DOM).
  */
-const CELL = 4; // css px per art pixel
-const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => v / 16);
+const CELL = 3; // css px per art pixel
+const PAD = 6;  // art pixels of debris allowed outside the card
 
 function hash(x: number, y: number) {
   const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
@@ -28,28 +28,58 @@ export default function SpaceRift({ className }: { className?: string }) {
     const g = cv?.getContext("2d");
     if (!cv || !g) return;
     let W = 0, H = 0;
-    let mask = new Float32Array(0); // <1 inside the hole
-    let debris: { x: number; y: number; c: string }[] = [];
+    let base: ImageData | null = null; // static space (mask + milky way), rebuilt on resize
+    let stars: { x: number; y: number; p: number; c: number[]; m: number }[] = [];
 
     const build = () => {
       const r = cv.getBoundingClientRect();
-      W = Math.max(8, Math.round(r.width / CELL)); H = Math.max(8, Math.round(r.height / CELL));
+      W = Math.max(16, Math.round(r.width / CELL)); H = Math.max(16, Math.round(r.height / CELL));
       cv.width = W; cv.height = H;
-      mask = new Float32Array(W * H);
-      debris = [];
+      base = g.createImageData(W, H);
+      const d = base.data;
+      stars = [];
+      const iw = W - PAD * 2, ih = H - PAD * 2;
+      const edge = 2 / Math.min(iw, ih); // one art pixel, in shape units
       for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-        // a vertical tear running the full height: space to the right of a ragged edge
-        const xn = (x + 0.5) / W;
-        const edge = 0.1 + (noise(0.3, y / 5) * 0.6 + noise(4.7, y / 1.8) * 0.4 - 0.5) * 0.16;
-        const f = 1 + (edge - xn) * 7 + (noise(x / 2.5, y / 2.5) - 0.5) * 0.5;
-        mask[y * W + x] = f;
-        const h = hash(x * 3.1, y * 7.7);
-        // crumbs outside the hole: dark space flecks + a few blue sparks, thinning with distance
-        if (f >= 1 && f < 1.5 && h < (1.5 - f) * 0.9) debris.push({ x, y, c: h < 0.07 ? "#5bc0ff" : h < 0.14 ? "#1a7fe8" : "#0a0b14" });
+        // rounded-rect / oval cut-out covering the whole card, ragged on every side
+        const dx = (x + 0.5 - W / 2) / (iw / 2), dy = (y + 0.5 - H / 2) / (ih / 2);
+        const shape = (Math.abs(dx) ** 6 + Math.abs(dy) ** 6) ** (1 / 6);
+        const n = noise(x / 5, y / 5) * 0.6 + noise(x / 1.8, y / 1.8) * 0.4;
+        const f = shape + (n - 0.5) * edge * 7;
+        const o = (y * W + x) * 4, h = hash(x * 3.1, y * 7.7);
+        if (f >= 1) {
+          // debris outside the hole, thinning with distance
+          const out = (f - 1) / edge;
+          if (out < 5 && h < (5 - out) * 0.1) {
+            const c = h < 0.04 ? [91, 192, 255] : h < 0.09 ? [26, 127, 232] : [6, 7, 14];
+            d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255;
+          }
+          continue;
+        }
+        const lip = (1 - f) / edge; // distance inside the cut, in art pixels
+        // Milky Way: a soft diagonal band with dust lanes
+        const bx = x / W, by = y / H;
+        const band = by - (0.95 - bx * 0.85);
+        const side = H > W ? Math.min(1, Math.max(0, (by - 0.55) / 0.15)) : Math.min(1, Math.max(0, (bx - 0.42) / 0.2)); // keep the text side dark and readable
+        const core = Math.exp(-(band * band) / 0.012) * side * side;
+        const dust = noise(x / 7, y / 7) * 0.7 + noise(x / 2.5, y / 2.5) * 0.3;
+        const glow = core * (0.55 + dust * 0.6) - (Math.abs(band) < 0.03 ? 0.25 * dust : 0);
+        let R = 3, G = 4, B = 10;
+        if (glow > 0.18 + h * 0.25) { R = 26; G = 22; B = 58; }
+        if (glow > 0.45 + h * 0.25) { R = 58; G = 50; B = 112; }
+        if (glow > 0.75 + h * 0.2) { R = 120; G = 110; B = 170; }
+        // engraved lip: shadowed inner wall, lit along the bottom edge
+        if (lip < 4) { R = Math.round(R * 0.35); G = Math.round(G * 0.35); B = Math.round(B * 0.45); }
+        if (lip < 1.5 && dy > 0.2 && h < 0.6) { R = 30; G = 48; B = 88; }
+        d[o] = R; d[o + 1] = G; d[o + 2] = B; d[o + 3] = 255;
+        // star field: denser inside the Milky Way
+        if (lip > 5 && hash(x * 9.3, y * 4.1) < 0.006 + core * 0.035) {
+          const t = hash(x, y * 3);
+          stars.push({ x, y, p: hash(y, x) * 6.283, c: t > 0.93 ? [255, 236, 210] : t > 0.7 ? [200, 220, 255] : [255, 255, 255], m: t > 0.97 ? 1 : 0.25 + t * 0.55 });
+        }
       }
     };
 
-    const STARS = Array.from({ length: 220 }, (_, i) => ({ x: hash(i, 1) * 2 - 1, y: hash(i, 2) * 2 - 1, z: hash(i, 3) }));
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let raf = 0, last = 0, visible = true;
     const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; });
@@ -60,43 +90,19 @@ export default function SpaceRift({ className }: { className?: string }) {
 
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame);
-      if (!visible || now - last < 1000 / 24) return;
-      const dt = Math.min(0.1, (now - last) / 1000 || 0.04);
+      if (!visible || !base || now - last < 1000 / 12) return;
       last = now;
       const t = now / 1000;
-      const img = g.createImageData(W, H);
-      const d = img.data;
-      const cx = W * 0.58, cy = H / 2;
-      // deep space + nebula glow at the vanishing point (ordered dither)
-      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-        const i = y * W + x, f = mask[i];
-        if (f >= 1) continue;
-        const r = Math.hypot((x - cx) / W, (y - cy) / H);
-        const b = hash(x * 1.7, y * 2.3);
-        const swirl = Math.sin(Math.atan2(y - cy, x - cx) * 2 + r * 18 - t * 0.6) * 0.5 + 0.5;
-        const glow = Math.max(0, 0.34 - r) * 2.4 * (0.6 + swirl * 0.4);
-        let R = 4, G = 5, B = 12;
-        if (glow > b * 0.9) { R = 38; G = 26; B = 92; }
-        if (glow > 0.45 + b * 0.5) { R = 70; G = 60; B = 170; }
-        if (f > 0.9 && hash(x, y + 9) < (f - 0.9) * 6) { R = 10; G = 12; B = 26; } // ragged inner lip
-        const o = i * 4; d[o] = R; d[o + 1] = G; d[o + 2] = B; d[o + 3] = 255;
-      }
-      // warp stars streaming toward the viewer
-      for (const s of STARS) {
-        s.z -= dt * (reduce ? 0 : 0.22);
-        if (s.z <= 0.02) { s.z = 1; s.x = Math.random() * 2 - 1; s.y = Math.random() * 2 - 1; }
-        const k = 0.18 / s.z;
-        const sx = Math.round(cx + s.x * k * W * 0.5), sy = Math.round(cy + s.y * k * H * 0.5);
-        if (sx < 0 || sy < 0 || sx >= W || sy >= H || mask[sy * W + sx] >= 1) continue;
-        const v = Math.min(255, Math.round(90 + (1 - s.z) * 200));
-        const o = (sy * W + sx) * 4; d[o] = v; d[o + 1] = v; d[o + 2] = Math.min(255, v + 20); d[o + 3] = 255;
-        if (s.z < 0.35) { // short trail toward the centre for near stars
-          const tx = Math.round(sx - Math.sign(sx - cx)), ty = Math.round(sy - Math.sign(sy - cy));
-          if (tx >= 0 && ty >= 0 && tx < W && ty < H && mask[ty * W + tx] < 1) { const q = (ty * W + tx) * 4; d[q] = 120; d[q + 1] = 150; d[q + 2] = 255; d[q + 3] = 255; }
+      g.putImageData(base, 0, 0);
+      for (const s of stars) {
+        const a = s.m * (reduce ? 1 : 0.75 + Math.sin(t * 1.3 + s.p) * 0.25);
+        g.fillStyle = `rgba(${s.c[0]},${s.c[1]},${s.c[2]},${a.toFixed(2)})`;
+        g.fillRect(s.x, s.y, 1, 1);
+        if (s.m === 1) { // rare bright star: faint 4-point glint
+          g.fillStyle = `rgba(${s.c[0]},${s.c[1]},${s.c[2]},${(a * 0.35).toFixed(2)})`;
+          g.fillRect(s.x - 1, s.y, 1, 1); g.fillRect(s.x + 1, s.y, 1, 1); g.fillRect(s.x, s.y - 1, 1, 1); g.fillRect(s.x, s.y + 1, 1, 1);
         }
       }
-      g.putImageData(img, 0, 0);
-      for (const p of debris) { g.fillStyle = p.c; g.fillRect(p.x, p.y, 1, 1); }
       if (reduce) cancelAnimationFrame(raf);
     };
     raf = requestAnimationFrame(frame);

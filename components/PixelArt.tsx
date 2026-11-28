@@ -30,7 +30,7 @@ const SUN_BODY: Px[] = (() => {
   return px;
 })();
 const SUN_RAYS: Px[] = (() => {
-  const S = 45, c = 22.5;
+  const c = 22.5;
   const px: Px[] = [];
   for (let k = 0; k < 16; k++) {
     const a = (k / 16) * Math.PI * 2, long = k % 2 === 0;

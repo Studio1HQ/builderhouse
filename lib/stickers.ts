@@ -18,7 +18,6 @@ export const STICKERS = [
 export type StickerId = (typeof STICKERS)[number]["id"];
 const PLATES: StickerId[] = ["logo", "studio1", "tokens", "shipit"];
 
-const loadImg = (src: string) => new Promise<HTMLImageElement | null>((r) => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
 const fam = () => getComputedStyle(document.body).fontFamily || "sans-serif";
 
 const LAPTOP = [

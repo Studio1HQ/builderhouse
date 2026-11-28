@@ -15,7 +15,7 @@ import Newsletter from "@/components/Newsletter";
 import MusicPlayer from "@/components/MusicPlayer";
 import { PixelCloud, Sun, grassTile, soilTile } from "@/components/PixelArt";
 import {
-  BlackHole, Bird, Bush, CardFx, Cyclist, Hills, Person, PixelIcon, Pine, Rocket, Silhouette, Tree,
+  BlackHole, Bird, Bush, Helicopter, Plane, CardFx, Cyclist, Hills, Person, PixelIcon, Pine, Rocket, Silhouette, Tree,
 } from "@/components/Sprites";
 import { EVENT, SOON } from "@/lib/event";
 import { DOCS } from "@/lib/docs";
@@ -249,6 +249,7 @@ export default function Home() {
         <section id="team" className="sec team" data-tone="light" data-layer="Troposphere">
           <div className="obj obj-cloud-c"><div data-parallax="0.3"><PixelCloud className="px cloud drift" /></div></div>
           <div className="obj flock f-3"><Bird className="b1" /><Bird className="b2" /></div>
+          <div className="flyer fly-plane" aria-hidden="true"><Plane className="px plane-px" /></div>
           <div className="container">
             <Head eyebrow="Team" title="The crew behind the house." soon light />
             <PeopleGrid people={EVENT.team} light offset={0} label="Crew" />
@@ -259,6 +260,7 @@ export default function Home() {
         <section id="sponsors" className="sec sponsors" data-tone="light" data-layer="Sky">
           <div className="obj obj-cloud-d"><div data-parallax="0.18"><PixelCloud variant={1} className="px cloud cloud-sm drift-rev" /></div></div>
           <div className="obj flock f-4"><Bird className="b1" /><Bird className="b2" /><Bird className="b3" /></div>
+          <div className="flyer fly-heli" aria-hidden="true"><Helicopter className="heli-px" /></div>
           <div className="container">
             <Head eyebrow="Sponsors & partners" title="Backed by builders." soon light />
             <div className="tiers">
@@ -286,17 +288,18 @@ export default function Home() {
         {/* ============ 8b. NEWSLETTER ============ */}
         <section id="updates" className="sec newsletter" data-tone="light" data-layer="Sky">
           <div className="container">
-            <Reveal className="news-card news-split news-rift">
-              <div className="news-main">
-                <div className="news-copy">
-                  <p className="eyebrow">Launch updates</p>
-                  <h2 className="h2">Be first through the airlock.</h2>
-                  <p className="news-lede">Dates, venue and registrations land in your inbox before anywhere else.</p>
+            <Reveal className="news-hole">
+              <SpaceRift className="hole-cv" />
+              <div className="hole-body">
+                <div className="news-main">
+                  <div className="news-copy">
+                    <p className="eyebrow">Launch updates</p>
+                    <h2 className="h2">Be first through the airlock.</h2>
+                    <p className="news-lede">Dates, venue and registrations land in your inbox before anywhere else.</p>
+                  </div>
+                  <Newsletter />
                 </div>
-                <Newsletter />
-              </div>
-              <div className="news-space" aria-hidden="true">
-                <SpaceRift className="rift-cv" />
+                <div className="hole-bh" aria-hidden="true"><BlackHole className="px hole-bh-px" /></div>
               </div>
             </Reveal>
           </div>

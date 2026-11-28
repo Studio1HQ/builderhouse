@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import AuthShell from "@/components/AuthShell";
 import { LoginForm } from "@/components/AuthForms";
 
-export const metadata: Metadata = { title: "Log in — Builder House ’27" };
+export const metadata: Metadata = { title: "Log in" };
 
 export default function LoginPage() {
   return (

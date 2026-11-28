@@ -7,7 +7,7 @@ import { verifySession } from "@/lib/session";
 import "./dashboard.css";
 import "./flipbook.css";
 
-export const metadata: Metadata = { title: "Dashboard — Builder House ’27", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Dashboard", robots: { index: false, follow: false } };
 
 // Full signature check runs here, in the same Node runtime that signs the cookie
 // (app/api/login), so the two can never disagree about SESSION_SECRET.

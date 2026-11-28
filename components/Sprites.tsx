@@ -737,3 +737,51 @@ const MAIL = [
   ".KKKKKKKKKKKKKKKKKK.",
 ];
 export const MailIcon = (p: SP) => <Sprite map={MAIL} pal={{ K: "#05060a", W: "#ffffff", L: "#e4e7ec", G: "#a3a8b3" }} {...p} />;
+
+/* ===================== Aircraft (sky layers) ===================== */
+const PLANE = [
+  "KKK.......................",
+  "KBBK......................",
+  "KBBBK.....................",
+  "KWWWWKKKKKKKKKKKKKKKKKK...",
+  "KWWWWWWWWWWWWWWWWWWWWWWKK.",
+  ".KWWWGWGWGWGWGWGWGWGWWWGGK",
+  "..KBBBBBBBBBBBBBBBBBBBBBK.",
+  "...KKKKKKKLWWWWLKKKKKKKK..",
+  "..........KLLLLK..........",
+  "...........KKKK...........",
+];
+const HELI_A = [
+  ".KKKKKKKKKKKKKKKKKKKK.",
+  "...........K..........",
+  ".........KKKKKKK......",
+  "K.......KRRRRRGGGK....",
+  "KK...KKKRRRRRRGGGGK...",
+  "KRKKKRRRRRRRRRRRRRRK..",
+  ".KK..KRRRRRRRRRRRRRK..",
+  ".......KKKKKKKKKKKK...",
+  "........K.......K.....",
+  "......KKKKKKKKKKKKKK..",
+];
+const HELI_B = [
+  "........KKKKKKK.......",
+  "...........K..........",
+  ".........KKKKKKK......",
+  "K.......KRRRRRGGGK....",
+  "KK...KKKRRRRRRGGGGK...",
+  "KRKKKRRRRRRRRRRRRRRK..",
+  ".KK..KRRRRRRRRRRRRRK..",
+  ".......KKKKKKKKKKKK...",
+  "........K.......K.....",
+  "......KKKKKKKKKKKKKK..",
+];
+const AIR_PAL = { K: "#1c2433", W: "#ffffff", B: "#1a7fe8", G: "#3a4a63", L: "#c9d3e0", R: "#e5484d" };
+export const Plane = (p: SP) => <Sprite map={PLANE} pal={AIR_PAL} {...p} />;
+export function Helicopter({ className, style }: SP) {
+  return (
+    <span className={`heli ${className ?? ""}`} style={style} aria-hidden="true">
+      <Sprite map={HELI_A} pal={AIR_PAL} className="heli-f f1" />
+      <Sprite map={HELI_B} pal={AIR_PAL} className="heli-f f2" />
+    </span>
+  );
+}

@@ -24,7 +24,7 @@ export default function BlackHoleLoop({ className, fast = false }: { className?:
     };
     const ro = new ResizeObserver(size); ro.observe(cv); size();
     const rnd = (i: number) => { const s = Math.sin(i * 91.7) * 43758.5; return s - Math.floor(s); };
-    const stars = Array.from({ length: 90 }, (_, i) => ({ a: rnd(i) * 6.283, r: 0.15 + rnd(i + 99) * 1.1, tw: rnd(i + 7) }));
+    const stars = Array.from({ length: 46 }, (_, i) => ({ a: rnd(i) * 6.283, r: 0.15 + rnd(i + 99) * 1.1, tw: rnd(i + 7) }));
     const planets = [
       { a: 0.6, r: 0.9, c: ["#ff9a5a", "#c2551f"], s: 2 },
       { a: 3.4, r: 1.05, c: ["#7fd0ff", "#2d6fd1"], s: 2 },
@@ -45,7 +45,7 @@ export default function BlackHoleLoop({ className, fast = false }: { className?:
         s.a += dt * 0.6 / Math.max(0.15, s.r);
         if (s.r < 0.05) { s.r = 1.2; s.a = Math.random() * 6.283; }
         const x = Math.round(cx + Math.cos(s.a) * s.r * R), y = Math.round(cy + Math.sin(s.a) * s.r * R * 0.32);
-        const v = s.r < 0.25 ? "#ffd9a8" : s.tw > 0.85 ? "#ffd21f" : s.tw > 0.5 ? "#ffffff" : "#8a93b8";
+        const v = s.r < 0.25 ? "#ffd9a8" : s.tw > 0.8 ? "#e9f1ff" : s.tw > 0.45 ? "#8f9bbd" : "#4a5370";
         put(x, y, v);
       }
       for (const p of planets) {

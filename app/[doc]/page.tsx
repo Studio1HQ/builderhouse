@@ -11,7 +11,7 @@ export function generateStaticParams() {
 }
 export async function generateMetadata({ params }: { params: Promise<{ doc: string }> }): Promise<Metadata> {
   const d = getDoc((await params).doc);
-  return d ? { title: `${d.title} — Builder House 2027`, description: d.summary } : {};
+  return d ? { title: d.title, description: d.summary } : {};
 }
 
 export default async function DocPage({ params }: { params: Promise<{ doc: string }> }) {

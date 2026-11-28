@@ -44,17 +44,6 @@ function stamp(g: CanvasRenderingContext2D, W: number, H: number) {
   g.restore();
 }
 
-function wrap(g: CanvasRenderingContext2D, text: string, x: number, y: number, maxW: number, lh: number) {
-  const words = text.split(" ");
-  let line = "", yy = y;
-  for (const w of words) {
-    const t = line ? `${line} ${w}` : w;
-    if (g.measureText(t).width > maxW && line) { g.fillText(line, x, yy); line = w; yy += lh; } else line = t;
-  }
-  if (line) g.fillText(line, x, yy);
-  return yy;
-}
-
 /** Handwritten-style signature: a seeded run of smooth loops and a final flourish. */
 function signature(g: CanvasRenderingContext2D, x: number, y: number, w: number, seed: number, color: string) {
   let s = seed;
