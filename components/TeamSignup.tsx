@@ -252,10 +252,6 @@ export default function TeamSignup() {
         ))}
       </ol>
       <p className="ts-note"><span className="ts-req"><Star /> All fields are required.</span>
-        <span className={`ts-draft${restored ? " is-restored" : ""}`} title="Saved only in this browser. Your password is never saved.">
-          <i aria-hidden="true" />
-          {restored ? <><b>Draft restored</b><button type="button" onClick={clearDraft}>Start over</button></> : <><b>Autosaved</b><span>Kept on this device for 2 hours</span></>}
-        </span>
       </p>
 
       {step === 0 && (
@@ -347,6 +343,11 @@ export default function TeamSignup() {
         </button>
       </div>
       {state === "error" && <p className="news-msg error" role="alert">{err}</p>}
+      <p className="ts-saved">
+        {restored
+          ? <>We restored your progress. <button type="button" onClick={clearDraft}>Start over</button></>
+          : "Your progress saves automatically on this device for 2 hours."}
+      </p>
       <p className="auth-alt">Already registered? <Link href="/login">Log in</Link></p>
     </form>
   );

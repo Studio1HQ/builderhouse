@@ -2426,3 +2426,5 @@ button.slot-lever:focus-visible { outline: 2px solid #ffd34d; }
 .ts-draft button { text-decoration: none; font-weight: 600; }
 .ts-draft button:hover { text-decoration: underline; }
 @media (max-width: 480px) { .ts-draft span { display: none; } }
+.ts-saved { margin: 4px 0 0; text-align: center; font-size: 12.5px; color: rgba(255, 255, 255, 0.42); }
+.ts-saved button { padding: 0; border: 0; background: none; font: inherit; color: #8cc2ff; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
