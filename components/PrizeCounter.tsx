@@ -136,7 +136,7 @@ export default function PrizeCounter({ value, label, sub, perks, suffix = "" }: 
 }
 
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
-const BODY = ["#0c0c0f", "#131317", "#1a1a1f", "#222228", "#2c2c33", "#37373f"];
+const BODY = ["#0d0d0d", "#141414", "#1b1b1b", "#232323", "#2c2c2c", "#363636"];
 const TRIM = ["#6b3d00", "#a8650a", "#e0951a", "#f5b21d", "#ffd34d", "#fff1a8"];
 
 /**
