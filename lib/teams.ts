@@ -15,3 +15,26 @@ export async function findTeamFor(email: string | null | undefined): Promise<{ t
     return null;
   }
 }
+
+export type TeamDetail = {
+  name: string; domain: string; org: string; city: string; size: number; createdAt: string;
+  members: { name: string; email: string; role: string; github: string; linkedin: string; leader: boolean }[];
+};
+
+/** Full team (with members) for a crew member's email, or null. */
+export async function teamDetailFor(email: string | null | undefined): Promise<TeamDetail | null> {
+  if (!email) return null;
+  try {
+    const { rows } = await query<{ name: string; domain: string; org: string; city: string; size: number; created_at: string; members: TeamDetail["members"] }>(`
+      SELECT t.name, t.domain, t.org, t.city, t.size, t.created_at,
+             json_agg(json_build_object('name', m.name, 'email', m.email, 'role', m.role, 'github', m.github, 'linkedin', m.linkedin, 'leader', m.position = 0) ORDER BY m.position) AS members
+      FROM teams t JOIN team_members m ON m.team_id = t.id
+      WHERE t.id = (SELECT team_id FROM team_members WHERE email = $1)
+      GROUP BY t.id`, [email.trim().toLowerCase()]);
+    const r = rows[0];
+    return r ? { name: r.name, domain: r.domain, org: r.org, city: r.city, size: r.size, createdAt: r.created_at, members: r.members } : null;
+  } catch (e) {
+    console.error("team detail failed", e);
+    return null;
+  }
+}

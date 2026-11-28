@@ -1,4 +1,6 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
+import { sendEmail } from "@/lib/email";
+import { newsletterWelcomeEmail } from "@/lib/emailTemplates";
 import { query } from "@/lib/db";
 import { clientKey, rateLimit } from "@/lib/rateLimit";
 
@@ -26,6 +28,7 @@ export async function POST(req: Request) {
        RETURNING (xmax = 0) AS inserted`,
       [email, source, note],
     );
+    if (rows[0]?.inserted) after(() => sendEmail({ to: email, ...newsletterWelcomeEmail() }).then(() => undefined));
     return NextResponse.json({ ok: true, already: !rows[0]?.inserted });
   } catch (e) {
     console.error("newsletter insert failed", e);

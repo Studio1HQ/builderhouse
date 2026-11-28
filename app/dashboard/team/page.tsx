@@ -1,13 +1,15 @@
 import { PageHead } from "@/components/dash/ui";
 import TeamBoard from "@/components/dash/TeamBoard";
 import { currentUser } from "@/lib/currentUser";
+import { teamDetailFor } from "@/lib/teams";
 
 export default async function Team() {
   const user = await currentUser();
+  const team = await teamDetailFor(user?.email);
   return (
     <div className="dp">
-      <PageHead eyebrow="Crew" title="My team" sub="Teams are 2–4 members. Invite your crew and track your progress to the finale." />
-      <TeamBoard name={(user?.name ?? "").split(" ")[0]} email={user?.email ?? ""} />
+      <PageHead title="My team" sub="Your registered crew and progress to the finale." />
+      <TeamBoard team={team} email={user?.email ?? ""} />
     </div>
   );
 }

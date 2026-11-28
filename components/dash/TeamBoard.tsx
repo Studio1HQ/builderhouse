@@ -1,72 +1,50 @@
-"use client";
-
-import { useEffect, useState } from "react";
+import Link from "next/link";
 import { Card, Pill, Progress } from "@/components/dash/ui";
-import UserAvatar, { AvatarTile } from "@/components/dash/UserAvatar";
+import { AvatarTile } from "@/components/dash/UserAvatar";
+import type { TeamDetail } from "@/lib/teams";
 
-type Invite = { email: string };
-const KEY = "bh-team-invites";
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const url = (u: string) => (u.startsWith("http") ? u : `https://${u}`);
 
-export default function TeamBoard({ name, email }: { name: string; email: string }) {
-  const [invites, setInvites] = useState<Invite[]>([]);
-  const [draft, setDraft] = useState("");
-  const [err, setErr] = useState("");
-
-  useEffect(() => { try { setInvites(JSON.parse(localStorage.getItem(KEY) || "[]")); } catch { /* storage unavailable */ } }, []);
-  const save = (list: Invite[]) => { setInvites(list); try { localStorage.setItem(KEY, JSON.stringify(list)); } catch { /* storage unavailable */ } };
-
-  const invite = (e: React.FormEvent) => {
-    e.preventDefault();
-    const v = draft.trim().toLowerCase();
-    if (!EMAIL.test(v)) return setErr("Enter a valid email.");
-    if (v === email || invites.some((i) => i.email === v)) return setErr("Already in your crew.");
-    if (invites.length >= 3) return setErr("Teams are capped at 4 members.");
-    save([...invites, { email: v }]);
-    setDraft("");
-    setErr("");
-  };
-
-  const members = 1 + invites.length;
+/** "My team": the crew's real registration from the database. */
+export default function TeamBoard({ team, email }: { team: TeamDetail | null; email: string }) {
+  if (!team) {
+    return (
+      <Card title="No team yet" icon="team">
+        <p className="dmuted" style={{ marginTop: 0 }}>
+          {email ? <>There's no registered team for <b>{email}</b>.</> : "You're not registered on a team."} Team leaders register the whole crew (2–4 members) in one go.
+        </p>
+        <Link href="/signup" className="btn btn-primary btn-sm" style={{ alignSelf: "flex-start" }}>Register your team</Link>
+      </Card>
+    );
+  }
   const steps = [
-    { t: "Team formed (2+ members)", done: members >= 2 },
-    { t: "Registration complete", done: false },
+    { t: `Team formed (${team.members.length} members)`, done: team.members.length >= 2 },
+    { t: "Registration complete", done: true },
     { t: "Round 1 project submitted", done: false },
     { t: "Made the cut (Top 30)", done: false },
     { t: "Finale demo", done: false },
   ];
-  const doneCount = steps.filter((s) => s.done).length;
-
+  const done = steps.filter((s) => s.done).length;
   return (
     <div className="dgrid g-main">
-      <Card title={`Members · ${members}/4`} icon="team">
+      <Card title={`${team.name} · ${team.members.length}/4`} icon="team">
+        <p className="dmuted" style={{ margin: "0 0 6px" }}>{team.domain} · {team.org}, {team.city}</p>
         <ul className="members">
-          <li>
-            <UserAvatar size={40} />
-            <div><b>{name}</b><span>{email}</span></div>
-            <span className="role">Captain</span>
-          </li>
-          {invites.map((m, i) => (
+          {team.members.map((m, i) => (
             <li key={m.email}>
-              <AvatarTile index={i + 1} size={40} />
-              <div><b>Invited</b><span>{m.email}</span></div>
-              <a className="dlink" href={`mailto:${m.email}?subject=${encodeURIComponent("Join my team at Builder House 2027")}&body=${encodeURIComponent(`Hey! I'm putting together a team for Builder House 2027, a hackathon by Studio1. Join my crew: ${typeof window !== "undefined" ? window.location.origin : ""}/signup`)}`}>Email invite</a>
-              <button type="button" className="dlink dlink-muted" onClick={() => save(invites.filter((x) => x.email !== m.email))}>Remove</button>
+              <AvatarTile index={i} size={40} />
+              <div><b>{m.name}{m.email === email ? " (you)" : ""}</b><span>{m.role} · {m.email}</span></div>
+              <span style={{ display: "inline-flex", gap: 10, alignItems: "center" }}>
+                <a className="dlink" href={url(m.github)} target="_blank" rel="noopener noreferrer">GitHub</a>
+                <a className="dlink" href={url(m.linkedin)} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+                {m.leader && <span className="role">Leader</span>}
+              </span>
             </li>
           ))}
-          {Array.from({ length: 3 - invites.length }).map((_, i) => (
-            <li key={`e${i}`} className="slot"><span className="slot-av" aria-hidden="true">+</span><div><b>Open seat</b><span>Invite a teammate</span></div></li>
-          ))}
         </ul>
-        <form className="invite" onSubmit={invite} noValidate>
-          <input className="field" type="email" placeholder="teammate@domain.com" value={draft} onChange={(e) => setDraft(e.target.value)} aria-label="Teammate email" />
-          <button className="btn btn-primary" type="submit">Invite</button>
-        </form>
-        {err && <p className="news-msg error" role="alert">{err}</p>}
       </Card>
-
       <Card title="Team progress" icon="check">
-        <Progress value={doneCount / steps.length} label="Team progress" />
+        <Progress value={done / steps.length} label="Team progress" />
         <ol className="checklist">
           {steps.map((s) => (
             <li key={s.t} className={s.done ? "done" : ""}>

@@ -23,6 +23,7 @@ const KIT = {
   mars: [1080, 1080, "instagram-post-ship-it.png"],
   neptune: [1080, 1080, "instagram-post-stay-tuned.png"],
   venus: [1080, 1080, "instagram-post-registrations-open-soon.png"],
+  "email-banner": [1200, 440, "../public/email/banner.png"],
 };
 const OUT = join(process.cwd(), "socials");
 mkdirSync(OUT, { recursive: true });

@@ -69,6 +69,15 @@ const LAYOUTS: Partial<Record<Format, Layout>> = {
     ],
     text: { x: 0.05, y: 0.5, w: 0.27, align: "left" },
   },
+  "email-banner": {
+    sun: { x: 1.04, y: 0.45, d: 1.25 },
+    bodies: [
+      { kind: "mercury", x: 0.76, y: 0.5, d: 0.07 }, { kind: "venus", x: 0.7, y: 0.3, d: 0.11 },
+      { kind: "earth", x: 0.62, y: 0.66, d: 0.17 }, { kind: "mars", x: 0.55, y: 0.28, d: 0.09 },
+      { kind: "jupiter", x: 0.45, y: 0.62, d: 0.4 }, { kind: "saturn", x: 0.36, y: 0.24, d: 0.28 },
+    ],
+    text: { x: 0.06, y: 0.5, w: 0.3, align: "left" },
+  },
   "linkedin-banner": {
     sun: { x: 1.02, y: 0.5, d: 1.25 },
     bodies: [
@@ -233,14 +242,14 @@ export default function SocialArt({ format }: { format: Format }) {
         style={{ width: t.w * w, top: t.y * h, ...(t.align === "right" ? { right: (1 - t.x) * w } : t.align === "center" ? { left: t.x * w - (t.w * w) / 2 } : { left: t.x * w }) }}
       >
                   <>
-                      {wide ? <PixelLogo year className="sx-logo-inline" /> : <PixelLogo variant="stacked" className="sx-logo" />}
-          <span className="sx-line">Kolkata&apos;s flagship hackathon</span>
+                      {format === "email-banner" ? <PixelLogo variant="stacked" className="sx-logo" /> : wide ? <PixelLogo year className="sx-logo-inline" /> : <PixelLogo variant="stacked" className="sx-logo" />}
+          {format !== "email-banner" && <span className="sx-line">Kolkata&apos;s flagship hackathon</span>}
         </>
-        <span className="sx-by">
+        {format !== "email-banner" && <span className="sx-by">
           <span className="sx-by-l">Organized by</span>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/studio1-logo-dark.svg" alt="Studio1" />
-        </span>
+        </span>}
       </div>
       <span className="sx-mark" style={{ fontSize: Math.round(s * 0.022) }} />
     </div>

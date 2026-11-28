@@ -11,13 +11,23 @@ export function pool(): Pool {
   if (!g.__bhPool) {
     const connectionString = process.env.DATABASE_URL;
     if (!connectionString) throw new Error("DATABASE_URL is not set");
-    g.__bhPool = new Pool({ connectionString, max: 5, idleTimeoutMillis: 10_000, connectionTimeoutMillis: 10_000 });
+    // explicit full certificate verification (what sslmode=require means in pg today), which also silences pg's deprecation warning
+    g.__bhPool = new Pool({ connectionString: connectionString.replace(/sslmode=(require|prefer|verify-ca)/, "sslmode=verify-full"), max: 5, idleTimeoutMillis: 10_000, connectionTimeoutMillis: 20_000 });
   }
   return g.__bhPool;
 }
 
+const transient = (e: unknown) => /terminated|timeout|ECONNRESET|ECONNREFUSED|57P01/i.test(String((e as { message?: string; code?: string })?.message ?? "") + String((e as { code?: string })?.code ?? ""));
+
 export async function query<T extends QueryResultRow = QueryResultRow>(text: string, params: unknown[] = []) {
-  return pool().query<T>(text, params);
+  try {
+    return await pool().query<T>(text, params);
+  } catch (e) {
+    // Neon suspends idle computes; the first connection after a pause can drop while it wakes. Retry once.
+    if (!transient(e)) throw e;
+    await new Promise((r) => setTimeout(r, 400));
+    return pool().query<T>(text, params);
+  }
 }
 
 /** Runs fn inside a transaction (BEGIN/COMMIT, ROLLBACK on error). */

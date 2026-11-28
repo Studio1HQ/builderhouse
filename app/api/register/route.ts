@@ -1,4 +1,6 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
+import { sendEmail } from "@/lib/email";
+import { addedToTeamEmail, teamRegisteredEmail } from "@/lib/emailTemplates";
 import { tx, uniqueViolation } from "@/lib/db";
 import { currentUser } from "@/lib/currentUser";
 import { clientKey, rateLimit } from "@/lib/rateLimit";
@@ -63,6 +65,12 @@ export async function POST(req: Request) {
         );
       }
       return rows[0].id;
+    });
+    // confirmation emails go out after the response, so email can never block or fail a registration
+    after(async () => {
+      const info = { team, domain, org, city, members };
+      await sendEmail({ to: members[0].email, ...teamRegisteredEmail(info) });
+      await Promise.allSettled(members.slice(1).map((m) => sendEmail({ to: m.email, ...addedToTeamEmail(info, m) })));
     });
     return NextResponse.json({ ok: true, id });
   } catch (e) {

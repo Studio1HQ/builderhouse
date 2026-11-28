@@ -1,5 +1,5 @@
 // Social media kit formats (shared by the render page, the artwork and scripts/render-socials.mjs).
-export type Format = "post" | "story" | "landscape" | "x-header" | "linkedin-banner" | "moon" | "earth" | "moon-story" | "earth-story" | "jupiter" | "saturn" | "mars" | "neptune" | "venus";
+export type Format = "post" | "story" | "landscape" | "x-header" | "linkedin-banner" | "moon" | "earth" | "moon-story" | "earth-story" | "jupiter" | "saturn" | "mars" | "neptune" | "venus" | "email-banner";
 export const FORMATS: Record<Format, { w: number; h: number; file: string; label: string }> = {
   post: { w: 1080, h: 1080, file: "instagram-post-builder-house.png", label: "Instagram / LinkedIn post · 1080×1080" },
   story: { w: 1080, h: 1920, file: "instagram-story-builder-house.png", label: "Instagram / WhatsApp story · 1080×1920" },
@@ -14,5 +14,6 @@ export const FORMATS: Record<Format, { w: number; h: number; file: string; label
   saturn: { w: 1080, h: 1080, file: "instagram-post-bring-your-team.png", label: "Minimal Saturn post · 1080×1080" },
   mars: { w: 1080, h: 1080, file: "instagram-post-ship-it.png", label: "Minimal Mars post · 1080×1080" },
   neptune: { w: 1080, h: 1080, file: "instagram-post-stay-tuned.png", label: "Minimal Neptune post · 1080×1080" },
+  "email-banner": { w: 1200, h: 440, file: "email-banner.png", label: "Email header banner · 1200×440" },
   venus: { w: 1080, h: 1080, file: "instagram-post-registrations-open-soon.png", label: "Minimal Venus post · 1080×1080" },
 };
