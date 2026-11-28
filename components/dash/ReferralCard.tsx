@@ -5,9 +5,9 @@ import { Card, Pill, Progress } from "@/components/dash/ui";
 import { usePolling } from "@/lib/usePolling";
 
 const TIERS = [
-  { n: 3, t: "Sticker pack", d: "Printed Builder House 2027 stickers" },
-  { n: 10, t: "Builder tee", d: "Limited Builder House 2027 T-shirt" },
-  { n: 25, t: "Crew hoodie", d: "Hoodie + priority finale seating" },
+  { n: 25, t: "Sticker pack", d: "Printed Builder House 2027 stickers" },
+  { n: 50, t: "Builder tee", d: "Limited Builder House 2027 T-shirt" },
+  { n: 100, t: "Crew hoodie", d: "Hoodie + priority finale seating" },
 ];
 
 /** Referral link, live counts from /api/referral, and goodies tiers. */

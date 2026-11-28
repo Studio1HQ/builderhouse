@@ -1,20 +1,21 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import CrewPass from "@/components/CrewPass";
+import CrewPass, { PASS_THEMES, barcode, type PassTheme } from "@/components/CrewPass";
 import ShareSheet from "@/components/dash/ShareSheet";
 import { logoRects } from "@/components/PixelLogo";
+import { studio1Lockup } from "@/lib/brand";
 import { portraitMap } from "@/components/Sprites";
 import { AVATARS, CUSTOM, useAvatarState } from "@/components/dash/UserAvatar";
 
 
 
 /** Draws the crew pass onto a canvas at 2x and returns a PNG blob. */
-type PassInfo = { team: string; role: string };
-async function makePass(name: string, avatarIndex: number, photo: string | null = null, info: PassInfo = { team: "", role: "Dev" }): Promise<Blob | null> {
+type PassInfo = { team: string; theme: PassTheme };
+async function makePass(name: string, avatarIndex: number, photo: string | null = null, info: PassInfo = { team: "", theme: PASS_THEMES[0] }): Promise<Blob | null> {
   const a = AVATARS[avatarIndex % AVATARS.length];
   const K = 2; // scale
-  const W = 300 * K, H = 452 * K;
+  const W = 300 * K, H = 400 * K;
   const c = document.createElement("canvas");
   c.width = W; c.height = H;
   const g = c.getContext("2d")!;
@@ -22,12 +23,12 @@ async function makePass(name: string, avatarIndex: number, photo: string | null 
   if (document.fonts?.ready) await document.fonts.ready;
   const family = getComputedStyle(document.body).fontFamily;
   const font = (w: number, px: number) => `${w} ${px * K}px ${family}`;
-  const ink = "#1a0f06";
+  const th = info.theme, ink = th.ink;
 
   // card
   g.fillStyle = ink; g.fillRect(0, 0, W, H);
   const grad = g.createLinearGradient(0, 0, 0, H);
-  grad.addColorStop(0, "#ff7a1f"); grad.addColorStop(1, "#ff5a14");
+  grad.addColorStop(0, th.a); grad.addColorStop(1, th.b);
   g.fillStyle = grad; g.fillRect(3 * K, 3 * K, W - 6 * K, H - 6 * K);
   const pad = 13 * K;
 
@@ -35,10 +36,13 @@ async function makePass(name: string, avatarIndex: number, photo: string | null 
   g.fillStyle = ink; g.fillRect(pad, pad, W - pad * 2, 26 * K);
   const L = logoRects("inline", true);
   const ls = (13 * K) / L.H;
-  g.fillStyle = "#ffcf9e";
+  g.fillStyle = th.bar;
   L.rects.forEach((r) => g.fillRect(pad + 10 * K + r.x * ls, pad + 6.5 * K + r.y * ls, r.w * ls + 0.5, ls + 0.5));
+  g.font = font(800, 10); g.textAlign = "right"; g.textBaseline = "middle"; g.fillStyle = th.bar;
+  g.fillText("CREW PASS", W - pad - 10 * K, pad + 13 * K);
+  g.textAlign = "left";
   g.font = font(700, 10); g.textAlign = "right"; g.textBaseline = "middle";
-  g.fillText(info.role.toUpperCase(), W - pad - 10 * K, pad + 13 * K);
+  
 
   // art window + portrait
   const ax = pad, ay = pad + 34 * K, aw = W - pad * 2, ah = 200 * K;
@@ -48,37 +52,40 @@ async function makePass(name: string, avatarIndex: number, photo: string | null 
     const im = await new Promise<HTMLImageElement | null>((res) => { const x = new Image(); x.onload = () => res(x); x.onerror = () => res(null); x.src = photo; });
     if (im) { g.imageSmoothingEnabled = false; g.drawImage(im, ax + 3 * K, ay + 3 * K, aw - 6 * K, ah - 6 * K); }
   }
-  const map = photo ? [] : portraitMap(a.v);
-  const ps = Math.floor((168 * K) / map[0].length);
-  const px0 = ax + (aw - map[0].length * ps) / 2, py0 = ay + ah - 3 * K - map.length * ps;
-  map.forEach((row, y) => [...row].forEach((ch, x) => {
-    if (ch === ".") return;
-    g.fillStyle = ch === "K" ? "#0b0b0f" : "#f6f1e7";
-    g.fillRect(px0 + x * ps, py0 + y * ps, ps, ps);
-  }));
+  if (!photo) {
+    const map = portraitMap(a.v);
+    const ps = Math.floor((168 * K) / map[0].length);
+    const px0 = ax + (aw - map[0].length * ps) / 2, py0 = ay + ah - 3 * K - map.length * ps;
+    map.forEach((row, y) => [...row].forEach((ch, x) => {
+      if (ch === ".") return;
+      g.fillStyle = ch === "K" ? "#0b0b0f" : "#f6f1e7";
+      g.fillRect(px0 + x * ps, py0 + y * ps, ps, ps);
+    }));
+  }
 
   // meta + name
   g.fillStyle = ink; g.textBaseline = "alphabetic";
   g.font = font(700, 10); g.textAlign = "left";
-  g.fillText("CREW PASS", pad, ay + ah + 22 * K);
-  g.textAlign = "right"; g.fillText("KOLKATA · ’27", W - pad, ay + ah + 22 * K);
-  g.textAlign = "left"; g.font = font(800, 30);
-  g.fillText(name, pad, ay + ah + 56 * K, W - pad * 2);
-  g.font = font(700, 10); g.globalAlpha = 0.7;
-  g.fillText("TEAM", pad, ay + ah + 78 * K);
-  g.globalAlpha = 1; g.font = font(700, 14);
-  g.fillText(info.team, pad + 38 * K, ay + ah + 78 * K, W - pad * 2 - 38 * K);
+  g.font = font(800, 30);
+  g.fillText(name, pad, ay + ah + 38 * K, W - pad * 2);
+  // team name under the holder's name
+  g.font = font(600, 16); g.globalAlpha = info.team ? 0.85 : 0.55;
+  g.fillText(info.team || "Team not registered", pad, ay + ah + 62 * K, W - pad * 2);
+  g.globalAlpha = 1;
 
   // footer: Studio1 mark + name, barcode, 2027 badge
   const fy = H - pad - 30 * K;
-  const { studio1Lockup } = await import("@/lib/brand");
   const lk = await studio1Lockup(ink, ink);
   const lc = (18 * K) / lk.H;
   lk.cells.forEach((cc, j) => { if (cc) { g.fillStyle = cc; g.fillRect(pad + (j % lk.W) * lc, fy + 6 * K + Math.floor(j / lk.W) * lc, Math.ceil(lc), Math.ceil(lc)); } });
-  g.lineWidth = 3 * K; g.strokeStyle = ink;
-  g.strokeRect(W - pad - 62 * K, fy + 1.5 * K, 60 * K, 28 * K);
-  g.font = font(800, 14); g.textAlign = "center";
-  g.fillText("2027", W - pad - 32 * K, fy + 16 * K);
+  // barcode (derived from name + team) with the "CREW PASS" caption
+  const bars = barcode(`${name}|${info.team}`);
+  const units = bars.reduce((n, b) => n + b.w + b.gap, 0);
+  const bw = 104 * K, unit = bw / units, bx0 = W - pad - bw;
+  g.fillStyle = ink;
+  let bx = bx0;
+  for (const b of bars) { g.fillRect(Math.round(bx), fy + 6 * K, Math.max(1, Math.round(b.w * unit)), 18 * K); bx += (b.w + b.gap) * unit; }
+
 
   return new Promise((res) => c.toBlob(res, "image/png"));
 }
@@ -99,8 +106,12 @@ async function downloadPass(name: string, avatarIndex: number, photo: string | n
 }
 
 /** Crew pass using the chosen avatar/photo, with download + share sheet (shares the referral link). */
-export default function MyPass({ name, refCode, team, role }: { name: string; refCode: string; team: string; role: string }) {
-  const info = { team, role };
+export default function MyPass({ name, refCode, team }: { name: string; refCode: string; team: string }) {
+  const [themeId, setThemeId] = useState<string>(PASS_THEMES[0].id);
+  useEffect(() => { try { const t = localStorage.getItem("bh-pass-theme"); if (t && PASS_THEMES.some((x) => x.id === t)) setThemeId(t); } catch { /* storage unavailable */ } }, []);
+  const theme = PASS_THEMES.find((x) => x.id === themeId) ?? PASS_THEMES[0];
+  const pickTheme = (id: string) => { setThemeId(id); try { localStorage.setItem("bh-pass-theme", id); } catch { /* storage unavailable */ } };
+  const info = { team, theme };
   const [st] = useAvatarState();
   const i = st.index === CUSTOM ? 0 : st.index;
   const photo = st.index === CUSTOM ? st.photo : null;
@@ -140,11 +151,18 @@ export default function MyPass({ name, refCode, team, role }: { name: string; re
 
   return (
     <div className="mypass">
-      <CrewPass name={name} team={team} role={role} avatar={a.v} bg={a.bg} photo={photo} />
+      <CrewPass name={name} team={team} avatar={a.v} bg={a.bg} photo={photo} theme={theme} />
+      <div className="pass-themes" role="radiogroup" aria-label="Pass colour">
+        {PASS_THEMES.map((t) => (
+          <button key={t.id} type="button" role="radio" aria-checked={t.id === theme.id} aria-label={t.name} title={t.name}
+            className={`pass-sw ${t.id === theme.id ? "on" : ""}`} style={{ background: `linear-gradient(180deg, ${t.a}, ${t.b})` }}
+            onClick={() => pickTheme(t.id)} />
+        ))}
+      </div>
       <div className="mypass-btns">
         <button
           type="button" className="btn btn-primary btn-sm" disabled={busy}
-          onClick={async () => { setBusy(true); try { await downloadPass(name, i, photo, info); } finally { setBusy(false); } }}
+          onClick={async () => { setBusy(true); setNote(""); try { await downloadPass(name, i, photo, info); setNote("Pass downloaded."); } catch { setNote("Couldn't create the pass image. Please try again."); } finally { setBusy(false); } }}
         >
           {busy ? "Preparing…" : "Download pass"}
         </button>
