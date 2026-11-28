@@ -1,7 +1,8 @@
 // Signed session tokens (HMAC-SHA256 via Web Crypto — works in middleware/edge and Node).
 // Token = base64url(payload).base64url(signature). Payload: { sub, exp }.
 const enc = new TextEncoder();
-const SECRET = process.env.SESSION_SECRET || "dev-only-change-me-in-production-8f3c1a9e";
+// In production a real SESSION_SECRET is required: without it, demo sessions are refused (a public fallback would make cookies forgeable).
+const SECRET = process.env.SESSION_SECRET || (process.env.NODE_ENV === "production" ? "" : "dev-only-change-me-in-production-8f3c1a9e");
 
 const b64url = (buf: ArrayBuffer | Uint8Array) => {
   const bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
@@ -16,13 +17,14 @@ async function key() {
 }
 
 export async function signSession(sub: string, ttlSeconds = 60 * 60 * 24 * 7) {
+  if (!SECRET) throw new Error("SESSION_SECRET is not set");
   const payload = b64url(enc.encode(JSON.stringify({ sub, exp: Math.floor(Date.now() / 1000) + ttlSeconds })));
   const sig = b64url(await crypto.subtle.sign("HMAC", await key(), enc.encode(payload)));
   return `${payload}.${sig}`;
 }
 
 export async function verifySession(token: string | undefined | null): Promise<{ sub: string } | null> {
-  if (!token || !token.includes(".")) return null;
+  if (!SECRET || !token || !token.includes(".")) return null;
   const [payload, sig] = token.split(".");
   try {
     const ok = await crypto.subtle.verify("HMAC", await key(), fromB64url(sig), enc.encode(payload));

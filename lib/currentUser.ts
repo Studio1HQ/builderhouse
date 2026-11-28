@@ -1,7 +1,7 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { auth } from "@/lib/auth/server";
-import { DEMO_FULLNAME, SESSION_COOKIE } from "@/lib/demoAuth";
+import { DEMO_FULLNAME, DEMO_LOGIN_ENABLED, SESSION_COOKIE } from "@/lib/demoAuth";
 import { verifySession } from "@/lib/session";
 
 export type CurrentUser = { id: string | null; email: string; name: string; source: "neon" | "demo" };
@@ -20,6 +20,7 @@ export async function currentUser(): Promise<CurrentUser | null> {
     if ((e as { digest?: string })?.digest === "DYNAMIC_SERVER_USAGE") throw e;
     console.error("neon auth getSession failed", e);
   }
+  if (!DEMO_LOGIN_ENABLED) return null;
   const demo = await verifySession((await cookies()).get(SESSION_COOKIE)?.value);
   if (demo) return { id: null, email: demo.sub, name: DEMO_FULLNAME, source: "demo" };
   return null;

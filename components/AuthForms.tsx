@@ -15,7 +15,7 @@ function Field({ label, children, hint }: { label: string; children: React.React
   );
 }
 
-export function LoginForm() {
+export function LoginForm({ demo = "off" }: { demo?: "open" | "credentials" | "off" }) {
   const router = useRouter();
   const [state, setState] = useState<"idle" | "sending" | "error">("idle");
   const [err, setErr] = useState("");
@@ -27,8 +27,9 @@ export function LoginForm() {
       const email = String(fd.get("email") || "").trim().toLowerCase(), password = String(fd.get("password") || "");
       // 1) real account (Neon Auth)
       const r = await safeAuth(() => authClient.signIn.email({ email, password }));
+      if (r.error && demo === "off") throw new Error(r.error.code === "INVALID_EMAIL_OR_PASSWORD" ? "Wrong email or password." : r.error.message || "Couldn't log in.");
       if (r.error) {
-        // 2) demo login (any email + password while DEMO_OPEN_LOGIN is on)
+        // 2) demo login (when DEMO_LOGIN is "open" or "credentials")
         const res = await fetch("/api/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password }) });
         const data = await res.json();
         if (!res.ok || !data.ok) throw new Error(r.error.message || data.error || "Wrong email or password.");
@@ -46,7 +47,7 @@ export function LoginForm() {
       <Field label="Password"><input className="field" name="password" type="password" required autoComplete="current-password" placeholder="••••••••" /></Field>
       <button className="btn btn-primary btn-block" type="submit" disabled={state === "sending"}>{state === "sending" ? "Logging in…" : "Log in"}</button>
       {state === "error" && <p className="news-msg error" role="alert">{err}</p>}
-      <p className="auth-demo">Demo mode: enter any email and password to open the dashboard.</p>
+      {demo === "open" && <p className="auth-demo">Demo mode: enter any email and password to open the dashboard.</p>}
       <p className="auth-alt">New here? <Link href="/signup">Create an account</Link></p>
     </form>
   );
