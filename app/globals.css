@@ -2463,3 +2463,5 @@ button.slot-lever:focus-visible { outline: 2px solid #ffd34d; }
 .docp-more a { padding: 7px 12px; border-radius: 999px; font-size: 13px; color: rgba(255, 255, 255, 0.75); background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); transition: color 0.2s, border-color 0.2s; }
 .docp-more a:hover { color: #fff; border-color: rgba(255, 255, 255, 0.3); }
 .docp-foot { margin-top: 24px; }
+.docp-brand { gap: 10px; }
+.docp-by { font-size: 13px; font-weight: 500; color: rgba(255, 255, 255, 0.55); }
