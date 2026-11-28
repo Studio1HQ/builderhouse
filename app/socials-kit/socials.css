@@ -89,3 +89,21 @@ html, body { margin: 0; background: #000; }
 .sx-landscape .sx-stats b { font-size: 24px; }
 .sx-landscape .sx-stats i { font-size: 11px; }
 .sxm-tag { font-size: 18px; font-weight: 600; color: rgba(255, 255, 255, 0.8); }
+
+/* refined type: tagline + organized-by sign-off */
+.sx-line { font-weight: 600; letter-spacing: -0.02em; color: rgba(255, 255, 255, 0.92); }
+.sx-by { gap: 16px; padding-top: 18px; margin-top: 4px; border-top: 1px solid rgba(255, 255, 255, 0.18); }
+.sx-right .sx-by { justify-content: flex-end; }
+.sx-by-l { font-size: 12px; font-weight: 500; letter-spacing: 0.28em; color: rgba(255, 255, 255, 0.55); }
+.sx-by img { height: 30px; }
+.sx-story .sx-by { padding-top: 26px; }
+.sx-story .sx-by-l { font-size: 15px; }
+.sx-story .sx-by img { height: 40px; }
+.sx-x-header .sx-by, .sx-linkedin-banner .sx-by { padding-top: 12px; gap: 12px; }
+.sx-x-header .sx-by-l, .sx-linkedin-banner .sx-by-l { font-size: 10px; }
+.sx-x-header .sx-line, .sx-linkedin-banner .sx-line { font-size: 24px; }
+/* sun: softer glow so it reads as light, not texture */
+.sx-sun { filter: drop-shadow(0 0 90px rgba(255, 150, 50, 0.55)); }
+/* minimal series footer */
+.sxm-foot { padding-top: 22px; border-top: 1px solid rgba(255, 255, 255, 0.14); }
+.sxm-tag { font-size: 16px; font-weight: 500; letter-spacing: 0.02em; color: rgba(255, 255, 255, 0.7); }

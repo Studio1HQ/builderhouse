@@ -108,12 +108,11 @@ function PixelSun({ cells = 120, className }: { cells?: number; className?: stri
         if (glow * 0.9 > b + 0.05) { const k = glow > 0.6 ? 2 : 1; d[o] = rgb[k][0]; d[o + 1] = rgb[k][1]; d[o + 2] = rgb[k][2]; d[o + 3] = 255; }
         continue;
       }
-      // plasma: layered noise + granulation, brighter centre, hot rim
-      const n = noise(x / 9, y / 9) * 0.5 + noise(x / 4, y / 4) * 0.3 + noise(x / 1.6, y / 1.6) * 0.2;
-      const flare = Math.abs(Math.sin(noise(x / 14 + 7, y / 14) * 9)) < 0.12 ? -0.25 : 0; // dark filament lines
-      let v = 0.35 + (1 - r * r) * 0.35 + (n - 0.5) * 0.55 + flare;
-      if (r > 0.93) v = 0.88; // bright limb ring
-      v += (b - 0.5) * 0.12;
+      // photosphere: bright core, limb darkening toward the edge, gentle granulation
+      const gran = noise(x / 3.2, y / 3.2) * 0.65 + noise(x / 9, y / 9) * 0.35;
+      let v = 0.95 - Math.pow(r, 2.2) * 0.62 + (gran - 0.5) * 0.16;
+      if (r > 0.97) v = 0.42; // crisp dark rim
+      v += (b - 0.5) * 0.06;
       const k = Math.max(0, Math.min(SUN_RAMP.length - 1, Math.round(v * (SUN_RAMP.length - 1))));
       d[o] = rgb[k][0]; d[o + 1] = rgb[k][1]; d[o + 2] = rgb[k][2]; d[o + 3] = 255;
     }
@@ -176,7 +175,7 @@ function MinimalArt({ format }: { format: Format }) {
         {m.lines.map((l) => <PixelText key={l} text={l} color="#ffd94a" className="sxm-line" />)}
       </div>
       <div className="sx-body sxm-planet" style={{ left: w / 2, top: m.cy * h, width: m.d * s * (m.kind === "saturn" ? 1.9 : 1) }}>
-        <PixelPlanet kind={m.kind} cells={m.kind === "earth" ? 150 : 140} speed={0} tilt={m.kind === "saturn" ? -0.3 : 0} viewLat={m.kind === "earth" ? 18 : 0} startLon={20} light={[-0.45, 0.6, 0.66]} className="sx-px" />
+        <PixelPlanet kind={m.kind} cells={Math.round((m.d * s * (m.kind === "saturn" ? 1.9 : 1)) / 4)} speed={0} tilt={m.kind === "saturn" ? -0.3 : 0} viewLat={m.kind === "earth" ? 18 : 0} startLon={20} light={[-0.45, 0.6, 0.66]} className="sx-px" />
       </div>
       <Dust className="sxm-dust" seed={m.kind.length} />
       <Sparkle className="sxm-spark" />
@@ -200,10 +199,10 @@ export default function SocialArt({ format }: { format: Format }) {
   return (
     <div className={`sx sx-${format}`} style={{ width: w, height: h }}>
       <div className="sx-stars"><PixelStars density={1.3} /></div>
-      <div className="sx-sun" style={{ left: L.sun.x * w, top: L.sun.y * h, width: L.sun.d * s * 1.2 }}><PixelSun className="sx-px" /></div>
+      <div className="sx-sun" style={{ left: L.sun.x * w, top: L.sun.y * h, width: L.sun.d * s * 1.2 }}><PixelSun cells={Math.round((L.sun.d * s) / 4)} className="sx-px" /></div>
       {L.bodies.map((b) => (
         <div key={b.kind} className="sx-body" style={{ left: b.x * w, top: b.y * h, width: b.d * s * (b.kind === "saturn" ? 1.9 : 1) }}>
-          <PixelPlanet kind={b.kind} cells={b.d > 0.2 ? 64 : 36} speed={0} tilt={b.kind === "saturn" ? -0.32 : 0} className="sx-px" />
+          <PixelPlanet kind={b.kind} cells={Math.max(16, Math.round((b.d * s) / 3))} speed={0} tilt={b.kind === "saturn" ? -0.32 : 0} className="sx-px" />
         </div>
       ))}
       <div
@@ -215,7 +214,7 @@ export default function SocialArt({ format }: { format: Format }) {
           <span className="sx-line">Kolkata&apos;s flagship hackathon</span>
         </>
         <span className="sx-by">
-          <span>Organized by</span>
+          <span className="sx-by-l">Organized by</span>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/studio1-logo-dark.svg" alt="Studio1" />
         </span>
