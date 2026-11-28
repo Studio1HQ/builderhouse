@@ -141,7 +141,6 @@ export default function Home() {
           <div className="earth-stage">
             <div className="earth-wrap">
               <PixelPlanet kind="earth" cells={170} speed={0.045} viewLat={22} startLon={-15} light={[-0.25, 0.93, 0.27]} className="px earth" label="Pixel art Earth" />
-              <div className="earth-prize"><PrizeCounter value={EVENT.prizePool} suffix="+" label="Prize pool" sub="In credits, goodies, swags, certificates, prizes and more" /></div>
             </div>
             <div className="obj h-moon"><div data-parallax="0.12"><PixelPlanet kind="moon" cells={26} speed={0.05} className="px planet-moon" /></div></div>
             <div className="orbit-path" aria-hidden="true">
@@ -175,6 +174,9 @@ export default function Home() {
                   <span className="fact-v">{f.v}</span>
                 </Reveal>
               ))}
+            </div>
+            <div className="prize-row">
+              <PrizeCounter value={EVENT.prizePool} suffix="+" label="Prize pool" sub="In credits, goodies, swags, certificates, prizes and more" />
             </div>
           </div>
         </section>

@@ -29,7 +29,7 @@ export default function PrizeCounter({ value, label, sub, suffix = "" }: { value
   return (
     <div className="pz" ref={ref}>
       <span className="pz-coins" aria-hidden="true">
-        <i className="c1"><Coin /></i><i className="c2"><Coin /></i><i className="c3"><Coin /></i><i className="c4"><Coin /></i><i className="c5"><Coin /></i>
+        <i className="l1"><Coin /></i><i className="l2"><Coin /></i><i className="r1"><Coin /></i><i className="r2"><Coin /></i>
       </span>
       <Px map={CROWN} pal={CROWN_PAL} className="pz-crown" />
       <span className="pz-plank">{label}</span>
