@@ -46,7 +46,7 @@ const row = (k: string, v: string) =>
   `<tr><td style="padding:10px 14px;font-family:${FONT};font-size:13px;color:#71717a;border-bottom:1px solid #f1f1f3;width:38%;">${k}</td><td style="padding:10px 14px;font-family:${FONT};font-size:14px;color:#09090b;border-bottom:1px solid #f1f1f3;">${v}</td></tr>`;
 const table = (rows: string) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px;border:1px solid #e4e4e7;border-radius:10px;border-collapse:separate;overflow:hidden;">${rows}</table>`;
 
-type TeamInfo = { team: string; domain: string; org: string; city: string; members: { name: string; email: string; role: string }[] };
+type TeamInfo = { team: string; org: string; city: string; members: { name: string; email: string }[] };
 
 /** To the team leader, right after registration. */
 export function teamRegisteredEmail(t: TeamInfo) {
@@ -56,12 +56,12 @@ export function teamRegisteredEmail(t: TeamInfo) {
     preheader: `${t.team} is registered for Builder House 2027.`,
     title: "Your team is registered",
     intro: `Hi ${esc(leader.name.split(" ")[0])}, <b>${esc(t.team)}</b> is officially on the list for Builder House 2027. Here's what we have on file:`,
-    body: table(row("Team", esc(t.team)) + row("Domain", esc(t.domain)) + row("From", `${esc(t.org)}, ${esc(t.city)}`) + row("Crew", crew))
+    body: table(row("Team", esc(t.team)) + row("From", `${esc(t.org)}, ${esc(t.city)}`) + row("Crew", crew))
       + `<p style="margin:0 0 20px;font-size:15px;line-height:1.65;color:#3f3f46;">Your dashboard has the timeline, problem statements as they unlock, your crew pass and the handbook. We'll email the whole team when Round 1 opens.</p>`,
     cta: { label: "Open your dashboard", url: `${SITE_URL}/dashboard` },
     footerNote: "You're receiving this because you registered a team for Builder House 2027.",
   });
-  const text = `Your team is registered\n\nHi ${leader.name.split(" ")[0]}, ${t.team} is on the list for Builder House 2027.\n\nTeam: ${t.team}\nDomain: ${t.domain}\nFrom: ${t.org}, ${t.city}\nCrew: ${t.members.map((m) => m.name).join(", ")}\n\nOpen your dashboard: ${SITE_URL}/dashboard\n\nBuilder House 2027 · Kolkata's flagship hackathon · Organized by Studio1`;
+  const text = `Your team is registered\n\nHi ${leader.name.split(" ")[0]}, ${t.team} is on the list for Builder House 2027.\n\nTeam: ${t.team}\nFrom: ${t.org}, ${t.city}\nCrew: ${t.members.map((m) => m.name).join(", ")}\n\nOpen your dashboard: ${SITE_URL}/dashboard\n\nBuilder House 2027 · Kolkata's flagship hackathon · Organized by Studio1`;
   return { subject: `You're in: ${t.team} is registered for Builder House 2027`, html, text };
 }
 
@@ -72,11 +72,11 @@ export function addedToTeamEmail(t: TeamInfo, member: { name: string }) {
     preheader: `${leader.name} added you to ${t.team} for Builder House 2027.`,
     title: `You're on ${esc(t.team)}`,
     intro: `Hi ${esc(member.name.split(" ")[0])}, <b>${esc(leader.name)}</b> registered you as part of <b>${esc(t.team)}</b> for Builder House 2027, Kolkata's flagship hackathon by Studio1.`,
-    body: table(row("Team", esc(t.team)) + row("Domain", esc(t.domain)) + row("Team leader", esc(leader.name))),
+    body: table(row("Team", esc(t.team)) + row("Team leader", esc(leader.name))),
     cta: { label: "See the event", url: SITE_URL },
     footerNote: `If you weren't expecting this, reply to this email and we'll remove you from the team.`,
   });
-  const text = `You're on ${t.team}\n\nHi ${member.name.split(" ")[0]}, ${leader.name} registered you as part of ${t.team} (${t.domain}) for Builder House 2027.\n\nSee the event: ${SITE_URL}\n\nNot expecting this? Reply and we'll remove you.\n\nBuilder House 2027 · Kolkata's flagship hackathon · Organized by Studio1`;
+  const text = `You're on ${t.team}\n\nHi ${member.name.split(" ")[0]}, ${leader.name} registered you as part of ${t.team} for Builder House 2027.\n\nSee the event: ${SITE_URL}\n\nNot expecting this? Reply and we'll remove you.\n\nBuilder House 2027 · Kolkata's flagship hackathon · Organized by Studio1`;
   return { subject: `You've been added to ${t.team} for Builder House 2027`, html, text };
 }
 

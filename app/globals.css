@@ -2302,3 +2302,127 @@ button.slot-lever:focus-visible { outline: 2px solid #ffd34d; }
 .logo-slot:hover { background: #ffffff; border-color: #a1a1aa; color: #27272a; }
 .tier-label { color: #3f3f46; }
 .tier-label::after { background: rgba(0, 0, 0, 0.12); }
+
+/* team size: hint is plain text; each option shows its pixel crew */
+.seg legend .ts-size-hint { display: inline; height: auto; padding: 0; border: 0; background: none; border-radius: 0; cursor: default; font-weight: 500; }
+.ts-size { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.ts-size legend { grid-column: 1 / -1; }
+.ts-size label { flex: none; }
+.seg .ts-size-opt { flex-direction: column; gap: 10px; height: auto; padding: 14px 8px 12px; }
+.ts-size-opt b { font-size: 13.5px; font-weight: 600; }
+.ts-crew { height: 34px; width: auto; image-rendering: pixelated; transition: transform 0.2s ease; }
+.seg label:hover .ts-crew { transform: translateY(-2px); }
+.seg input:checked + .ts-size-opt .ts-crew { animation: crewHop 0.45s cubic-bezier(0.3, 1.5, 0.5, 1); }
+@keyframes crewHop { 40% { transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .seg input:checked + .ts-size-opt .ts-crew { animation: none; } }
+
+/* team size figures: small, generic, one colour */
+.ts-crew { height: 18px; color: rgba(255, 255, 255, 0.55); }
+.seg input:checked + .ts-size-opt .ts-crew { color: #4ea3ff; }
+.seg .ts-size-opt { gap: 8px; padding: 12px 8px 10px; }
+
+/* domain picker: six cards with the track's pixel icon */
+.ts-domain { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.ts-domain legend { grid-column: 1 / -1; }
+.ts-domain label { flex: none; }
+.seg .ts-domain-opt { justify-content: flex-start; gap: 10px; height: 48px; padding: 0 12px; }
+.ts-domain-ico { width: 22px; height: 22px; flex: none; image-rendering: pixelated; }
+.ts-domain-opt b { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.seg input:checked + .ts-domain-opt { border-color: var(--dc); background: color-mix(in srgb, var(--dc) 14%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--dc) 22%, transparent); }
+@media (max-width: 560px) { .ts-domain { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ---------- registration form: alignment ---------- */
+/* stepper: one row, numbers joined by a line */
+.ts-steps { flex-wrap: nowrap; gap: 0; align-items: center; }
+.ts-steps li { display: flex; align-items: center; flex: 1; min-width: 0; }
+.ts-steps li:last-child { flex: none; }
+.ts-steps li:not(:last-child)::after { content: ""; flex: 1; height: 1px; margin: 0 8px; background: rgba(255, 255, 255, 0.14); }
+.ts-steps li.is-done:not(:last-child)::after { background: rgba(78, 163, 255, 0.55); }
+.ts-steps button { height: 32px; padding: 0 12px 0 5px; font-size: 13px; white-space: nowrap; }
+@media (max-width: 520px) { .ts-steps li:not(.is-on) .ts-t { display: none; } .ts-steps li:not(.is-on) button { padding: 0 5px; } }
+/* team step: name full width, college + city side by side */
+.ts-grid-team > .f:first-child { grid-column: 1 / -1; }
+.ts-grid { align-items: start; }
+.ts-avail { min-height: 0; margin-top: 2px; }
+.ts-avail:empty { display: none; }
+/* teammates */
+.ts-mates { display: flex; flex-direction: column; gap: 14px; }
+.ts-mate { padding: 16px; border-radius: 14px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.1); }
+.ts-mate-h { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.ts-mate-n { width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; font-size: 12px; font-weight: 700; background: rgba(26, 127, 232, 0.18); color: #8cc2ff; }
+.ts-mate-h b { font-size: 14.5px; font-weight: 600; }
+.ts-mate-x { margin-left: auto; padding: 4px 10px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.14); background: none; color: rgba(255, 255, 255, 0.6); font: inherit; font-size: 12.5px; cursor: pointer; }
+.ts-mate-x:hover { color: #fca5a5; border-color: rgba(248, 113, 113, 0.5); }
+.ts-add { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 14px; height: 48px; border-radius: 12px; border: 1px dashed rgba(255, 255, 255, 0.22); background: rgba(255, 255, 255, 0.02); color: #fff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: border-color 0.2s, background 0.2s; }
+.ts-add:hover { border-color: rgba(78, 163, 255, 0.7); background: rgba(26, 127, 232, 0.08); }
+.ts-add span { font-size: 18px; line-height: 1; color: #4ea3ff; }
+.ts-add em { font-style: normal; font-weight: 500; font-size: 12.5px; color: rgba(255, 255, 255, 0.45); margin-left: 4px; }
+.ts-full { margin: 14px 0 0; text-align: center; font-size: 13px; color: rgba(255, 255, 255, 0.5); }
+
+/* college: "same as leader" option above the field */
+.ts-same { display: inline-flex; align-items: center; gap: 8px; margin: 2px 0 8px; font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; color: rgba(255, 255, 255, 0.78); cursor: pointer; }
+.ts-same input { width: 16px; height: 16px; accent-color: #1a7fe8; margin: 0; }
+.ts-same span { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.field[readonly] { opacity: 0.7; cursor: default; }
+/* teammate cards: consistent two-column grid, roomier header */
+.ts-mate .ts-grid { gap: 14px 14px; }
+.ts-mate { padding: 18px 18px 20px; }
+.ts-mate-h { padding-bottom: 12px; margin-bottom: 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+.ts-pane .ts-grid .f-wide { grid-column: 1 / -1; }
+.ts-note { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.ts-draft { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: rgba(255, 255, 255, 0.45); }
+.ts-draft button { padding: 0; border: 0; background: none; color: #8cc2ff; font: inherit; text-decoration: underline; cursor: pointer; }
+
+/* registration: note line + inline validation */
+.ts-note { justify-content: space-between; font-size: 12.5px; color: rgba(255, 255, 255, 0.55); }
+.ts-req { display: inline-flex; align-items: center; gap: 6px; }
+.ts-req .req-star { margin: 0; }
+.f[data-err]::after, .ts-agree[data-err]::after { content: attr(data-err); display: block; margin-top: 2px; font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; color: #f87171; }
+.ts-agree[data-err] { flex-wrap: wrap; }
+.ts .field[aria-invalid="true"], .ts .field[aria-invalid="true"]:focus { border-color: #f87171; box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.2); }
+
+/* ---------- registration: review summary ---------- */
+.ts-sum { display: flex; align-items: center; gap: 12px; padding: 16px 18px; border-radius: 14px; background: linear-gradient(180deg, rgba(26, 127, 232, 0.12), rgba(26, 127, 232, 0.04)); border: 1px solid rgba(78, 163, 255, 0.3); }
+.ts-sum-main { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.ts-sum-k { font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255, 255, 255, 0.5); }
+.ts-sum-name { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ts-sum-meta { font-size: 12.5px; color: rgba(255, 255, 255, 0.55); }
+.ts-people { gap: 10px; }
+.ts-people li { flex-direction: column; align-items: stretch; gap: 12px; padding: 14px 16px; background: rgba(255, 255, 255, 0.025); border-color: rgba(255, 255, 255, 0.09); border-radius: 14px; }
+.ts-person-h { display: flex; align-items: center; gap: 12px; }
+.ts-av { width: 36px; height: 36px; border-radius: 10px; font-size: 13px; letter-spacing: 0.02em; background: linear-gradient(180deg, #4ea3ff, #1369d2); }
+.ts-pi { flex-direction: row; align-items: center; gap: 8px; }
+.ts-pi strong { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ts-pi em, .ts-pi i { margin: 0; font-style: normal; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.ts-pi i { background: rgba(255, 255, 255, 0.08); color: rgba(255, 255, 255, 0.6); }
+.ts-edit { margin-left: auto; padding: 4px 10px; border-radius: 8px; border: 1px solid rgba(78, 163, 255, 0.35); font-weight: 500; }
+.ts-edit:hover { background: rgba(26, 127, 232, 0.12); }
+.ts-person-d { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.07); }
+.ts-person-d div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ts-person-d dt { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255, 255, 255, 0.4); }
+.ts-person-d dd { margin: 0; font-size: 13.5px; color: rgba(255, 255, 255, 0.85); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; flex-direction: column; }
+.ts-person-d dd span { overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 480px) { .ts-person-d { grid-template-columns: 1fr; } }
+.ts-agree { padding: 14px 16px; border-radius: 12px; background: rgba(255, 255, 255, 0.025); border: 1px solid rgba(255, 255, 255, 0.09); }
+
+/* ---------- registration: success ---------- */
+.ts-done { align-items: flex-start; gap: 14px; }
+.ts-done-badge { width: 52px; height: 52px; display: grid; place-items: center; border-radius: 14px; background: rgba(47, 191, 91, 0.14); border: 1px solid rgba(47, 191, 91, 0.45); color: #7be05a; animation: doneIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.ts-done-badge svg { width: 24px; height: auto; image-rendering: pixelated; }
+@keyframes doneIn { from { transform: scale(0.6); opacity: 0; } }
+.ts-done h2 { font-size: 30px; letter-spacing: -0.03em; }
+.ts-next { list-style: none; margin: 4px 0 6px; padding: 0; width: 100%; display: grid; gap: 8px; counter-reset: nx; }
+.ts-next li { counter-increment: nx; display: grid; grid-template-columns: 28px 1fr; column-gap: 12px; padding: 12px 14px; border-radius: 12px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.09); }
+.ts-next li::before { content: counter(nx); grid-row: span 2; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 8px; font-size: 13px; font-weight: 700; background: rgba(26, 127, 232, 0.16); color: #8cc2ff; }
+.ts-next b { font-size: 14px; }
+.ts-next span { font-size: 13px; color: rgba(255, 255, 255, 0.6); }
+@media (prefers-reduced-motion: reduce) { .ts-done-badge { animation: none; } }
+/* draft status chip */
+.ts-draft { gap: 8px; padding: 4px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.1); font-size: 12px; color: rgba(255, 255, 255, 0.5); white-space: nowrap; }
+.ts-draft i { width: 6px; height: 6px; border-radius: 50%; background: #2fbf5b; box-shadow: 0 0 0 3px rgba(47, 191, 91, 0.18); }
+.ts-draft b { font-weight: 600; color: rgba(255, 255, 255, 0.85); }
+.ts-draft span::before { content: "·"; margin-right: 8px; color: rgba(255, 255, 255, 0.3); }
+.ts-draft.is-restored i { background: #4ea3ff; box-shadow: 0 0 0 3px rgba(78, 163, 255, 0.2); }
+.ts-draft button { text-decoration: none; font-weight: 600; }
+.ts-draft button:hover { text-decoration: underline; }
+@media (max-width: 480px) { .ts-draft span { display: none; } }
