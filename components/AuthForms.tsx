@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { authClient, safeAuth } from "@/lib/auth/client";
 
 function Field({ label, children, hint }: { label: string; children: React.ReactNode; hint?: string }) {
   return (
@@ -23,13 +24,15 @@ export function LoginForm() {
     const fd = new FormData(e.currentTarget);
     setState("sending");
     try {
-      const res = await fetch("/api/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: fd.get("email"), password: fd.get("password") }),
-      });
-      const data = await res.json();
-      if (!res.ok || !data.ok) throw new Error(data.error || "Could not log in.");
+      const email = String(fd.get("email") || "").trim().toLowerCase(), password = String(fd.get("password") || "");
+      // 1) real account (Neon Auth)
+      const r = await safeAuth(() => authClient.signIn.email({ email, password }));
+      if (r.error) {
+        // 2) demo login (any email + password while DEMO_OPEN_LOGIN is on)
+        const res = await fetch("/api/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password }) });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(r.error.message || data.error || "Wrong email or password.");
+      }
       const next = new URLSearchParams(window.location.search).get("next");
       router.push(next && next.startsWith("/dashboard") ? next : "/dashboard"); // client-side: music keeps playing
     } catch (x) {

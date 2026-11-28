@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { EVENT } from "@/lib/event";
+import { authClient, safeAuth } from "@/lib/auth/client";
 
 /**
  * Team registration, one step at a time:
@@ -91,9 +92,19 @@ export default function TeamSignup() {
   const submit = async () => {
     setState("sending");
     try {
+      // 1) the team leader's account (Neon Auth). If it already exists, sign in with the same password.
+      const leader = people[0];
+      const up = await safeAuth(() => authClient.signUp.email({ email: leader.email.trim().toLowerCase(), password, name: leader.name.trim() }));
+      if (up.error) {
+        const exists = /exist/i.test(`${up.error.code ?? ""} ${up.error.message ?? ""}`);
+        if (!exists) throw new Error(up.error.message || "Couldn't create your account.");
+        const inn = await safeAuth(() => authClient.signIn.email({ email: leader.email.trim().toLowerCase(), password }));
+        if (inn.error) throw new Error("An account with this email already exists. Use its password, or log in first.");
+      }
+      // 2) the team (Postgres), linked to the signed-in leader
       const res = await fetch("/api/register", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...team, members: people.slice(0, size), password }),
+        body: JSON.stringify({ ...team, members: people.slice(0, size) }),
       });
       const data = await res.json();
       if (!res.ok || !data.ok) throw new Error(data.error || "Something went wrong.");
@@ -116,8 +127,8 @@ export default function TeamSignup() {
       <div className="ts-done">
         <p className="ts-done-k">Team registered</p>
         <h2>{team.team} is on the list.</h2>
-        <p>We&apos;ve saved all {size} crew members. Everyone will get a confirmation at their email when registrations open.</p>
-        <Link href="/login" className="btn btn-primary btn-block">Go to login</Link>
+        <p>We&apos;ve saved all {size} crew members, and your leader account is ready. Everyone will get a confirmation at their email when registrations open.</p>
+        <Link href="/dashboard" className="btn btn-primary btn-block">Open your dashboard</Link>
       </div>
     );
   }

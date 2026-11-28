@@ -9,3 +9,4 @@ data/
 !.env.example
 
 # licensed/copyrighted music stays local
+.neon

@@ -1,12 +1,13 @@
 import { PageHead } from "@/components/dash/ui";
 import SettingsForm from "@/components/dash/SettingsForm";
-import { DEMO_EMAIL, DEMO_NAME } from "@/lib/demoAuth";
+import { currentUser } from "@/lib/currentUser";
 
-export default function Settings() {
+export default async function Settings() {
+  const user = await currentUser();
   return (
     <div className="dp">
       <PageHead eyebrow="Account" title="Settings" sub="Update your details and how we reach you." />
-      <SettingsForm name={DEMO_NAME} email={DEMO_EMAIL} />
+      <SettingsForm name={(user?.name ?? "").split(" ")[0]} email={user?.email ?? ""} />
     </div>
   );
 }

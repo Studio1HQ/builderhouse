@@ -1,11 +1,9 @@
 import { NextResponse } from "next/server";
-import { updateJson } from "@/lib/store";
+import { query } from "@/lib/db";
 import { clientKey, rateLimit } from "@/lib/rateLimit";
 
-// Newsletter / launch-list sign-ups. Stored via lib/store (swap for a DB or an
-// email provider in production — this route's contract stays the same).
+// Newsletter / launch-list sign-ups, stored in Postgres (newsletter_signups).
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-type Entry = { email: string; note?: string; source?: string; at: string };
 
 export async function POST(req: Request) {
   const rl = rateLimit(clientKey(req, "news"), 10, 60_000);
@@ -17,14 +15,20 @@ export async function POST(req: Request) {
 
   const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
   if (!EMAIL.test(email) || email.length > 254) return NextResponse.json({ ok: false, error: "Enter a valid email address." }, { status: 400 });
-  const note = typeof body.note === "string" ? body.note.trim().slice(0, 1000) : undefined;
-  const source = typeof body.source === "string" ? body.source.slice(0, 40) : "footer";
+  const note = typeof body.note === "string" ? body.note.trim().slice(0, 1000) || null : null;
+  const source = typeof body.source === "string" ? body.source.slice(0, 40) : "newsletter";
 
-  let already = false;
-  await updateJson<Entry[]>("newsletter.json", [], (all) => {
-    const existing = all.find((e) => e.email === email);
-    if (existing) { already = true; if (note) existing.note = note; }
-    else all.push({ email, note: note || undefined, source, at: new Date().toISOString() });
-  });
-  return NextResponse.json({ ok: true, already });
+  try {
+    // xmax = 0 → freshly inserted; otherwise the email already existed
+    const { rows } = await query<{ inserted: boolean }>(
+      `INSERT INTO newsletter_signups (email, source, note) VALUES ($1, $2, $3)
+       ON CONFLICT (email) DO UPDATE SET note = COALESCE(EXCLUDED.note, newsletter_signups.note)
+       RETURNING (xmax = 0) AS inserted`,
+      [email, source, note],
+    );
+    return NextResponse.json({ ok: true, already: !rows[0]?.inserted });
+  } catch (e) {
+    console.error("newsletter insert failed", e);
+    return NextResponse.json({ ok: false, error: "Couldn't save that right now. Please try again." }, { status: 503 });
+  }
 }

@@ -4,7 +4,7 @@ import Welcome from "@/components/dash/Welcome";
 import { Card, Pill, Progress } from "@/components/dash/ui";
 import { PixelIcon } from "@/components/Sprites";
 import { EVENT, SOON } from "@/lib/event";
-import { DEMO_NAME } from "@/lib/demoAuth";
+import { currentUser } from "@/lib/currentUser";
 
 const QUICK = [
   { href: "/dashboard/problems", icon: "bulb", t: "Problem statements", d: "Revealed at the offline finale" },
@@ -13,10 +13,11 @@ const QUICK = [
   { href: "/dashboard/handbook", icon: "book", t: "Handbook", d: "Rules, judging, logistics" },
 ];
 
-export default function Overview() {
+export default async function Overview() {
+  const user = await currentUser();
   return (
     <div className="dp">
-      <Welcome name={DEMO_NAME} />
+      <Welcome name={(user?.name ?? "").split(" ")[0]} />
 
       <div className="dgrid g4">
         <Card title="Venue" icon="pin"><b className="dbig">{SOON}</b><p className="dmuted">Offline finale location</p></Card>

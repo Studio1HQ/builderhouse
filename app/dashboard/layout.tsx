@@ -1,18 +1,16 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import DashShell from "@/components/dash/DashShell";
-import { DEMO_EMAIL, DEMO_FULLNAME, SESSION_COOKIE } from "@/lib/demoAuth";
-import { verifySession } from "@/lib/session";
+import { currentUser } from "@/lib/currentUser";
 import "./dashboard.css";
 import "./flipbook.css";
 
 export const metadata: Metadata = { title: "Dashboard", robots: { index: false, follow: false } };
+export const dynamic = "force-dynamic"; // per-user, never prerendered
 
-// Full signature check runs here, in the same Node runtime that signs the cookie
-// (app/api/login), so the two can never disagree about SESSION_SECRET.
+// Signed-in check runs here on the server: a Neon Auth session, or the signed demo-login cookie.
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const session = await verifySession((await cookies()).get(SESSION_COOKIE)?.value);
-  if (!session) redirect("/login?next=/dashboard");
-  return <DashShell name={DEMO_FULLNAME} email={DEMO_EMAIL}>{children}</DashShell>;
+  const user = await currentUser();
+  if (!user) redirect("/login?next=/dashboard");
+  return <DashShell name={user.name} email={user.email}>{children}</DashShell>;
 }

@@ -73,6 +73,28 @@ export default function AvatarPicker() {
     setFrame(FRAME0);
     setImg(await loadImage(f));
   };
+  // keep a server copy (Neon Object Storage) so the photo follows the account across devices
+  const saveToServer = async (dataUrl: string) => {
+    try {
+      const r = await fetch("/api/avatar", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ image: dataUrl }) });
+      const d = await r.json();
+      setNote(r.ok && d.ok ? "Photo saved to your crew pass and your account." : d.error || "Saved on this device only.");
+    } catch { setNote("Saved on this device only."); }
+  };
+  // restore the account photo on a new device
+  useEffect(() => {
+    if (st.photo) return;
+    let alive = true;
+    fetch("/api/avatar").then((r) => (r.ok ? r.json() : null)).then(async (d) => {
+      if (!alive || !d?.url) return;
+      const blob = await (await fetch(d.url)).blob();
+      const fr = new FileReader();
+      fr.onload = () => { if (alive && typeof fr.result === "string") act.setPhoto(fr.result); };
+      fr.readAsDataURL(blob);
+    }).catch(() => {});
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const clamp = (v: number) => Math.max(-1, Math.min(1, v));
   const onDown = (e: React.PointerEvent<HTMLDivElement>) => { if (!img) return; e.currentTarget.setPointerCapture(e.pointerId); drag.current = { x: e.clientX, y: e.clientY, f: frame }; };
   const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -132,8 +154,8 @@ export default function AvatarPicker() {
             <i aria-hidden="true" />Pixelate
           </label>
           <div className="avp-row">
-            <button type="button" className="btn btn-primary btn-sm" disabled={!preview} onClick={() => { if (preview) { act.setPhoto(preview); setNote("Photo saved to your crew pass."); setPreview(null); setImg(null); } }}>Use this photo</button>
-            {st.photo && <button type="button" className="dlink" onClick={() => { act.setPhoto(null); setNote("Photo removed."); }}>Remove photo</button>}
+            <button type="button" className="btn btn-primary btn-sm" disabled={!preview} onClick={() => { if (preview) { act.setPhoto(preview); setNote("Saving your photo…"); void saveToServer(preview); setPreview(null); setImg(null); } }}>Use this photo</button>
+            {st.photo && <button type="button" className="dlink" onClick={() => { act.setPhoto(null); setNote("Photo removed."); fetch("/api/avatar", { method: "DELETE" }).catch(() => {}); }}>Remove photo</button>}
           </div>
         </div>
       </div>

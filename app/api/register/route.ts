@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
-import { updateJson } from "@/lib/store";
+import { tx, uniqueViolation } from "@/lib/db";
+import { currentUser } from "@/lib/currentUser";
 import { clientKey, rateLimit } from "@/lib/rateLimit";
 import { EVENT } from "@/lib/event";
 
-// Team registration. Stored via lib/store (swap for a DB in production).
-// Passwords are never stored in plain text: we keep only a salted SHA-256 hash here;
-// use a real auth provider (or bcrypt/argon2) before launch.
+// Team registration → Postgres (teams + team_members), in one transaction.
+// The team leader must be signed in with Neon Auth (account created on the signup page),
+// and the leader email must be that account's email. Passwords never reach this route.
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PHONE = /^\+?[0-9 ]{10,15}$/;
 const GH = /^(https?:\/\/)?(www\.)?github\.com\/[A-Za-z0-9-]+\/?$/;
@@ -13,20 +14,14 @@ const LI = /^(https?:\/\/)?([a-z]{2,3}\.)?linkedin\.com\/in\/[A-Za-z0-9_-]+\/?$/
 const ROLES = ["Developer", "Designer", "Product", "ML / Data", "Other"];
 
 type Member = { name: string; email: string; phone: string; github: string; linkedin: string; role: string };
-type Entry = { team: string; size: number; domain: string; org: string; city: string; members: Member[]; pw: string; at: string };
-
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
-
-async function hash(pw: string) {
-  const salt = crypto.getRandomValues(new Uint8Array(16));
-  const buf = await crypto.subtle.digest("SHA-256", new Uint8Array([...salt, ...new TextEncoder().encode(pw)]));
-  const hex = (b: Uint8Array) => [...b].map((x) => x.toString(16).padStart(2, "0")).join("");
-  return `${hex(salt)}:${hex(new Uint8Array(buf))}`;
-}
 
 export async function POST(req: Request) {
   const rl = rateLimit(clientKey(req, "register"), 5, 60_000);
   if (!rl.ok) return NextResponse.json({ ok: false, error: "Too many requests. Try again shortly." }, { status: 429, headers: { "Retry-After": String(rl.retryAfter) } });
+
+  const user = await currentUser();
+  if (!user || user.source !== "neon") return NextResponse.json({ ok: false, error: "Create your account first, then register the team." }, { status: 401 });
 
   let b: Record<string, unknown>;
   try { b = await req.json(); } catch { return NextResponse.json({ ok: false, error: "Invalid request." }, { status: 400 }); }
@@ -34,12 +29,10 @@ export async function POST(req: Request) {
 
   const team = str(b.team, 40), domain = str(b.domain, 40), org = str(b.org, 120), city = str(b.city, 60);
   const size = Number(b.size);
-  const password = typeof b.password === "string" ? b.password : "";
   if (team.length < 2) return bad("Enter a team name.");
   if (![2, 3, 4].includes(size)) return bad("Teams are 2–4 members.");
   if (!EVENT.domains.some((d) => d.name === domain)) return bad("Choose a domain.");
   if (!org || !city) return bad("Fill in your college/organisation and city.");
-  if (password.length < 8 || password.length > 200) return bad("Password must be at least 8 characters.");
   if (!Array.isArray(b.members) || b.members.length !== size) return bad("Add details for every member.");
 
   const members: Member[] = [];
@@ -55,16 +48,28 @@ export async function POST(req: Request) {
     members.push(m);
   }
   if (new Set(members.map((m) => m.email)).size !== members.length) return bad("Each member needs a different email.");
+  if (members[0].email !== user.email) return bad("The team leader email must be the email you signed up with.");
 
-  const pw = await hash(password);
-  let clash = "";
-  await updateJson<Entry[]>("teams.json", [], (all) => {
-    const taken = new Set(all.flatMap((t) => t.members.map((m) => m.email)));
-    clash = members.find((m) => taken.has(m.email))?.email ?? "";
-    if (!clash && all.some((t) => t.team.toLowerCase() === team.toLowerCase())) clash = `team:${team}`;
-    if (!clash) all.push({ team, size, domain, org, city, members, pw, at: new Date().toISOString() });
-  });
-  if (clash.startsWith("team:")) return NextResponse.json({ ok: false, error: "That team name is taken." }, { status: 409 });
-  if (clash) return NextResponse.json({ ok: false, error: `${clash} is already registered on another team.` }, { status: 409 });
-  return NextResponse.json({ ok: true });
+  try {
+    const id = await tx(async (c) => {
+      const { rows } = await c.query<{ id: string }>(
+        "INSERT INTO teams (name, size, domain, org, city, leader_user_id) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id",
+        [team, size, domain, org, city, user.id],
+      );
+      for (const [pos, m] of members.entries()) {
+        await c.query(
+          "INSERT INTO team_members (team_id, position, name, email, phone, github, linkedin, role) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)",
+          [rows[0].id, pos, m.name, m.email, m.phone, m.github, m.linkedin, m.role],
+        );
+      }
+      return rows[0].id;
+    });
+    return NextResponse.json({ ok: true, id });
+  } catch (e) {
+    const c = uniqueViolation(e);
+    if (c === "teams_name_lower_key") return NextResponse.json({ ok: false, error: "That team name is taken." }, { status: 409 });
+    if (c) return NextResponse.json({ ok: false, error: "One of these emails is already registered on another team." }, { status: 409 });
+    console.error("team registration failed", e);
+    return NextResponse.json({ ok: false, error: "Couldn't save your team right now. Please try again." }, { status: 503 });
+  }
 }

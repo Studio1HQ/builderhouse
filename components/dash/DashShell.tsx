@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import PixelLogo from "@/components/PixelLogo";
 import { MailIcon, PixelIcon } from "@/components/Sprites";
 import { useUnreadCount } from "@/components/dash/NotificationList";
+import { authClient } from "@/lib/auth/client";
 import UserAvatar from "@/components/dash/UserAvatar";
 import MusicPlayer from "@/components/MusicPlayer";
 
@@ -47,7 +48,7 @@ export default function DashShell({ name, email, children }: { name: string; ema
   }, [profileOpen]);
 
   const logout = async () => {
-    await fetch("/api/logout", { method: "POST" });
+    await Promise.allSettled([authClient.signOut(), fetch("/api/logout", { method: "POST" })]);
     window.location.href = "/login";
   };
   const title = [...MAIN, ...LIBRARY, ...PROFILE].find((m) => active(m.href))?.label ?? "Overview";
