@@ -156,7 +156,7 @@ export default function Home() {
             <div className="hero-cta">
               {REGISTRATION_OPEN
                 ? <Link href="/signup" className="btn btn-primary">Register now</Link>
-                : <span className="btn btn-soon" aria-disabled="true"><LockGlyph />Registrations coming soon</span>}
+                : <span className="btn btn-soon" aria-disabled="true"><LockGlyph />Registrations opening soon</span>}
               <a href="#about" className="btn btn-glass">Explore</a>
             </div>
           </div>
