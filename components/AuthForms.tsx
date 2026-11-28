@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { EVENT } from "@/lib/event";
 
@@ -24,6 +25,7 @@ function Notice({ children }: { children: React.ReactNode }) {
 }
 
 export function LoginForm() {
+  const router = useRouter();
   const [state, setState] = useState<"idle" | "sending" | "error">("idle");
   const [err, setErr] = useState("");
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -39,7 +41,7 @@ export function LoginForm() {
       const data = await res.json();
       if (!res.ok || !data.ok) throw new Error(data.error || "Could not log in.");
       const next = new URLSearchParams(window.location.search).get("next");
-      window.location.href = next && next.startsWith("/dashboard") ? next : "/dashboard";
+      router.push(next && next.startsWith("/dashboard") ? next : "/dashboard"); // client-side: music keeps playing
     } catch (x) {
       setErr(x instanceof Error ? x.message : "Could not log in.");
       setState("error");

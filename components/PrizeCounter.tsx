@@ -1,113 +1,85 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { textRuns, textWidth } from "@/components/PixelLogo";
 
-/** Game-poster style prize pool: crown, plank title, chunky 3D amount (counts up), scroll subtitle, pixel coins. */
+/** Premium prize pool: pixel "PRIZE POOL +" label, big gold amount (counts up), tilted pixel coins. */
 export default function PrizeCounter({ value, label, sub, suffix = "" }: { value: number; label: string; sub?: string; suffix?: string }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [n, setN] = useState(0);
+  const [spin, setSpin] = useState(false);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setN(value); return; }
-    let raf = 0;
-    const io = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
-      io.disconnect();
-      const t0 = performance.now(), D = 1800;
-      const step = (t: number) => {
-        const k = Math.min(1, (t - t0) / D);
-        setN(Math.round(value * (1 - Math.pow(1 - k, 4))));
-        if (k < 1) raf = requestAnimationFrame(step);
-      };
-      raf = requestAnimationFrame(step);
-    }, { threshold: 0.4 });
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setSpin(true); io.disconnect(); } }, { threshold: 0.4 });
     io.observe(el);
-    return () => { io.disconnect(); cancelAnimationFrame(raf); };
-  }, [value]);
+    return () => io.disconnect();
+  }, []);
+  const chars = [...value.toLocaleString("en-IN")];
+  let di = 0;
 
+  const pixLabel = `${label.toUpperCase()} +`;
   return (
-    <div className="pz" ref={ref}>
-      <span className="pz-coins" aria-hidden="true">
-        <i className="l1"><Coin /></i><i className="l2"><Coin /></i><i className="r1"><Coin /></i><i className="r2"><Coin /></i>
-      </span>
-      <Px map={CROWN} pal={CROWN_PAL} className="pz-crown" />
-      <span className="pz-plank">{label}</span>
-      <span className="pz-num" aria-label={`₹${value.toLocaleString("en-IN")}${suffix}`}>
-        ₹{n.toLocaleString("en-IN")}<span className="pz-plus">{n === value ? suffix : ""}</span>
-      </span>
-      {sub && <span className="pz-scroll"><span>{sub}</span></span>}
-      <Px map={STACK} pal={COIN_PAL} className="pz-stack" />
-      <Px map={BAG} pal={BAG_PAL} className="pz-bag" />
+    <div className="pp" ref={ref}>
+      <div className="pp-glow" aria-hidden="true" />
+      <div className="pp-inner">
+        <div className="pp-main">
+          <PixelText text={pixLabel} className="pp-label" />
+          <span className={`pp-num ${spin ? "is-spin" : ""}`} aria-label={`₹${value.toLocaleString("en-IN")}${suffix}`}>
+            <span className="pp-ch" aria-hidden="true">₹</span>
+            {chars.map((ch, i) => {
+              if (!/\d/.test(ch)) return <span key={i} className="pp-ch" aria-hidden="true">{ch}</span>;
+              const d = Number(ch), k = di++;
+              return (
+                <span key={i} className="reel" aria-hidden="true">
+                  <span className="reel-strip" style={{ transform: spin ? `translate3d(0, -${(30 + d) * 100 / 40}%, 0)` : "translate3d(0, 0, 0)", transitionDelay: `${k * 90}ms` }}>
+                    {Array.from({ length: 40 }, (_, j) => <span key={j}>{j % 10}</span>)}
+                  </span>
+                </span>
+              );
+            })}
+            {suffix && <span className="pp-ch pp-suffix" aria-hidden="true" style={{ transitionDelay: `${di * 90 + 2200}ms` }}>{suffix}</span>}
+          </span>
+        </div>
+        {sub && <span className="pp-sub">{sub}</span>}
+        <span className="pp-coins" aria-hidden="true">
+          <i className="k1"><Coin /></i><i className="k2"><Coin /></i><i className="k3"><Coin /></i><i className="k4"><Coin /></i><i className="k5"><Coin /></i>
+        </span>
+      </div>
     </div>
   );
 }
 
-function Px({ map, pal, className }: { map: string[]; pal: Record<string, string>; className?: string }) {
-  const W = Math.max(...map.map((r) => r.length));
+function PixelText({ text, className }: { text: string; className?: string }) {
+  const W = textWidth(text);
   return (
-    <svg className={className} viewBox={`0 0 ${W} ${map.length}`} shapeRendering="crispEdges" aria-hidden="true">
-      {map.flatMap((row, y) => [...row].map((ch, x) => (pal[ch] ? <rect key={`${x}-${y}`} x={x} y={y} width={1.02} height={1.02} fill={pal[ch]} /> : null)))}
+    <svg className={className} viewBox={`0 0 ${W} 7`} shapeRendering="crispEdges" role="img" aria-label={text}>
+      {textRuns(text, 0, 0).map((r, i) => <rect key={i} x={r.x} y={r.y} width={r.w + 0.02} height={1.02} fill="currentColor" />)}
     </svg>
   );
 }
 
 const COIN = [
-  "...KKKKK...",
-  "..KYYYYYK..",
-  ".KYWWYYYOK.",
-  "KYWYYYYYYOK",
-  "KYWYYSYYYOK",
-  "KYYYSSSYYOK",
-  "KYYYYSYYYOK",
-  "KYYYYYYYOOK",
-  ".KOYYYYYOK.",
-  "..KOOOOOK..",
-  "...KKKKK...",
+  "....KKKKKKK....",
+  "..KKYYYYYYYKK..",
+  ".KYYWWYYYYYYOK.",
+  ".KYWWYYYYYYYOK.",
+  "KYWYYYOOOYYYYOK",
+  "KYWYYOYYYOYYYOK",
+  "KYYYYOYYYYYYYOK",
+  "KYYYYOOOOOYYYOK",
+  "KYYYYYYYYOYYYOK",
+  "KYYYYOYYYOYYOOK",
+  "KYYYYYOOOYYYOOK",
+  ".KYYYYYYYYYYOK.",
+  ".KOYYYYYYYYOOK.",
+  "..KKOOOOOOOKK..",
+  "....KKKKKKK....",
 ];
-const COIN_PAL: Record<string, string> = { K: "#3a2400", Y: "#ffc61a", O: "#d98a00", W: "#fff6c9", S: "#fff1a1" };
-function Coin() { return <Px map={COIN} pal={COIN_PAL} className="coin" />; }
-
-const CROWN = [
-  "K.....K.....K",
-  "KY...KYK...YK",
-  "KYY.KYYYK.YYK",
-  "KYYYYYYYYYYYK",
-  "KYYRYYBYYGYYK",
-  "KYYYYYYYYYYYK",
-  "KOOOOOOOOOOOK",
-  "KKKKKKKKKKKKK",
-];
-const CROWN_PAL: Record<string, string> = { K: "#3a2400", Y: "#ffc61a", O: "#d98a00", R: "#e5484d", B: "#4ea3ff", G: "#2fbf5b" };
-
-const STACK = [
-  "....KKKKKK.........",
-  "...KWYYYYOK........",
-  "...KOOOOOOK.KKKKKK.",
-  "...KWYYYYOKKWYYYYOK",
-  "...KOOOOOOKKOOOOOOK",
-  "KKKKKKYYYOKKWYYYYOK",
-  "KWYYYYOOOOKKOOOOOOK",
-  "KOOOOOOYYOKKWYYYYOK",
-  "KWYYYYOOOOKKOOOOOOK",
-  "KOOOOOOYYOKKWYYYYOK",
-  "KWYYYYOOOOKKOOOOOOK",
-  "KOOOOOOKKKKKKKKKKKK",
-  "KKKKKKKK...........",
-];
-const BAG = [
-  "....KKKKKK....",
-  "...KTTTTTTK...",
-  "....KTRRTK....",
-  "...KKBBBBKK...",
-  "..KBBBBBBBBK..",
-  ".KBBBBDBBBBBK.",
-  "KBBBBDDDDBBBBK",
-  "KBBBBBDBBBBBBK",
-  "KBBBBDDDDBBBBK",
-  "KBBBBBDBBBBBDK",
-  "KBBBBBBDBBBBDK",
-  ".KBBBBBBBBBDK.",
-  "..KKKKKKKKKK..",
-];
-const BAG_PAL: Record<string, string> = { K: "#3b2410", T: "#c9a06a", R: "#8a5a2b", B: "#d9a866", D: "#9c6a33" };
+const PAL: Record<string, string> = { K: "#5a3a00", Y: "#ffcf3a", O: "#d18f00", W: "#fff6c9" };
+function Coin() {
+  return (
+    <svg className="pp-coin" viewBox="0 0 15 15" shapeRendering="crispEdges" aria-hidden="true">
+      {COIN.flatMap((row, y) => [...row].map((ch, x) => (PAL[ch] ? <rect key={`${x}-${y}`} x={x} y={y} width={1.02} height={1.02} fill={PAL[ch]} /> : null)))}
+    </svg>
+  );
+}

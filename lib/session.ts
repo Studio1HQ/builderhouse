@@ -34,3 +34,14 @@ export async function verifySession(token: string | undefined | null): Promise<{
     return null;
   }
 }
+
+/** Cheap, runtime-agnostic check for middleware: well-formed and not expired. Signature is verified in app/dashboard/layout.tsx. */
+export function peekSession(token: string | undefined | null): boolean {
+  if (!token || !token.includes(".")) return false;
+  try {
+    const data = JSON.parse(new TextDecoder().decode(fromB64url(token.split(".")[0]))) as { sub?: string; exp?: number };
+    return !!data.sub && typeof data.exp === "number" && data.exp >= Math.floor(Date.now() / 1000);
+  } catch {
+    return false;
+  }
+}

@@ -117,9 +117,9 @@ const ASTRONAUT = (() => {
     if ((p === 2 && y === 37) || (p === 3 && y === 36)) c = SUIT[1];
     px.push({ x, y, c });
   }
-  // chest panel with "H"
+  // chest panel with the Studio1 mark (bar + stepped "1")
   for (let y = 23; y <= 28; y++) for (let x = 12; x <= 18; x++) px.push({ x, y, c: y === 23 || x === 12 ? "#7a93a5" : "#4d6273" });
-  [[14, 24], [14, 25], [14, 26], [14, 27], [16, 24], [16, 25], [16, 26], [16, 27], [15, 25]].forEach(([x, y]) => px.push({ x, y, c: "#f3e3b5" }));
+  [[14, 24], [14, 25], [14, 26], [14, 27], [15, 27], [17, 24], [17, 25], [17, 26], [17, 27], [16, 25]].forEach(([x, y]) => px.push({ x, y, c: "#f3e3b5" }));
   // backpack light
   px.push({ x: 5, y: 18, c: "#e5484d" }, { x: 5, y: 20, c: "#7be05a" });
   px.push(...outline(W, H, (x, y) => at(x, y) >= 0, "#14202f"));
@@ -535,30 +535,30 @@ const PORTRAIT_M = [
   "KK.........KK.........KK",
 ];
 const PORTRAIT_F = [
+  ".........KKKKKK.........",
   ".......KKKKKKKKKK.......",
+  "......KKKKKKKKKKKK......",
   ".....KKKKKKKKKKKKKK.....",
   "....KKKKKKKKKKKKKKKK....",
-  "...KKKKKKKKKKKKKKKKKK...",
-  "...KKKKKKKKKKK.....KKK..",
-  "..KKKKKKKK..........KK..",
-  "..KKKKK.............KK..",
-  "..KKKK..KKKK..KKKK..KK..",
-  "..KKK...............KK..",
-  "..KKK...KK....KK....KK..",
-  "..KKK...............KK..",
-  "..KKK.......K.......KK..",
-  "..KKK.......KK......KK..",
-  "..KKKK..............KK..",
-  "..KKKK.....KKKK.....KK..",
-  "..KKKKK...........KKKK..",
-  "..KKKKKK.........KKKKK..",
-  "..KKKKKKKK.....KKKKKKK..",
-  "..KKKKKKK.K...K.KKKKKK..",
-  "..KKKKKKK.K...K.KKKKKK..",
-  "..KKKKKKKK.....KKKKKKK..",
-  "..KKK..KKK.....KKK..KK..",
-  ".KK.....KK.....KK.....K.",
-  "KK.......KK...KK.......K",
+  "....KKKKKKKK....KKKK....",
+  "...KKKKK.........KKKK...",
+  "...KKKK..........KKKK...",
+  "...KKK..K......K..KKK...",
+  "...KKK..KK....KK..KKK...",
+  "...KKK............KKK...",
+  "...KKK......K.....KKK...",
+  "...KKK.....KK.....KKK...",
+  "...KKKK..........KKKK...",
+  "....KKK...KKKK...KKK....",
+  ".....KKKK......KKKK.....",
+  "..KKKKK..K....K..KKKKK..",
+  "..KKKKK..K....K..KKKKK..",
+  "...KKKK..K....K..KKKK...",
+  "..KKK...KK....KK...KKK..",
+  "....KKKK.KK..KK.KKKK....",
+  "..KKK.....KKKK.....KKK..",
+  ".KK..................KK.",
+  "KK....................KK",
 ];
 /** Marks '.' cells enclosed by the outline as "inside" (paper), the rest transparent. */
 function fillInside(map: string[]) {
@@ -653,18 +653,45 @@ export function Cyclist({ v = 0, className, style }: { v?: number } & SP) {
 }
 
 /* ===================== Mystery silhouette (placeholder crew) ===================== */
+const SIL_F = [
+  ".........HHHHHH.........",
+  ".......HHHHHHHHHH.......",
+  "......HHHHHHHHHHHH......",
+  ".....HHHHHHHHHHHHHH.....",
+  "....HHHHHHHHHHHHHHHH....",
+  "....HHHHHHHHHHHHHHHH....",
+  "...HHHHHHHHHKKKKHHHHH...",
+  "...HHHHHHHKKKKKKKHHHH...",
+  "...HHHHKKKKKKKKKKHHHH...",
+  "...HHHHKKKKKKKKKKHHHH...",
+  "...HHHHKKKKKKKKKKHHHH...",
+  "...HHHHKKKKKKKKKKHHHH...",
+  "...HHHHKKKKKKKKKKHHHH...",
+  "...HHHHKKKKKKKKKKHHHH...",
+  "...HHHHHKKKKKKKKHHHHH...",
+  "...HHHHHKKKKKKKHHHHHH...",
+  "...HHHHHHKKKKKKHHHHHH...",
+  "..HHHHHHHKKKKKKHHHHHHH..",
+  "...HHHHHHKKKKKKHHHHHH...",
+  ".KKKKKKKKKKKKKKKKKKKKKK.",
+  "KKKKKKKKKKKKKKKKKKKKKKKK",
+  "KKKKKKKKKKKKKKKKKKKKKKKK",
+  "KKKKKKKKKKKKKKKKKKKKKKKK",
+  "KKKKKKKKKKKKKKKKKKKKKKKK",
+];
 const QMARK = [".###.", "#...#", "....#", "...#.", "..#..", ".....", "..#.."];
 export function Silhouette({ v = 0, className, style }: { v?: number } & SP) {
-  const base = v % 2 === 0 ? PORTRAIT_M : PORTRAIT_F;
   // solid silhouette: fill every row from its first to its last outline pixel, then a white "?" over the face
-  const map = base.map((row) => {
-    const l = row.indexOf("K"), r = row.lastIndexOf("K");
-    return l < 0 ? row : row.slice(0, l) + "K".repeat(r - l + 1) + row.slice(r + 1);
-  });
+  const map = v % 2 === 0
+    ? PORTRAIT_M.map((row) => {
+        const l = row.indexOf("K"), r = row.lastIndexOf("K");
+        return l < 0 ? row : row.slice(0, l) + "K".repeat(r - l + 1) + row.slice(r + 1);
+      })
+    : SIL_F;
   const q = map.map((r) => r.split(""));
   const ox = v % 2 === 0 ? 9 : 10, oy = 8;
   QMARK.forEach((row, y) => [...row].forEach((c, x) => { if (c === "#") q[oy + y][ox + x] = "Q"; }));
-  return <Sprite map={q.map((r) => r.join(""))} pal={{ K: "#22304f", Q: "#ffffff" }} className={className} style={style} />;
+  return <Sprite map={q.map((r) => r.join(""))} pal={{ K: "#22304f", H: "#41557f", Q: "#ffffff" }} className={className} style={style} />;
 }
 
 /* ===================== Envelope (newsletter) ===================== */
@@ -692,3 +719,21 @@ export const ROCKET_DATA = { map: [...ROCKET_BODY, ...FLAME_A.slice(20)], pal: R
 export const SAT_DATA = SATELLITE;
 
 export const iconMap = (name: string) => ICONS[name];
+
+/* ===================== Mail (dashboard inbox) ===================== */
+const MAIL = [
+  ".KKKKKKKKKKKKKKKKKK.",
+  "KGWWWWWWWWWWWWWWWLGK",
+  "KWGWWWWWWWWWWWWWLGLK",
+  "KWWGWWWWWWWWWWWWGLLK",
+  "KWWWGGWWWWWWWWGGLLLK",
+  "KWWWWWGWWWWWWGWLLLLK",
+  "KWWWWWWGWWWWGWLLLLLK",
+  "KWWWWWGWGGGGWGLLLLLK",
+  "KWWWWGWWWWWWWLGLLLLK",
+  "KWWGGWWWWWWWLLLGGLLK",
+  "KWGWWWWWWWLLLLLLLGLK",
+  "KGWWWWWWWWLLLLLLLLGK",
+  ".KKKKKKKKKKKKKKKKKK.",
+];
+export const MailIcon = (p: SP) => <Sprite map={MAIL} pal={{ K: "#05060a", W: "#ffffff", L: "#e4e7ec", G: "#a3a8b3" }} {...p} />;

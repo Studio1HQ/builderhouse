@@ -475,3 +475,6 @@ a.rcard:hover { border-color: var(--d-line-2); transform: translateY(-2px); }
 .rmeta { font-size: 12px; font-weight: 600; color: rgba(255, 255, 255, 0.55); }
 .rlock { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #ff8f7a; padding: 3px 8px; border-radius: 6px; background: rgba(255, 107, 90, 0.1); border: 1px solid rgba(255, 107, 90, 0.25); }
 .rcard.is-locked .dres-ico { color: rgba(255, 255, 255, 0.5); }
+
+.ds-mail { width: 22px; height: auto; image-rendering: pixelated; transition: transform 0.2s var(--ease, ease); }
+.ds-icon-btn:hover .ds-mail { transform: translateY(-1px) rotate(-4deg); }

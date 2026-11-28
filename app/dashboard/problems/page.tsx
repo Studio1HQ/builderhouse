@@ -1,5 +1,5 @@
 import { PageHead, Pill } from "@/components/dash/ui";
-import { PixelIcon } from "@/components/Sprites";
+import TrackGlyph from "@/components/TrackGlyph";
 import { EVENT } from "@/lib/event";
 
 const LOCK = ["..###..", ".#...#.", ".#...#.", "#######", "###.###", "###.###", "#######"];
@@ -19,7 +19,7 @@ export default function Problems() {
         {EVENT.domains.map((d, i) => (
           <section key={d.name} className={`dc pb pb-${i}`}>
             <header className="pb-head">
-              <span className="pb-ico"><PixelIcon name={d.icon} className="dc-ico" /></span>
+              <span className="pb-ico"><TrackGlyph icon={d.icon} color="currentColor" className="dc-ico" /></span>
               <div className="pb-titles">
                 <b>{d.name}</b>
                 <span>Domain {String(i + 1).padStart(2, "0")}</span>

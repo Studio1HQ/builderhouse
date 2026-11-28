@@ -4,8 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import PixelLogo from "@/components/PixelLogo";
-import { PixelIcon } from "@/components/Sprites";
+import { MailIcon, PixelIcon } from "@/components/Sprites";
 import UserAvatar from "@/components/dash/UserAvatar";
+import MusicPlayer from "@/components/MusicPlayer";
 
 const MAIN = [
   { href: "/dashboard", label: "Overview", icon: "grid" },
@@ -97,8 +98,9 @@ export default function DashShell({ name, email, children }: { name: string; ema
           </button>
           <span className="ds-crumb">Dashboard <i>/</i> {title}</span>
           <div className="ds-top-right">
-            <Link href="/dashboard/notifications" className="ds-icon-btn" aria-label="Notifications">
-              <PixelIcon name="bell" className="ds-ico" /><span className="ds-badge">3</span>
+            <MusicPlayer />
+            <Link href="/dashboard/notifications" className="ds-icon-btn" aria-label="Inbox, 3 new">
+              <MailIcon className="ds-mail" /><span className="ds-badge">3</span>
             </Link>
             <TopMenu name={name} email={email} items={PROFILE} onLogout={logout} />
           </div>

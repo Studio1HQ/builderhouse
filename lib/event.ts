@@ -7,12 +7,14 @@ export const SOON = "Coming soon";
 // File tracks: drop audio you own or have a licence for into /public/audio.
 // If a file is missing it is skipped automatically. `synth` tracks are
 // original chiptunes generated live in the browser (lib/chiptune.ts).
-export type Track = { title: string; src?: string; synth?: number };
+export type Track = { title: string; artist?: string; src?: string; synth?: number; label?: [string, string, string] };
+// label = record-label colours [main, ring, highlight], themed on each album's art
 export const PLAYLIST: Track[] = [
-  { title: "Cornfield Chase", src: "/audio/cornfield-chase.mp3" },
-  { title: "Space Song", src: "/audio/space-song.mp3" },
-  { title: "Orbit Run", synth: 0 },
-  { title: "Launch Window", synth: 1 },
+  { title: "Space Song", artist: "Beach House", src: "/audio/space-song.mp3", label: ["#8e1630", "#4d0b19", "#e8a3b0"] },
+  // "#t=5" starts the track 5 seconds in
+  { title: "Cornfield Chase", artist: "Hans Zimmer", src: "/audio/cornfield-chase.mp3#t=5", label: ["#d9a441", "#7a5a1e", "#fff1c4"] },
+  { title: "Orbit Run", artist: "Builder House chiptune", synth: 0, label: ["#1a7fe8", "#0d4fa3", "#cfe3ff"] },
+  { title: "Launch Window", artist: "Builder House chiptune", synth: 1, label: ["#2fbf5b", "#16883a", "#d9f7c9"] },
 ];
 
 export const EVENT = {
@@ -27,7 +29,7 @@ export const EVENT = {
 
   about: {
     title: "Welcome to the house.",
-    body: "Builder House is a hackathon by Studio1 for people who ship. Two stages, one goal: take an idea from zero to a working demo, then build it for real in the room with mentors, judges and a few hundred other builders.",
+    body: "Builder House is Kolkata's flagship hackathon by Studio1, for people who ship. Two stages, one goal: take an idea from zero to a working demo, then build it for real in the room with mentors, judges and a few hundred other builders.",
     stats: [
       { v: "12h", k: "Offline finale" },
       { v: "48h", k: "Online sprint" },
@@ -54,6 +56,8 @@ export const EVENT = {
     { name: "AI", icon: "ai", blurb: "Agents, copilots and models that actually ship. Build the tool you wish existed.", tags: ["Agents", "RAG", "Copilots"] },
     { name: "Web3", icon: "web3", blurb: "Onchain apps, wallets and protocols, with UX a normal person can use.", tags: ["DeFi", "Wallets", "Infra"] },
     { name: "Cybersecurity", icon: "shield", blurb: "Break it, then fix it. Tooling that keeps builders and users safe.", tags: ["AppSec", "Privacy", "Tooling"] },
+    { name: "FinTech", icon: "fintech", blurb: "Payments, credit and money tools built for how India actually spends.", tags: ["Payments", "UPI", "Lending"] },
+    { name: "Sustainability", icon: "climate", blurb: "Climate, energy and civic tech that makes cities like Kolkata better to live in.", tags: ["Climate", "Energy", "Civic"] },
     { name: "Open Build", icon: "build", blurb: "Doesn't fit a box? Good. Bring the unusual idea and make it real.", tags: ["Dev tools", "Hardware", "Anything"] },
   ],
 
@@ -67,6 +71,8 @@ export const EVENT = {
     { name: "", role: "Partnerships" },
     { name: "", role: "Community" },
     { name: "", role: "Operations" },
+    { name: "", role: "Marketing" },
+    { name: "", role: "Content" },
   ],
 
   // Sponsor tiers. Empty logos → placeholder slots.

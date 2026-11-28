@@ -37,8 +37,8 @@ export default function Preloader() {
     Promise.all([pageLoaded, fonts]).then(() => {
       const wait = Math.max(0, 1400 - (performance.now() - t0));
       timers.push(window.setTimeout(() => setPhase("done"), wait));
-      timers.push(window.setTimeout(() => setPhase("reveal"), wait + 650));
-      timers.push(window.setTimeout(() => { setPhase("off"); document.documentElement.classList.remove("is-booting"); }, wait + 1400));
+      timers.push(window.setTimeout(() => setPhase("reveal"), wait + 250));
+      timers.push(window.setTimeout(() => { setPhase("off"); document.documentElement.classList.remove("is-booting"); }, wait + 1000));
     });
     return () => { timers.forEach(clearTimeout); document.documentElement.classList.remove("is-booting"); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -49,6 +49,10 @@ export default function Preloader() {
     <div className={`preloader ph-${phase}`} role="status" aria-label="Loading Builder House">
       <div className="pl-tiles" aria-hidden="true">
         {delays.map((d, i) => <i key={i} style={{ transitionDelay: `${d}ms` }} />)}
+      </div>
+      <div className="pl-sky" aria-hidden="true">
+        <span className="pl-st s1" /><span className="pl-st s2" /><span className="pl-st s3" />
+        <i className="pl-shoot m1" /><i className="pl-shoot m2" /><i className="pl-shoot m3" />
       </div>
       <div className="pl-stage">
         <div className="pl-inner">

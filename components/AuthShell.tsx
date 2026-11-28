@@ -2,6 +2,7 @@ import Link from "next/link";
 import PixelStars from "@/components/PixelStars";
 import PixelPlanet from "@/components/PixelPlanet";
 import PixelLogo from "@/components/PixelLogo";
+import MusicPlayer from "@/components/MusicPlayer";
 import { Astronaut, Satellite } from "@/components/Sprites";
 
 /** Split layout for /login and /signup: pixel-art scene on the left, form on the right. */
@@ -25,8 +26,11 @@ export default function AuthShell({ title, sub, children }: { title: string; sub
 
       <main className="auth-panel">
         <div className="auth-top">
-          <Link href="/" className="auth-logo-sm" aria-label="Builder House home"><PixelLogo className="brand-logo" /></Link>
-          <Link href="/" className="auth-back">Back to site</Link>
+          <div className="auth-top-left">
+            <Link href="/" className="auth-logo-top" aria-label="Builder House home"><PixelLogo className="brand-logo" /></Link>
+            <MusicPlayer />
+          </div>
+          <Link href="/" className="auth-back btn-sm">Back to site</Link>
         </div>
         <div className="auth-inner">
           <h1 className="auth-title">{title}</h1>

@@ -3,7 +3,9 @@ import PixelPlanet from "@/components/PixelPlanet";
 import PixelStars from "@/components/PixelStars";
 import ScrollFX from "@/components/ScrollFX";
 import PrizeCounter from "@/components/PrizeCounter";
-import Mosaic from "@/components/Mosaic";
+import JsonLd from "@/components/JsonLd";
+import SpaceRift from "@/components/SpaceRift";
+import TrackGlyph from "@/components/TrackGlyph";
 import { LiveAstronaut, LiveSatellite } from "@/components/LiveSprites";
 import Preloader from "@/components/Preloader";
 import Reveal from "@/components/Reveal";
@@ -19,7 +21,7 @@ import { EVENT, SOON } from "@/lib/event";
 import { DOCS } from "@/lib/docs";
 
 // mosaic colour per domain: AI orange, Web3 violet, Cybersecurity green, Open Build pink
-const MOSAIC = ["#ff7a2f", "#9b6bff", "#2fbf5b", "#ff4f96"];
+const TRACK_COLORS = ["#ff7a2f", "#5bc0ff", "#2fbf5b", "#ffd21f", "#7be05a", "#4d7cff"];
 
 const NAV = [
   ["About", "#about"],
@@ -85,6 +87,7 @@ function PeopleGrid({ people, light = false, offset = 0, label }: { people: { na
 export default function Home() {
   return (
     <>
+      <JsonLd />
       <Preloader />
       <ScrollFX />
 
@@ -131,7 +134,7 @@ export default function Home() {
               <h1 className="hero-title">{EVENT.name.toLowerCase()} {EVENT.year}</h1>
               <ByStudio1 className="hero-by" />
             </div>
-            <p className="hero-lede">A two-stage hackathon for people who ship. Prototype online for 48 hours, then build it for real at a 12-hour in-person finale across AI, Web3 and Cybersecurity.</p>
+            <p className="hero-lede">A two-stage hackathon for people who ship. Prototype online for 48 hours, then build it for real at a 12-hour in-person finale across AI, Web3, Cybersecurity, FinTech and more.</p>
             <div className="hero-cta">
               <Link href="/signup" className="btn btn-primary">Register now</Link>
               <a href="#about" className="btn btn-glass">Explore</a>
@@ -210,13 +213,11 @@ export default function Home() {
         <section id="domains" className="sec domains" data-tone="dark" data-layer="Mesosphere">
           <div className="container">
             <Head eyebrow="Domains" title="Pick your arena." />
-            <div className="tracks">
+            <div className="tracks trk-grid">
               {EVENT.domains.map((t, i) => (
-                <Reveal key={t.name} delay={i * 80} className={`dom2 dom2-${i}`}>
-                  <Mosaic icon={t.icon} color={MOSAIC[i]} seed={i + 3} className="dom2-mz" />
-                  <h3>{t.name}</h3>
-                  <p>{t.blurb}</p>
-                  <div className="dom2-tags">{t.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
+                <Reveal key={t.name} delay={i * 80} className={`trk trk-c${i}`}>
+                  <p className="trk-copy"><strong>{t.name}.</strong> {t.blurb}</p>
+                  <TrackGlyph icon={t.icon} color={TRACK_COLORS[i]} className="trk-glyph" />
                 </Reveal>
               ))}
             </div>
@@ -285,7 +286,7 @@ export default function Home() {
         {/* ============ 8b. NEWSLETTER ============ */}
         <section id="updates" className="sec newsletter" data-tone="light" data-layer="Sky">
           <div className="container">
-            <Reveal className="news-card news-split">
+            <Reveal className="news-card news-split news-rift">
               <div className="news-main">
                 <div className="news-copy">
                   <p className="eyebrow">Launch updates</p>
@@ -295,9 +296,7 @@ export default function Home() {
                 <Newsletter />
               </div>
               <div className="news-space" aria-hidden="true">
-                <PixelPlanet kind="neptune" cells={26} speed={0.15} className="px news-planet" />
-                <LiveSatellite className="px news-sat2" />
-                <span className="news-star s1" /><span className="news-star s2" /><span className="news-star s3" /><span className="news-star s4" />
+                <SpaceRift className="rift-cv" />
               </div>
             </Reveal>
           </div>
@@ -315,7 +314,12 @@ export default function Home() {
             <div className="faq glass glass-light">
               {EVENT.faq.map((f) => (
                 <details key={f.q}>
-                  <summary>{f.q}<span className="faq-plus" aria-hidden="true" /></summary>
+                  <summary>{f.q}
+                    <svg className="faq-px" viewBox="0 0 9 9" shapeRendering="crispEdges" aria-hidden="true">
+                      <rect x="0" y="3" width="9" height="3" />
+                      <rect className="faq-px-v" x="3" y="0" width="3" height="9" />
+                    </svg>
+                  </summary>
                   <p>{f.a}</p>
                 </details>
               ))}
@@ -366,9 +370,6 @@ export default function Home() {
             <nav className="foot-col" aria-label="Legal">
               <span className="foot-h">Legal</span>
               {DOCS.filter((d) => d.group === "Legal").map((d) => <Link key={d.slug} href={`/${d.slug}`}>{d.title}</Link>)}
-              <span className="foot-h foot-h2">Crew</span>
-              <Link href="/login">Log in</Link>
-              <Link href="/signup">Register</Link>
             </nav>
           </div>
           <div className="footer-bottom">
