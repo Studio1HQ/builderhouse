@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import PixelLogo from "@/components/PixelLogo";
 import { MailIcon, PixelIcon } from "@/components/Sprites";
+import { useUnreadCount } from "@/components/dash/NotificationList";
 import UserAvatar from "@/components/dash/UserAvatar";
 import MusicPlayer from "@/components/MusicPlayer";
 
@@ -32,6 +33,7 @@ const PROFILE = [
 export default function DashShell({ name, email, children }: { name: string; email: string; children: React.ReactNode }) {
   const path = usePathname();
   const [menu, setMenu] = useState(false);
+  const unread = useUnreadCount();
   const [profileOpen, setProfileOpen] = useState(false);
   const pRef = useRef<HTMLDivElement>(null);
   const active = (href: string) => (href === "/dashboard" ? path === href : path.startsWith(href));
@@ -99,8 +101,8 @@ export default function DashShell({ name, email, children }: { name: string; ema
           <span className="ds-crumb">Dashboard <i>/</i> {title}</span>
           <div className="ds-top-right">
             <MusicPlayer />
-            <Link href="/dashboard/notifications" className="ds-icon-btn" aria-label="Inbox, 3 new">
-              <MailIcon className="ds-mail" /><span className="ds-badge">3</span>
+            <Link href="/dashboard/notifications" className="ds-icon-btn" aria-label={unread ? `Inbox, ${unread} new` : "Inbox"}>
+              <MailIcon className="ds-mail" />{unread > 0 && <span className="ds-badge">{unread}</span>}
             </Link>
             <TopMenu name={name} email={email} items={PROFILE} onLogout={logout} />
           </div>
