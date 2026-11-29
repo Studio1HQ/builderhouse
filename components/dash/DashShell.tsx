@@ -93,7 +93,6 @@ export default function DashShell({ name, email, children }: { name: string; ema
           <button type="button" className="ds-me-btn" onClick={() => setProfileOpen((o) => !o)} aria-expanded={profileOpen} aria-haspopup="menu">
             <UserAvatar size={36} />
             <span className="ds-me-txt"><b>{name}</b><small>{email}</small></span>
-            <span className="ds-chev" aria-hidden="true"><svg viewBox="0 0 5 8" shapeRendering="crispEdges"><path d="M2 0h1v1H2zM1 1h3v1H1zM0 2h5v1H0zM0 5h5v1H0zM1 6h3v1H1zM2 7h1v1H2z" fill="currentColor" /></svg></span>
           </button>
         </div>
       </aside>
