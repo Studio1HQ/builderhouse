@@ -733,3 +733,15 @@ html:has(.ds)::-webkit-scrollbar-thumb:hover { background: #52525b; }
 .ann-list li + li { border-top: 0; }
 .ann-list { gap: 2px; }
 .ann-ico { background: color-mix(in srgb, var(--t) 8%, transparent); border: 0; }
+
+/* gentle idle motion for icons */
+.ann-list li:nth-child(3n + 1) .ann-px { animation: icoSwing 3.2s ease-in-out infinite; transform-origin: 50% 10%; }
+.ann-list li:nth-child(3n + 2) .ann-px { animation: icoBob 2.8s ease-in-out infinite; }
+.ann-list li:nth-child(3n) .ann-px { animation: icoSway 3.6s ease-in-out infinite; transform-origin: 50% 0; }
+.dc-h .dc-ico { animation: icoBob 3.4s ease-in-out infinite; }
+.dgrid > :nth-child(2n) .dc-h .dc-ico { animation-delay: -1.2s; }
+.dgrid > :nth-child(3n) .dc-h .dc-ico { animation-delay: -2.1s; }
+@keyframes icoSwing { 0%, 60%, 100% { transform: rotate(0); } 70% { transform: rotate(-14deg); } 80% { transform: rotate(10deg); } 90% { transform: rotate(-5deg); } }
+@keyframes icoBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.5px); } }
+@keyframes icoSway { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
+@media (prefers-reduced-motion: reduce) { .ann-px, .dc-h .dc-ico { animation: none !important; } }
