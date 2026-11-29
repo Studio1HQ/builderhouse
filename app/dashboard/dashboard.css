@@ -646,3 +646,8 @@ html:has(.ds)::-webkit-scrollbar-thumb:hover { background: #52525b; }
 .ds-mail { width: 28px !important; height: auto; }
 .ds-icon-btn:has(.ds-mail) .ds-badge { top: 2px; right: -4px; min-width: 17px; height: 17px; padding: 0 4px; font-size: 10.5px; box-shadow: 0 0 0 2px #000; }
 .ds-top-me img, .ds-top-me canvas, .ds-top-me > * { display: block; }
+/* grids never push wider than the screen; overview cards end on the same line */
+.dgrid > *, .dstack, .dstack > * { min-width: 0; }
+.g-equal { align-items: stretch; }
+.g-equal > .dc { height: 100%; }
+@media (max-width: 1100px) { .g-equal > .dc { height: auto; } }

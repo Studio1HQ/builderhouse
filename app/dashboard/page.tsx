@@ -26,7 +26,7 @@ export default async function Overview() {
         <Card title="Your rank" icon="trophy"><b className="dbig">—</b><p className="dmuted">Live after Round 1</p></Card>
       </div>
 
-      <div className="dgrid g-main">
+      <div className="dgrid g-main g-equal">
         <Card title="Round timeline" icon="calendar" action={<Link href="/dashboard/timeline" className="dlink">View all</Link>}>
           <ol className="dtl">
             {EVENT.timeline.map((t, i) => (
