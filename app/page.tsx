@@ -287,8 +287,8 @@ export default function Home() {
         <section id="sponsors" className="sec sponsors" data-tone="light" data-layer="Sky">
           <div className="obj obj-cloud-d"><div data-parallax="0.18"><PixelCloud variant={1} className="px cloud cloud-sm drift-rev" /></div></div>
           <div className="obj flock f-4"><Bird className="b1" /><Bird className="b2" /><Bird className="b3" /></div>
-          <div className="glider g-1" aria-hidden="true"><Paraglider className="px glider-px" /></div>
-          <div className="glider g-2" aria-hidden="true"><Paraglider className="px glider-px" colors={["#1a7fe8", "#5bc0ff"]} suit="#2a2a33" helmet="#ffffff" /></div>
+          <div className="glider g-1" aria-hidden="true"><Paraglider className="px glider-px" v={0} /></div>
+          <div className="glider g-2" aria-hidden="true"><Paraglider className="px glider-px" colors={["#1a7fe8", "#5bc0ff"]} v={1} /></div>
           <ScrollFlyer className="flyer fly-heli" dir={-1}><Helicopter className="heli-px" /></ScrollFlyer>
           <div className="container">
             <Head eyebrow="Sponsors & partners" title="Backed by builders." soon light />
@@ -337,7 +337,7 @@ export default function Home() {
         <section id="faq" className="sec ground" data-tone="light" data-layer="Ground">
           <div className="obj obj-cloud-e"><div data-parallax="0.2"><PixelCloud className="px cloud drift" /></div></div>
           <div className="obj flock f-5"><Bird className="b1" /><Bird className="b2" /></div>
-          <div className="glider g-3" aria-hidden="true"><Paraglider className="px glider-px" colors={["#7a45ee", "#ffd21f"]} suit="#16a34a" helmet="#e5484d" /></div>
+          <div className="glider g-3" aria-hidden="true"><Paraglider className="px glider-px" colors={["#7a45ee", "#ffd21f"]} v={2} /></div>
           <div className="container faq-grid">
             <Reveal>
               <p className="eyebrow">FAQ</p>

@@ -378,6 +378,10 @@ const PEOPLE: Palette[] = [
   { K: "#140f18", H: "#121014", h: "#2a2530", S: "#8d5a3b", s: "#6e432b", T: "#5aa846", t: "#3f8f34", P: "#c9c0b0", p: "#a39883", B: "#2a2f3a" },
   { K: "#1c1626", H: "#5c2e1a", h: "#7a4128", S: "#c68b62", s: "#a56e4b", T: "#f1efe8", t: "#c9c0b0", P: "#1a3a6b", p: "#122b52", B: "#e5484d" },
 ];
+/** The walker, hanging: same head/body/colours, legs dangling (for the paragliders). */
+export function hangingPerson(v = 0): { map: string[]; pal: Palette } {
+  return { map: [...PERSON_MID], pal: PEOPLE[v % PEOPLE.length] };
+}
 export function Person({ v = 0, className, style }: { v?: number } & SP) {
   const pal = PEOPLE[v % PEOPLE.length];
   return (
