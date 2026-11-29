@@ -659,3 +659,20 @@ html:has(.ds)::-webkit-scrollbar-thumb:hover { background: #52525b; }
 .feed-body b { line-height: 1.3; }
 .feed-body p { margin: 0; line-height: 1.5; }
 @media (max-width: 600px) { .feed li { grid-template-columns: 1fr auto; gap: 8px 12px; } }
+
+/* track picker (submission form) */
+.trk-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.trk-opt { display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--d-line-2); background: #121212; color: #fff; font: inherit; cursor: pointer; text-align: left; transition: border-color 0.2s, background 0.2s; min-width: 0; }
+.trk-opt:hover:not(:disabled) { border-color: color-mix(in srgb, var(--dc) 60%, transparent); }
+.trk-opt:disabled { cursor: default; }
+.trk-opt.on { border-color: var(--dc); background: color-mix(in srgb, var(--dc) 14%, #121212); box-shadow: 0 0 0 3px color-mix(in srgb, var(--dc) 20%, transparent); }
+.trk-opt-ico { width: 22px !important; height: 22px !important; flex: none; image-rendering: pixelated; }
+.trk-opt b { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 700px) { .trk-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* greeting: avatar centred against the title block */
+.welcome { align-items: center; gap: 18px; }
+.welcome-av { flex: none; border-radius: 16px; }
+.welcome-tx { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.welcome-tx .dp-title { margin: 0; line-height: 1.08; }
+.welcome-tx .dp-sub { margin: 0; }
+@media (max-width: 600px) { .welcome { align-items: center; gap: 14px; } .welcome-av { width: 52px !important; height: 52px !important; } }

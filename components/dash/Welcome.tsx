@@ -12,10 +12,10 @@ export default function Welcome({ name }: { name: string }) {
   }, []);
   return (
     <div className="welcome">
-      <UserAvatar size={56} className="welcome-av" />
-      <div>
+      <UserAvatar size={68} className="welcome-av" />
+      <div className="welcome-tx">
         <h1 className="dp-title">{greet}, {name}.</h1>
-        <p className="dp-sub">Builder House 2027 by Studio1 · Pre-launch. Here&apos;s everything for your mission.</p>
+        <p className="dp-sub">Everything for your Builder House 2027 mission, in one place.</p>
       </div>
     </div>
   );
