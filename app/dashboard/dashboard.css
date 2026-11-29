@@ -758,3 +758,7 @@ html:has(.ds)::-webkit-scrollbar-thumb:hover { background: #52525b; }
 .ds-link.on .ds-ico { animation: icoBreathe 3.2s ease-in-out infinite; }
 @keyframes icoPop { 0% { transform: scale(1); } 45% { transform: scale(1.22); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .ds-link .ds-ico { animation: none !important; } }
+/* announcements: time sits on the title line, right-aligned */
+.ann-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; min-width: 0; }
+.ann-title b { flex: 1; min-width: 0; }
+.ann-title time { flex: none; font-size: 11px; color: rgba(255, 255, 255, 0.42); font-variant-numeric: tabular-nums; }

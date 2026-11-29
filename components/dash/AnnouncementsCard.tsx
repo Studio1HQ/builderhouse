@@ -34,8 +34,8 @@ export default function AnnouncementsCard() {
               <>
                 <span className="ann-ico" aria-hidden="true"><PixelIcon name={ICON[n.tag] ?? "bell"} className="ann-px" /></span>
                 <span className="ann-tx">
-                  <span className="ann-meta"><em>{n.tag}</em><time>{n.when}</time></span>
-                  <b>{n.t}</b>
+                  <span className="ann-meta"><em>{n.tag}</em></span>
+                  <span className="ann-title"><b>{n.t}</b><time>{n.when}</time></span>
                   <span className="ann-b">{n.b}</span>
                 </span>
               </>
