@@ -691,3 +691,15 @@ html:has(.ds)::-webkit-scrollbar-thumb:hover { background: #52525b; }
 .tsel-list li.is-active { background: rgba(255, 255, 255, 0.06); }
 .tsel-list li span { flex: 1; }
 .tsel-tick { width: 12px; height: auto; color: #7be05a; image-rendering: pixelated; }
+/* announcements v2: icon · tag/time · title · text; rows share the card height */
+.g-equal .feed { flex: 1; }
+.feed li.feed2 { display: flex; align-items: flex-start; gap: 14px; padding: 16px 0; flex: 1; grid-template-areas: none; }
+.feed2-ico { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 11px; color: var(--t); background: color-mix(in srgb, var(--t) 12%, #111); border: 1px solid color-mix(in srgb, var(--t) 30%, transparent); }
+.feed2-px { width: 18px; height: auto; image-rendering: pixelated; }
+.feed2-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.feed2-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.feed2-meta em { font-style: normal; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--t); }
+.feed2-meta time { font-size: 12px; color: rgba(255, 255, 255, 0.4); white-space: nowrap; }
+.feed2-body b { font-size: 15px; font-weight: 600; line-height: 1.3; }
+.feed2-body p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--d-muted); }
+.feed li.feed2 { align-items: center; }

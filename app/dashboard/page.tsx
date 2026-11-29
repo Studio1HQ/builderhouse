@@ -42,14 +42,17 @@ export default async function Overview() {
         <Card title="Announcements" icon="bell" action={<Link href="/dashboard/notifications" className="dlink">View all</Link>}>
           <ul className="feed">
             {[
-              { tag: "Event", tone: "#f5b700", t: "Registrations opening soon", b: "Dates, venue and prizes will be announced here first.", when: "This week" },
-              { tag: "Account", tone: "#7be05a", t: "You're on the launch list", b: "We'll email you the moment registrations open.", when: "Today" },
-              { tag: "Crew", tone: "#4ea3ff", t: "Your crew pass is ready", b: "Pick an avatar and share your pass from Profile.", when: "Just now" },
+              { tag: "Event", icon: "bell", tone: "#f5b700", t: "Registrations opening soon", b: "Dates, venue and prizes will be announced here first.", when: "This week" },
+              { tag: "Account", icon: "user", tone: "#7be05a", t: "You're on the launch list", b: "We'll email you the moment registrations open.", when: "Today" },
+              { tag: "Crew", icon: "cert", tone: "#4ea3ff", t: "Your crew pass is ready", b: "Pick an avatar and share your pass from Profile.", when: "Just now" },
             ].map((n) => (
-              <li key={n.t}>
-                <span className="feed-tag" style={{ ["--t" as string]: n.tone }}>{n.tag}</span>
-                <div className="feed-body"><b>{n.t}</b><p>{n.b}</p></div>
-                <span className="feed-when">{n.when}</span>
+              <li key={n.t} className="feed2" style={{ ["--t" as string]: n.tone }}>
+                <span className="feed2-ico" aria-hidden="true"><PixelIcon name={n.icon} className="feed2-px" /></span>
+                <div className="feed2-body">
+                  <span className="feed2-meta"><em>{n.tag}</em><time>{n.when}</time></span>
+                  <b>{n.t}</b>
+                  <p>{n.b}</p>
+                </div>
               </li>
             ))}
           </ul>
