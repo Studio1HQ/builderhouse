@@ -25,11 +25,11 @@ export default function ShareSheet({ open, onClose, title, targets, note }: { op
         <div className="sheet-grid">
           {targets.map((t) =>
             t.href ? (
-              <a key={t.label} href={t.href} target="_blank" rel="noopener noreferrer" className="sheet-opt" style={{ ["--t" as string]: t.tone || "#2a2a33" }}>
+              <a key={t.label} href={t.href} target="_blank" rel="noopener noreferrer" className="sheet-opt" style={{ ["--t" as string]: t.tone || "#2d2d2d" }}>
                 <span className="sheet-dot" aria-hidden="true">{t.label.slice(0, 1)}</span>{t.label}
               </a>
             ) : (
-              <button key={t.label} type="button" onClick={t.onClick} className="sheet-opt" style={{ ["--t" as string]: t.tone || "#2a2a33" }}>
+              <button key={t.label} type="button" onClick={t.onClick} className="sheet-opt" style={{ ["--t" as string]: t.tone || "#2d2d2d" }}>
                 <span className="sheet-dot" aria-hidden="true">{t.label.slice(0, 1)}</span>{t.label}
               </button>
             )

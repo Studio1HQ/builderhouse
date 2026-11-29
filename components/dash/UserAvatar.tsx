@@ -72,7 +72,7 @@ export function AvatarTile({ index, photo, size = 40, className = "" }: { index:
   const a = AVATARS[Math.max(0, index) % AVATARS.length];
   return (
     <span className={`av-tile ${className}`} style={{ width: size, height: size, background: a.bg }}>
-      <Portrait v={a.v} ink="#0b0b0f" paper="#f6f1e7" className="px av-px" />
+      <Portrait v={a.v} ink="#0c0c0c" paper="#f6f1e7" className="px av-px" />
     </span>
   );
 }

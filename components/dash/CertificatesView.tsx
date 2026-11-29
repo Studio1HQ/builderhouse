@@ -14,7 +14,7 @@ function LockMark() {
   return (
     <svg viewBox="0 0 7 8" shapeRendering="crispEdges" className="aw-lock" aria-hidden="true">
       <path d="M2 0h3v1H2zM1 1h1v2H1zM5 1h1v2H5zM0 3h7v5H0z" fill="currentColor" />
-      <path d="M3 5h1v1H3z" fill="#111115" />
+      <path d="M3 5h1v1H3z" fill="#121212" />
     </svg>
   );
 }

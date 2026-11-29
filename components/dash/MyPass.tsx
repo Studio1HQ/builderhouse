@@ -58,7 +58,7 @@ async function makePass(name: string, avatarIndex: number, photo: string | null 
     const px0 = ax + (aw - map[0].length * ps) / 2, py0 = ay + ah - 3 * K - map.length * ps;
     map.forEach((row, y) => [...row].forEach((ch, x) => {
       if (ch === ".") return;
-      g.fillStyle = ch === "K" ? "#0b0b0f" : "#f6f1e7";
+      g.fillStyle = ch === "K" ? "#0c0c0c" : "#f6f1e7";
       g.fillRect(px0 + x * ps, py0 + y * ps, ps, ps);
     }));
   }

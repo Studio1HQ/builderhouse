@@ -10,9 +10,9 @@ const STICKER = ["KKKKKKKKKK.", "KWWWWWWWWKK", "KWBBWWOOWWK", "KWBBWWOOWWK", "KW
 const TEE = ["..KKK.KKK..", ".KTTTKTTTK.", "KTTTTTTTTTK", "KTKTTTTTKTK", "KK.KTWTK.KK", "...KTWTK...", "...KTTTK...", "...KTTTK...", "...KKKKK..."];
 const HOODIE = ["...KKKKK...", "..KHHHHHK..", ".KHHKKKHHK.", "KHHHKSKHHHK", "KHKHHHHHKHK", "KHKHHHHHKHK", "KK.KHWHK.KK", "...KHHHK...", "...KKKKK..."];
 const TIERS: { n: number; t: string; d: string; map: string[]; pal: Record<string, string> }[] = [
-  { n: 25, t: "Sticker pack", d: "Printed Builder House 2027 stickers", map: STICKER, pal: { K: "#1b1b22", W: "#f5f5f7", B: "#1a7fe8", O: "#f97316", G: "#2fbf5b", Y: "#ffd21f" } },
-  { n: 50, t: "Builder tee", d: "Limited Builder House 2027 T-shirt", map: TEE, pal: { K: "#1b1b22", T: "#1a7fe8", W: "#ffffff" } },
-  { n: 100, t: "Crew hoodie", d: "Hoodie + priority finale seating", map: HOODIE, pal: { K: "#1b1b22", H: "#f97316", S: "#f2c9a0", W: "#ffffff" } },
+  { n: 25, t: "Sticker pack", d: "Printed Builder House 2027 stickers", map: STICKER, pal: { K: "#1d1d1d", W: "#f5f5f7", B: "#1a7fe8", O: "#f97316", G: "#2fbf5b", Y: "#ffd21f" } },
+  { n: 50, t: "Builder tee", d: "Limited Builder House 2027 T-shirt", map: TEE, pal: { K: "#1d1d1d", T: "#1a7fe8", W: "#ffffff" } },
+  { n: 100, t: "Crew hoodie", d: "Hoodie + priority finale seating", map: HOODIE, pal: { K: "#1d1d1d", H: "#f97316", S: "#f2c9a0", W: "#ffffff" } },
 ];
 
 /** Referral link, live counts from /api/referral, and goodies tiers. */

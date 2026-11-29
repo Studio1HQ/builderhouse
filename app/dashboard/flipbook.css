@@ -12,7 +12,7 @@
 .fb-h { font-size: clamp(24px, 3vw, 32px); font-weight: 700; letter-spacing: -0.035em; margin: 6px 0 14px; }
 .fb-body { font-size: 15px; }
 .fb-folio { position: absolute; left: 0; right: 0; bottom: 18px; text-align: center; font-size: 12px; color: #a39a87; font-variant-numeric: tabular-nums; }
-.fb-cover, .fb-back { align-items: center; justify-content: center; text-align: center; gap: 12px; background: #0b0b10; color: #fff; }
+.fb-cover, .fb-back { align-items: center; justify-content: center; text-align: center; gap: 12px; background: #0d0d0d; color: #fff; }
 .fb-cover-logo { width: 78%; height: auto; color: #fff; }
 .fb-cover-t { font-size: clamp(26px, 3.4vw, 34px); font-weight: 700; letter-spacing: -0.04em; margin-top: 16px; }
 .fb-cover-s { font-size: 13px; font-weight: 600; color: #7be05a; letter-spacing: 0.06em; }
@@ -46,7 +46,7 @@
 .stk-item.s0 { grid-column: span 2; aspect-ratio: 2 / 1; }
 .stk-item.s0 img { object-fit: contain; }
 .stk-side { position: sticky; top: 80px; display: flex; flex-direction: column; gap: 10px; padding: 18px; border-radius: 16px; background: var(--d-card); border: 1px solid var(--d-line); }
-.stk-preview { aspect-ratio: 1; border-radius: 12px; background: repeating-conic-gradient(#1a1a20 0% 25%, #141419 0% 50%) 50% / 24px 24px; display: grid; place-items: center; overflow: hidden; }
+.stk-preview { aspect-ratio: 1; border-radius: 12px; background: repeating-conic-gradient(#1c1c1c 0% 25%, #161616 0% 50%) 50% / 24px 24px; display: grid; place-items: center; overflow: hidden; }
 .stk-preview img { width: 86%; height: 86%; object-fit: contain; }
 .stk-title { font-size: 18px; }
 .stk-side .btn { width: 100%; }
@@ -55,10 +55,10 @@
 
 /* sticker sheet v2 */
 .stk2 { display: grid; grid-template-columns: 1fr 340px; gap: 20px; align-items: start; }
-.stk2-sheet { border-radius: 14px; overflow: hidden; border: 1px solid var(--d-line); background: #0b0b10; }
+.stk2-sheet { border-radius: 14px; overflow: hidden; border: 1px solid var(--d-line); background: #0d0d0d; }
 .stk2-sheet img { width: 100%; height: auto; display: block; image-rendering: pixelated; }
 .stk2-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.stk2-grid button { aspect-ratio: 1; padding: 8px; border-radius: 12px; background: #0b0b10; border: 2px solid var(--d-line); cursor: pointer; display: grid; place-items: center; transition: border-color 0.2s, transform 0.2s; }
+.stk2-grid button { aspect-ratio: 1; padding: 8px; border-radius: 12px; background: #0d0d0d; border: 2px solid var(--d-line); cursor: pointer; display: grid; place-items: center; transition: border-color 0.2s, transform 0.2s; }
 .stk2-grid button:hover { transform: translateY(-2px); }
 .stk2-grid button.on { border-color: #7be05a; }
 .stk2-grid img { max-width: 100%; max-height: 100%; image-rendering: pixelated; }
@@ -77,7 +77,7 @@
 .fb-book { width: min(600px, 100%); }
 .fb-cover, .fb-back { padding: 0; overflow: hidden; }
 .hbc { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: clamp(20px, 5%, 40px);
-  background: radial-gradient(120% 70% at 50% 100%, #0d2a5c 0%, #070a18 45%, #030409 100%); color: #fff; overflow: hidden; text-align: center; }
+  background: radial-gradient(120% 70% at 50% 100%, #0d2a5c 0%, #070a18 45%, #050505 100%); color: #fff; overflow: hidden; text-align: center; }
 .hbc-stars { position: absolute; inset: 0; pointer-events: none; }
 .hbc-stars i { position: absolute; left: 0; top: 0; width: 2px; height: 2px; background: transparent; }
 .hbc-stars .a { box-shadow: 34px 40px #fff, 120px 22px rgba(255,255,255,.6), 210px 70px #fff, 300px 30px rgba(255,255,255,.5), 380px 90px #fff, 460px 50px rgba(255,255,255,.7), 520px 120px #fff, 60px 160px rgba(255,255,255,.5), 150px 220px #fff, 250px 180px rgba(255,255,255,.6), 340px 240px #fff, 430px 200px rgba(255,255,255,.5), 500px 260px #fff, 80px 300px rgba(255,255,255,.6), 560px 330px #fff, 20px 380px rgba(255,255,255,.5); }
@@ -97,7 +97,7 @@
 .hbc-earth canvas, .hbc-earth .px { width: 100%; height: auto; display: block; image-rendering: pixelated; }
 .hbc-foot { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 10px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(255, 255, 255, 0.7); }
 .hbc-s1 { height: 22px; width: auto; }
-.hbc-back { background: radial-gradient(120% 80% at 50% 0%, #0d2a5c 0%, #070a18 50%, #030409 100%); justify-content: center; gap: 40px; }
+.hbc-back { background: radial-gradient(120% 80% at 50% 0%, #0d2a5c 0%, #070a18 50%, #050505 100%); justify-content: center; gap: 40px; }
 .hbc-back .hbc-main { margin-top: 0; }
 .fb-run { align-items: center; }
 .fb-run-logo { height: 12px; width: auto; color: #1a1712; }
@@ -108,7 +108,7 @@
 .hbp { display: flex; flex-direction: column; align-items: center; gap: 24px; }
 .hbp-note { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size: 14px; color: var(--d-muted); }
 .hbp-page { position: relative; width: min(794px, 100%); aspect-ratio: 210 / 297; overflow: hidden; border-radius: 6px; background: #f4efe4; }
-.hbp-dark { background: #030409; }
+.hbp-dark { background: #050505; }
 .hbp-inner { position: absolute; inset: 0; border-radius: 0; overflow: visible; padding: 56px 64px 72px; }
 @page { size: A4; margin: 0; }
 @media print {
@@ -123,7 +123,7 @@
 }
 
 /* ---------- handbook cover: galaxy ---------- */
-.hbc-galaxy { background: radial-gradient(120% 70% at 70% 15%, #1a1446 0%, #0a0b1f 45%, #04050c 100%); }
+.hbc-galaxy { background: radial-gradient(120% 70% at 70% 15%, #1a1446 0%, #0a0b1f 45%, #070707 100%); }
 .hbc-milky { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .hbc-pl { position: absolute; pointer-events: none; }
 .hbc-pl canvas, .hbc-pl .px { width: 100%; height: auto; display: block; image-rendering: pixelated; }
