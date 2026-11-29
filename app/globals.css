@@ -2467,3 +2467,29 @@ button.slot-lever:focus-visible { outline: 2px solid #ffd34d; }
 .docp-by { font-size: 13px; font-weight: 500; color: rgba(255, 255, 255, 0.55); }
 /* FAQ cloud: high in the sky, clear of the hills */
 #faq .obj-cloud-e { top: 150px; }
+
+/* paragliders drifting across the sky, gently swaying */
+.glider { position: absolute; left: 0; z-index: 1; pointer-events: none; will-change: transform; }
+.glider-px { display: block; width: 96px; height: auto; image-rendering: pixelated; animation: gliderSway 5s ease-in-out infinite; transform-origin: 50% 0; filter: drop-shadow(0 6px 6px rgba(13, 79, 163, 0.18)); }
+.g-1 { top: 12%; animation: glideLeft 70s linear infinite -12s; }
+.g-2 { top: 34%; animation: glideRight 90s linear infinite -50s; }
+.g-2 .glider-px { width: 74px; animation-duration: 6s; }
+.g-3 { top: 6%; animation: glideLeft 80s linear infinite -30s; }
+.g-3 .glider-px { width: 82px; }
+@keyframes glideLeft { from { transform: translate(calc(100vw + 80px), 0); } to { transform: translate(-160px, 120px); } }
+@keyframes glideRight { from { transform: translate(-160px, 0); } to { transform: translate(calc(100vw + 80px), 90px); } }
+@keyframes gliderSway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+@media (max-width: 700px) { .glider-px { width: 48px; } .g-2 { display: none; } }
+@media (prefers-reduced-motion: reduce) { .glider, .glider-px { animation: none; } .glider { display: none; } }
+
+/* "Enter the airlock": same 3D blue button as Register */
+.btn-airlock {
+  color: #fff !important; font-weight: 600;
+  background: linear-gradient(180deg, #4ea3ff 0%, #1a7fe8 58%, #1369d2 100%) !important;
+  border: 1px solid #0d5cb8 !important;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 -2px 0 rgba(0, 0, 0, 0.18), 0 2px 0 #0a4c98 !important;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.btn-airlock:hover:not(:disabled) { transform: translateY(-1px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -2px 0 rgba(0, 0, 0, 0.18), 0 3px 0 #0a4c98 !important; }
+.btn-airlock:active:not(:disabled) { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 2px 4px rgba(0, 0, 0, 0.2), 0 0 0 #0a4c98 !important; }

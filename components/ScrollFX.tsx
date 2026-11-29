@@ -37,7 +37,16 @@ export default function ScrollFX() {
           const s = parseFloat(el.dataset.parallax || "0");
           const host = el.parentElement!.getBoundingClientRect();
           const off = host.top + host.height / 2 - vh / 2;
-          el.style.transform = `translate3d(0, ${(-off * s).toFixed(1)}px, 0)`;
+          let ty = -off * s;
+          // keep the object inside its own section, so the next section never slices it (clouds etc.)
+          const sec = el.closest(".sec")?.getBoundingClientRect();
+          if (sec) {
+            const pad = 8;
+            const minTy = sec.top + pad - host.top;
+            const maxTy = sec.bottom - pad - host.bottom;
+            if (maxTy >= minTy) ty = Math.min(maxTy, Math.max(minTy, ty));
+          }
+          el.style.transform = `translate3d(0, ${ty.toFixed(1)}px, 0)`;
         }
         for (const el of launch) {
           const sec = el.parentElement!.getBoundingClientRect();
