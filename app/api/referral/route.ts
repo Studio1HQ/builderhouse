@@ -34,13 +34,16 @@ export async function POST(req: Request) {
   let body: { code?: unknown; event?: unknown };
   try { body = await req.json(); } catch { return NextResponse.json({ ok: false }, { status: 400 }); }
   const code = typeof body.code === "string" ? body.code.toUpperCase() : "";
-  const signup = body.event === "signup";
+  // sign-ups are counted by the registration itself; this endpoint records link visits only
+  if (body.event === "signup") return NextResponse.json({ ok: true });
   if (!CODE.test(code)) return NextResponse.json({ ok: false, error: "Bad code" }, { status: 400 });
   try {
+    const known = await query("SELECT 1 FROM referral_codes WHERE code = $1", [code]);
+    if (!known.rows[0]) return NextResponse.json({ ok: false, error: "Unknown code" }, { status: 404 });
     await query(
-      `INSERT INTO referrals (code, visits, signups) VALUES ($1, $2, $3)
-       ON CONFLICT (code) DO UPDATE SET visits = referrals.visits + $2, signups = referrals.signups + $3, updated_at = now()`,
-      [code, signup ? 0 : 1, signup ? 1 : 0],
+      `INSERT INTO referrals (code, visits, signups) VALUES ($1, 1, 0)
+       ON CONFLICT (code) DO UPDATE SET visits = referrals.visits + 1, updated_at = now()`,
+      [code],
     );
     return NextResponse.json({ ok: true });
   } catch (e) {

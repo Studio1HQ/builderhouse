@@ -201,17 +201,10 @@ export default function TeamSignup() {
       // 2) the team (Postgres), linked to the signed-in leader
       const res = await fetch("/api/register", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...team, size, org: people[0].college.trim(), members: people.map((p, i) => ({ name: p.name, email: p.email, phone: p.phone, github: p.github, linkedin: p.linkedin, college: collegeOf(p, i) })) }),
+        body: JSON.stringify({ ...team, size, ref: (() => { try { return localStorage.getItem("bh-ref") || ""; } catch { return ""; } })(), org: people[0].college.trim(), members: people.map((p, i) => ({ name: p.name, email: p.email, phone: p.phone, github: p.github, linkedin: p.linkedin, college: collegeOf(p, i) })) }),
       });
       const data = await res.json();
       if (!res.ok || !data.ok) throw new Error(data.error || "Something went wrong.");
-      try {
-        const ref = localStorage.getItem("bh-ref");
-        if (ref && !localStorage.getItem("bh-ref-signed")) {
-          localStorage.setItem("bh-ref-signed", "1");
-          fetch("/api/referral", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: ref, event: "signup" }) }).catch(() => {});
-        }
-      } catch { /* storage unavailable */ }
       try { localStorage.removeItem(DRAFT); } catch { /* ignore */ }
       setState("done");
     } catch (x) {

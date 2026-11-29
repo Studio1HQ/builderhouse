@@ -797,3 +797,54 @@ html:has(.ds)::-webkit-scrollbar-thumb:hover { background: #52525b; }
 .ds-me-menu { transform-origin: 50% 100%; animation: meMenuIn 0.18s cubic-bezier(0.2, 0.8, 0.2, 1); }
 @keyframes meMenuIn { from { opacity: 0; transform: translateY(6px) scale(0.98); } }
 @media (prefers-reduced-motion: reduce) { .ds-me-menu { animation: none; } .ds-me-btn:active { transform: none; } }
+/* profile: referral card full width, split into progress (left) and goodies (right) */
+.ref-split { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 28px; }
+.ref-l { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.ref-r { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding-left: 28px; border-left: 1px solid var(--d-line); }
+.ref-r-h { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255, 255, 255, 0.45); }
+.ref-l .dmuted { margin: 0; }
+@media (max-width: 1100px) { .ref-split { grid-template-columns: 1fr; gap: 16px; } .ref-r { padding-left: 0; border-left: 0; } }
+.g-main + .ref-card { margin-top: 16px; }
+/* profile: details as rectangular tiles, editable name */
+.prof-top + .det-card, .det-card + .ref-card { margin-top: 16px; }
+.det-card .dc-h { display: flex; align-items: center; justify-content: space-between; }
+.det-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.det-tile { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 14px 16px; border-radius: 12px; background: #0c0c0c; border: 1px solid var(--d-line); }
+.det-k { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255, 255, 255, 0.45); }
+.det-v { font-size: 15px; font-weight: 500; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.det-mono { font-size: 15px; font-weight: 600; letter-spacing: 0.02em; }
+.det-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
+.det-btn { flex: none; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--d-line-2); background: #151515; color: rgba(255, 255, 255, 0.85); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+.det-btn:hover { border-color: rgba(255, 255, 255, 0.3); color: #fff; }
+.det-edit { display: flex; flex-direction: column; gap: 8px; }
+.det-edit .field { height: 38px; }
+.det-actions { display: flex; gap: 8px; }
+.det-name:has(.det-edit) { grid-column: span 2; }
+.det-msg { font-size: 12px; }
+.det-msg.saved { color: #7be05a; }
+.det-msg.error { color: #f87171; }
+@media (max-width: 1100px) { .det-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .det-grid { grid-template-columns: 1fr; } .det-name:has(.det-edit) { grid-column: auto; } }
+
+/* profile details: a simple list (label · value · action), not boxes */
+.det-list { margin: 0; display: flex; flex-direction: column; }
+.det-li { display: grid; grid-template-columns: 160px minmax(0, 1fr); align-items: center; gap: 16px; min-height: 52px; padding: 8px 0; border-top: 1px solid var(--d-line); }
+.det-li:first-child { border-top: 0; }
+.det-li dt { font-size: 13px; color: var(--d-muted); }
+.det-li dd { margin: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; }
+.det-li .det-v { font-size: 14.5px; font-weight: 500; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.det-act { flex: none; height: 32px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--d-line-2); background: #161616; color: #fff; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: background 0.15s, border-color 0.15s; }
+.det-act:hover { background: #1e1e1e; border-color: rgba(255, 255, 255, 0.28); }
+.det-act-primary { background: #1a7fe8; border-color: #1a7fe8; }
+.det-act-primary:hover { background: #2b8cf0; border-color: #2b8cf0; }
+.det-li .det-edit { flex: 1; display: flex; align-items: center; gap: 8px; }
+.det-li .det-edit .field { flex: 1; height: 36px; min-width: 0; }
+@media (max-width: 600px) { .det-li { grid-template-columns: 1fr; gap: 4px; } }
+/* sidebar account: pixel expand indicator, flips when the menu is open */
+.ds-me-exp { flex: none; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 7px; color: rgba(255, 255, 255, 0.55); transition: color 0.15s, background 0.15s; }
+.ds-me-exp svg { width: 9px; height: auto; image-rendering: pixelated; transition: transform 0.2s ease; transform: rotate(180deg); }
+.ds-me-btn:hover .ds-me-exp { color: #fff; background: rgba(255, 255, 255, 0.06); }
+.ds-me-btn[aria-expanded="true"] .ds-me-exp svg { transform: rotate(0deg); }
+/* the menu opens upward: show ^ when closed, v when open */
+.ds-me-exp svg { transform: rotate(0deg); }
+.ds-me-btn[aria-expanded="true"] .ds-me-exp svg { transform: rotate(180deg); }

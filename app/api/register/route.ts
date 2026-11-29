@@ -3,6 +3,7 @@ import { sendEmail } from "@/lib/email";
 import { addedToTeamEmail, teamRegisteredEmail } from "@/lib/emailTemplates";
 import { tx, uniqueViolation } from "@/lib/db";
 import { currentUser } from "@/lib/currentUser";
+import { referralOwner } from "@/lib/referralCode";
 import { clientKey, rateLimit } from "@/lib/rateLimit";
 
 // Team registration → Postgres (teams + team_members), in one transaction.
@@ -50,18 +51,29 @@ export async function POST(req: Request) {
   }
   if (new Set(members.map((m) => m.email)).size !== members.length) return bad("Each member needs a different email.");
   if (members[0].email !== user.email) return bad("The team leader email must be the email you signed up with.");
+  // referral: only a real code, and never one owned by someone on this team
+  let ref: string | null = typeof b.ref === "string" ? b.ref.trim().toUpperCase().slice(0, 32) : null;
+  if (ref) {
+    const owner = await referralOwner(ref).catch(() => null);
+    if (!owner || members.some((m) => m.email === owner)) ref = null;
+  }
 
   try {
     const id = await tx(async (c) => {
       const { rows } = await c.query<{ id: string }>(
-        "INSERT INTO teams (name, size, org, city, leader_user_id) VALUES ($1, $2, $3, $4, $5) RETURNING id",
-        [team, size, org, city, user.id],
+        "INSERT INTO teams (name, size, org, city, leader_user_id, referred_by) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id",
+        [team, size, org, city, user.id, ref],
       );
       for (const [pos, m] of members.entries()) {
         await c.query(
           "INSERT INTO team_members (team_id, position, name, email, phone, github, linkedin, college) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)",
           [rows[0].id, pos, m.name, m.email, m.phone, m.github, m.linkedin, m.college],
         );
+      }
+      if (ref) {
+        await c.query(
+          `INSERT INTO referrals (code, visits, signups) VALUES ($1, 0, 1)
+           ON CONFLICT (code) DO UPDATE SET signups = referrals.signups + 1, updated_at = now()`, [ref]);
       }
       return rows[0].id;
     });

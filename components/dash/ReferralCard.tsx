@@ -31,7 +31,9 @@ export default function ReferralCard({ code }: { code: string }) {
   const copy = async () => { try { await navigator.clipboard.writeText(link); setNote("Link copied."); } catch { setNote("Couldn't copy, select the link instead."); } };
 
   return (
-    <Card title="Refer & earn goodies" icon="team">
+    <Card title="Refer & earn goodies" icon="team" className="ref-card">
+      <div className="ref-split">
+      <div className="ref-l">
       <p className="dmuted">Share your link. Every friend who signs up through it counts towards goodies, and top referrers appear on the leaderboard.</p>
       <div className="ref-link">
         <code>{site ? link : "…"}</code>
@@ -43,6 +45,10 @@ export default function ReferralCard({ code }: { code: string }) {
         <div><b>{Math.max(0, next.n - stats.signups)}</b><span>To next reward</span></div>
       </div>
       <Progress value={Math.min(1, stats.signups / next.n)} label="Referral progress" />
+      <span className="share-note" role="status">{note}</span>
+      </div>
+      <div className="ref-r">
+      <span className="ref-r-h">Goodies</span>
       <ul className="ref-tiers">
         {TIERS.map((t) => (
           <li key={t.n} className={stats.signups >= t.n ? "done" : ""}>
@@ -52,7 +58,8 @@ export default function ReferralCard({ code }: { code: string }) {
           </li>
         ))}
       </ul>
-      <span className="share-note" role="status">{note}</span>
+      </div>
+      </div>
     </Card>
   );
 }
