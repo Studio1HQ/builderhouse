@@ -2606,3 +2606,11 @@ button.slot-lever::before { content: ""; position: absolute; inset: -14px -18px;
   .ss-earth { right: 57%; top: 12%; }
   .ss-mars { left: 24%; top: 26%; }
 }
+/* 404: the Sun breathes gently; planets drift a little */
+.ss-sun { animation: sunPulse 6s ease-in-out infinite; }
+@keyframes sunPulse { 0%, 100% { filter: brightness(1) drop-shadow(0 0 0 rgba(255, 150, 40, 0)); } 50% { filter: brightness(1.08) drop-shadow(0 0 40px rgba(255, 150, 40, 0.35)); } }
+.ss-pl { animation: ssFloat 9s ease-in-out infinite alternate; }
+.ss-venus, .ss-jupiter { animation-delay: -3s; }
+.ss-earth, .ss-saturn { animation-delay: -6s; }
+@keyframes ssFloat { from { translate: 0 0; } to { translate: 0 -10px; } }
+@media (prefers-reduced-motion: reduce) { .ss-sun, .ss-pl { animation: none; } }

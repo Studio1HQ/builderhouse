@@ -18,13 +18,13 @@ export default function SpaceScreen({ code, title, body, children }: { code?: st
         <div className="auth-stars"><PixelStars density={1} /></div>
         <div className="ss-milky"><MilkyWay /></div>
         <div className="ss-sun"><PixelSun cells={150} className="ss-px" /></div>
-        <div className="ss-pl ss-mercury"><PixelPlanet kind="mercury" cells={14} speed={0} light={LIGHT} className="px" /></div>
-        <div className="ss-pl ss-venus"><PixelPlanet kind="venus" cells={20} speed={0} light={LIGHT} className="px" /></div>
-        <div className="ss-pl ss-earth"><PixelPlanet kind="earth" cells={26} speed={0} viewLat={18} startLon={20} light={LIGHT} className="px" /></div>
-        <div className="ss-pl ss-mars"><PixelPlanet kind="mars" cells={18} speed={0} light={LIGHT} className="px" /></div>
-        <div className="ss-pl ss-jupiter"><PixelPlanet kind="jupiter" cells={48} speed={0} light={LIGHT} className="px" /></div>
-        <div className="ss-pl ss-saturn"><PixelPlanet kind="saturn" cells={46} speed={0} tilt={-0.3} light={LIGHT} className="px" /></div>
-        <div className="ss-pl ss-uranus"><PixelPlanet kind="uranus" cells={20} speed={0} light={LIGHT} className="px" /></div>
+        <div className="ss-pl ss-mercury"><PixelPlanet kind="mercury" cells={14} speed={0.3} light={LIGHT} className="px" /></div>
+        <div className="ss-pl ss-venus"><PixelPlanet kind="venus" cells={20} speed={0.12} light={LIGHT} className="px" /></div>
+        <div className="ss-pl ss-earth"><PixelPlanet kind="earth" cells={26} speed={0.06} viewLat={18} startLon={20} light={LIGHT} className="px" /></div>
+        <div className="ss-pl ss-mars"><PixelPlanet kind="mars" cells={18} speed={0.25} light={LIGHT} className="px" /></div>
+        <div className="ss-pl ss-jupiter"><PixelPlanet kind="jupiter" cells={48} speed={0.16} light={LIGHT} className="px" /></div>
+        <div className="ss-pl ss-saturn"><PixelPlanet kind="saturn" cells={46} speed={0.15} tilt={-0.3} light={LIGHT} className="px" /></div>
+        <div className="ss-pl ss-uranus"><PixelPlanet kind="uranus" cells={20} speed={0.16} light={LIGHT} className="px" /></div>
       </div>
       <header className="auth-head container">
         <Link href="/" prefetch={false} aria-label="Builder House home"><PixelLogo className="brand-logo" /></Link>
