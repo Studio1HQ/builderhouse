@@ -2465,3 +2465,5 @@ button.slot-lever:focus-visible { outline: 2px solid #ffd34d; }
 .docp-foot { margin-top: 24px; }
 .docp-brand { gap: 10px; }
 .docp-by { font-size: 13px; font-weight: 500; color: rgba(255, 255, 255, 0.55); }
+/* FAQ cloud: high in the sky, clear of the hills */
+#faq .obj-cloud-e { top: 150px; }
