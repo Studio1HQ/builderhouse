@@ -859,3 +859,7 @@ html:has(.ds)::-webkit-scrollbar-thumb:hover { background: #52525b; }
 .ds-me-txt small { font-size: 12px !important; letter-spacing: 0 !important; transition: color 0.15s; }
 /* divider spans the full sidebar width (edge to edge) */
 .ds-side .ds-me { margin-left: -14px; margin-right: -14px; padding-left: 14px; padding-right: 14px; }
+/* account row: three-dot menu hint */
+.ds-me-more { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 8px; color: rgba(255, 255, 255, 0.45); transition: color 0.15s, background 0.15s; }
+.ds-me-more svg { width: 14px; height: auto; image-rendering: pixelated; }
+.ds-me-btn:hover .ds-me-more, .ds-me-btn[aria-expanded="true"] .ds-me-more { color: #fff; background: rgba(255, 255, 255, 0.08); }
