@@ -2569,3 +2569,7 @@ button.slot-lever::before { content: ""; position: absolute; inset: -14px -18px;
 /* comfortable tap areas for small text links */
 .footer-bottom a { display: inline-flex; align-items: center; min-height: 36px; }
 @media (max-width: 820px) { .docp-head .auth-back, .auth-back { display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; } }
+
+/* auth pages: text is visible from the first frame (only glides into place) → instant first paint */
+@keyframes aaGlide { from { translate: 0 8px; } to { translate: 0 0; } }
+.auth-top, .auth-inner > *, .aa-logo, .aa-caption { animation-name: aaGlide !important; }

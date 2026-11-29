@@ -9,7 +9,7 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
   return (
     <SpaceScreen code="ERR" title="Houston, we have a problem." body="Something went wrong on our side. Try again. If it keeps happening, head back home.">
       <button type="button" className="btn btn-primary" onClick={reset}>Try again</button>
-      <Link href="/" className="btn btn-glass">Back to Earth</Link>
+      <Link href="/" prefetch={false} className="btn btn-glass">Back to Earth</Link>
     </SpaceScreen>
   );
 }

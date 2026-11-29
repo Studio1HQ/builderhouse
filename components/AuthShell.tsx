@@ -17,7 +17,7 @@ export default function AuthShell({ title, sub, children }: { title: string; sub
         <div className="obj aa-astro"><Astronaut className="px float-spin" /></div>
         <div className="obj aa-sat"><Satellite className="px" /></div>
         <div className="aa-earth"><PixelPlanet kind="earth" cells={110} speed={0.05} viewLat={20} startLon={10} light={[-0.3, 0.82, 0.48]} className="px" /></div>
-        <Link href="/" className="aa-logo" aria-label="Builder House home"><PixelLogo className="brand-logo" /></Link>
+        <Link href="/" prefetch={false} className="aa-logo" aria-label="Builder House home"><PixelLogo className="brand-logo" /></Link>
         <div className="aa-caption">
           <span className="eyebrow">Mission ’27</span>
           <p>Two stages. One house. Build something real.</p>
@@ -27,10 +27,10 @@ export default function AuthShell({ title, sub, children }: { title: string; sub
       <main className="auth-panel">
         <div className="auth-top">
           <div className="auth-top-left">
-            <Link href="/" className="auth-logo-top" aria-label="Builder House home"><PixelLogo className="brand-logo" /></Link>
+            <Link href="/" prefetch={false} className="auth-logo-top" aria-label="Builder House home"><PixelLogo className="brand-logo" /></Link>
             <MusicPlayer />
           </div>
-          <Link href="/" className="auth-back btn-sm">Back to site</Link>
+          <Link href="/" prefetch={false} className="auth-back btn-sm">Back to site</Link>
         </div>
         <div className="auth-inner">
           <h1 className="auth-title">{title}</h1>

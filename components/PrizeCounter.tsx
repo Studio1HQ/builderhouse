@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { textRuns, textWidth } from "@/components/PixelLogo";
 import { PixelIcon } from "@/components/Sprites";
+import { pathsByColor } from "@/lib/pixelPath";
 import { playLever, playReelSpin, playReelStop, playWin } from "@/lib/sfx";
 import { studio1Mark } from "@/lib/brand";
 
@@ -239,6 +240,7 @@ const COIN = [
   "....KKKKKKK....",
 ];
 const PAL: Record<string, string> = { K: "#5a3a00", Y: "#ffcf3a", O: "#d18f00", W: "#fff6c9" };
+const COIN_PATHS = pathsByColor(COIN.flatMap((row, y) => [...row].flatMap((ch, x) => (PAL[ch] ? [{ x, y, c: PAL[ch] }] : []))));
 
 // Studio1 mark rasterised once from the real logo, shared by every coin
 let markCells: boolean[] | null = null;
@@ -255,7 +257,7 @@ function Coin() {
   const o = 3; // mark offset inside the 15×15 coin
   return (
     <svg className="pp-coin" viewBox="0 0 15 15" shapeRendering="crispEdges" aria-hidden="true">
-      {COIN.flatMap((row, y) => [...row].map((ch, x) => (PAL[ch] ? <rect key={`${x}-${y}`} x={x} y={y} width={1.02} height={1.02} fill={PAL[ch]} /> : null)))}
+      {COIN_PATHS.map((g) => <path key={g.c} d={g.d} fill={g.c} />)}
       {mark?.map((on, i) => {
         if (!on) return null;
         const x = o + (i % MARK), y = o + Math.floor(i / MARK);

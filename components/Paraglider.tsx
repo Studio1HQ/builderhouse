@@ -1,3 +1,4 @@
+import { pathsByColor } from "@/lib/pixelPath";
 import { hangingPerson } from "@/components/Sprites";
 
 /**
@@ -47,11 +48,14 @@ function build(cell: [string, string], v: number) {
   return { px: out, h: py0 + map.length };
 }
 
+// later pixels paint over earlier ones (lines under wing and pilot)
+const dedupe = (px: Px[]) => { const m = new Map<string, Px>(); px.forEach((p) => m.set(`${p.x},${p.y}`, p)); return [...m.values()]; };
+
 export default function Paraglider({ className, colors = ["#e5484d", "#ff8a5b"], v = 0 }: { className?: string; colors?: [string, string]; v?: number }) {
   const { px, h } = build(colors, v);
   return (
     <svg className={className} viewBox={`0 0 ${W} ${h}`} shapeRendering="crispEdges" aria-hidden="true">
-      {px.map((p, i) => <rect key={i} x={p.x} y={p.y} width={1.02} height={1.02} fill={p.c} />)}
+      {pathsByColor(dedupe(px)).map((g) => <path key={g.c} d={g.d} fill={g.c} />)}
     </svg>
   );
 }

@@ -1,3 +1,4 @@
+import { pathsByColor } from "@/lib/pixelPath";
 /** Pixel glyphs for the five event stages (landing timeline + dashboard), in EVENT.timeline order. */
 const STAGES: { map: string[]; alt: string[]; color: string }[] = [
   { color: "#2fbf5b", alt: [
@@ -122,7 +123,8 @@ const STAGES: { map: string[]; alt: string[]; color: string }[] = [
 export const STAGE_COLORS = STAGES.map((s) => s.color);
 
 function Frame({ map, color, className }: { map: string[]; color: string; className?: string }) {
-  return <g className={className}>{map.flatMap((row, y) => [...row].map((c, x) => (c === "#" ? <rect key={`${x}-${y}`} x={x} y={y} width={1.02} height={1.02} fill={color} /> : null)))}</g>;
+  const d = pathsByColor(map.flatMap((row, y) => [...row].flatMap((c, x) => (c === "#" ? [{ x, y, c: "c" }] : []))))[0]?.d;
+  return <g className={className}><path d={d} fill={color} /></g>;
 }
 
 /** Two-frame pixel animation (stepped, like a sprite); `still` renders frame A only. */

@@ -1,5 +1,6 @@
 "use client";
 
+import { pathsByColor } from "@/lib/pixelPath";
 import { useEffect, useRef, useState } from "react";
 import { PLAYLIST } from "@/lib/event";
 import { useMusic } from "@/components/MusicContext";
@@ -55,7 +56,7 @@ const PLATTER: R[] = (() => {
   }
   return out;
 })();
-const Rects = ({ px }: { px: R[] }) => <>{px.map((r, i) => <rect key={i} x={r.x} y={r.y} width={1.02} height={1.02} fill={r.c} />)}</>;
+const Rects = ({ px }: { px: R[] }) => <>{pathsByColor(px).map((g) => <path key={g.c} d={g.d} fill={g.c} />)}</>;
 const LABEL_KEYS: Record<string, 0 | 1 | 2> = { "#e0457b": 0, "#a92a58": 1, "#ffd1e0": 2 };
 function Turntable({ playing, className = "", label }: { playing: boolean; className?: string; label?: [string, string, string] }) {
   const disc = label ? DISC.map((r) => (r.c in LABEL_KEYS ? { ...r, c: label[LABEL_KEYS[r.c]] } : r)) : DISC;
@@ -74,7 +75,7 @@ function Turntable({ playing, className = "", label }: { playing: boolean; class
       <rect x="45" y="3" width="1" height="29" fill="#d99a4c" />
       <rect x="3" y="31" width="42" height="1" fill="#d99a4c" />
       {/* platter well */}
-      {PLATTER.map((r, i) => <rect key={i} x={r.x} y={r.y} width={1.02} height={1.02} fill={r.c} />)}
+      <Rects px={PLATTER} />
       <g className="tt-disc" style={{ transformOrigin: "17.5px 17.5px" }}><Rects px={disc} /></g>
       <Rects px={SHEEN} />
       {/* speaker grille */}

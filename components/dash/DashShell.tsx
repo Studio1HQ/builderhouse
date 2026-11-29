@@ -57,7 +57,7 @@ export default function DashShell({ name, email, children }: { name: string; ema
     <div className={`ds ${menu ? "menu-open" : ""}`}>
       <aside className="ds-side" aria-label="Dashboard navigation">
         <div className="ds-brand">
-          <Link href="/" aria-label="Builder House home"><PixelLogo className="ds-logo" /></Link>
+          <Link href="/" prefetch={false} aria-label="Builder House home"><PixelLogo className="ds-logo" /></Link>
         </div>
 
         <nav className="ds-nav">

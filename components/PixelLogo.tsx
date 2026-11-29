@@ -1,3 +1,4 @@
+import { pathsByColor } from "@/lib/pixelPath";
 // Builder House pixel logo: black-hole emblem + blocky wordmark. Ink = currentColor.
 
 const GLYPHS: Record<string, string[]> = {
@@ -116,7 +117,8 @@ export default function PixelLogo({ className, variant = "inline", assemble = fa
   const letter = (n: number) => (assemble ? { className: "asm", style: { animationDelay: `${250 + n * 55}ms` } } : {});
   return (
     <svg className={className} viewBox={`0 0 ${W} ${S}`} shapeRendering="crispEdges" role="img" aria-label="Builder House 2027">
-      {em.map((p, i) => <rect key={`e${i}`} x={p.x} y={p.y} width={1.02} height={1.02} fill="currentColor" {...asm(p.x, p.y)} />)}
+      {assemble ? em.map((p, i) => <rect key={`e${i}`} x={p.x} y={p.y} width={1.02} height={1.02} fill="currentColor" {...asm(p.x, p.y)} />)
+        : <path d={pathsByColor(em.map((p) => ({ ...p, c: "c" })))[0]?.d} fill="currentColor" />}
       {runs.map((r, i) => <rect key={`t${i}`} x={r.x} y={r.y} width={r.w + 0.02} height={1.02} fill="currentColor" {...letter(r.k)} />)}
     </svg>
   );

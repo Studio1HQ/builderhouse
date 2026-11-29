@@ -11,7 +11,7 @@ export default function SpaceScreen({ code, title, body, children }: { code?: st
       <div className="auth-stars"><PixelStars density={1} /></div>
       <div className="obj ss-moon"><PixelPlanet kind="moon" cells={26} speed={0.05} className="px" /></div>
       <header className="auth-head container">
-        <Link href="/" aria-label="Builder House home"><PixelLogo className="brand-logo" /></Link>
+        <Link href="/" prefetch={false} aria-label="Builder House home"><PixelLogo className="brand-logo" /></Link>
       </header>
       <div className="ss-body">
         <Astronaut className="px ss-astro" />

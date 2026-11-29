@@ -1,3 +1,5 @@
+import { pathsByColor } from "@/lib/pixelPath";
+
 // Static pixel-art pieces (sun, clouds, grass) rendered as crisp SVG.
 
 type Px = { x: number; y: number; c: string };
@@ -5,9 +7,7 @@ type Px = { x: number; y: number; c: string };
 function Grid({ w, h, px, className }: { w: number; h: number; px: Px[]; className?: string }) {
   return (
     <svg className={className} viewBox={`0 0 ${w} ${h}`} shapeRendering="crispEdges" aria-hidden="true">
-      {px.map((p, i) => (
-        <rect key={i} x={p.x} y={p.y} width={1.02} height={1.02} fill={p.c} />
-      ))}
+      {pathsByColor(px).map((g) => <path key={g.c} d={g.d} fill={g.c} />)}
     </svg>
   );
 }

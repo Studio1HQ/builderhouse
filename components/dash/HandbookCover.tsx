@@ -1,3 +1,4 @@
+import { pathsByColor } from "@/lib/pixelPath";
 import PixelLogo, { textRuns, textWidth } from "@/components/PixelLogo";
 import PixelPlanet from "@/components/PixelPlanet";
 
@@ -26,6 +27,9 @@ const MILKY = (() => {
   return dots;
 })();
 
+// grouped by colour + (rounded) opacity → a few dozen paths instead of ~2,800 rects
+const MILKY_PATHS = pathsByColor(MILKY.map((d) => ({ x: d.x, y: d.y, w: d.s, h: d.s, c: d.c, o: Math.round(d.o * 10) / 10 })));
+
 export function MilkyWay() {
   return (
     <svg className="hbc-milky" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -41,7 +45,7 @@ export function MilkyWay() {
       </defs>
       <path d="M-14 138 C 18 118, 40 92, 54 70 S 88 22, 116 2 L 116 -22 C 86 0, 58 40, 42 62 S 8 104, -14 116 Z" fill="url(#hbc-band)" filter="url(#hbc-blur)" />
       <g shapeRendering="crispEdges">
-        {MILKY.map((d, i) => <rect key={i} x={d.x} y={d.y} width={d.s} height={d.s} fill={d.c} opacity={d.o} />)}
+        {MILKY_PATHS.map((g) => <path key={`${g.c}${g.o}`} d={g.d} fill={g.c} opacity={g.o} />)}
       </g>
     </svg>
   );

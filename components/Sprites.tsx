@@ -1,3 +1,4 @@
+import { pathsByColor } from "@/lib/pixelPath";
 // Pixel sprites. Hand-drawn maps ("." = transparent) and procedural, shaded art.
 // Shared light direction: upper-left (matches the planets).
 
@@ -17,25 +18,13 @@ function hash2(x: number, y: number, s = 0) {
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
 const bayer = (x: number, y: number) => BAYER[(y & 3) * 4 + (x & 3)];
 
-/** Renders pixels, merging horizontal runs of the same colour into one rect. */
+/** Renders pixels as one path per colour (same-colour runs merged): tiny markup, identical look. */
 function Pix({ w, h, px, className, style }: { w: number; h: number; px: Px[] } & SP) {
-  const grid = new Map<number, string>();
-  px.forEach((p) => grid.set(p.y * w + p.x, p.c));
-  const rects: { x: number; y: number; w: number; c: string }[] = [];
-  for (let y = 0; y < h; y++) {
-    let x = 0;
-    while (x < w) {
-      const c = grid.get(y * w + x);
-      if (!c) { x++; continue; }
-      let n = 1;
-      while (grid.get(y * w + x + n) === c) n++;
-      rects.push({ x, y, w: n, c });
-      x += n;
-    }
-  }
+  const seen = new Map<number, Px>();
+  px.forEach((p) => seen.set(p.y * w + p.x, p)); // last write wins, like painting
   return (
     <svg className={className} style={style} viewBox={`0 0 ${w} ${h}`} shapeRendering="crispEdges" aria-hidden="true">
-      {rects.map((r, i) => <rect key={i} x={r.x} y={r.y} width={r.w + 0.02} height={1.02} fill={r.c} />)}
+      {pathsByColor([...seen.values()]).map((g) => <path key={g.c} d={g.d} fill={g.c} />)}
     </svg>
   );
 }
@@ -471,7 +460,7 @@ const HILLS = (() => {
 export function Hills({ className }: { className?: string }) {
   return (
     <svg className={className} viewBox={`0 0 ${HILLS.W} ${HILLS.H}`} preserveAspectRatio="xMidYMax slice" shapeRendering="crispEdges" aria-hidden="true">
-      {HILLS.out.map((r, i) => <rect key={i} x={r.x} y={r.y} width={1.02} height={r.h} fill={r.c} />)}
+      {pathsByColor(HILLS.out.map((r) => ({ x: r.x, y: r.y, w: 1.02, h: r.h, c: r.c }))).map((g) => <path key={g.c} d={g.d} fill={g.c} />)}
     </svg>
   );
 }

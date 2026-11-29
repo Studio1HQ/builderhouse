@@ -33,12 +33,12 @@ export default async function DocPage({ params }: { params: Promise<{ doc: strin
       </div>
       <header className="docp-head container">
         <div className="docp-brand">
-          <Link href="/" aria-label="Builder House home"><PixelLogo year className="brand-logo" /></Link>
+          <Link href="/" prefetch={false} aria-label="Builder House home"><PixelLogo year className="brand-logo" /></Link>
           <span className="docp-by">by</span>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <a href="https://studio1hq.com" target="_blank" rel="noopener noreferrer" aria-label="Studio1"><img src="/studio1-logo-dark.svg" alt="Studio1" className="docp-s1" /></a>
         </div>
-        <Link href="/" className="auth-back">Back to site</Link>
+        <Link href="/" prefetch={false} className="auth-back">Back to site</Link>
       </header>
       <main className="container docp-main">
         <article className="docp-body">

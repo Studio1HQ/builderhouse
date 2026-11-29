@@ -20,7 +20,7 @@ export default async function Verify({ params }: { params: Promise<{ id: string 
   return (
     <main className="vfy">
       <div className="vfy-stars" aria-hidden="true"><PixelStars density={1} /></div>
-      <Link href="/" className="vfy-logo" aria-label="Builder House home"><PixelLogo year className="brand-logo" /></Link>
+      <Link href="/" prefetch={false} className="vfy-logo" aria-label="Builder House home"><PixelLogo year className="brand-logo" /></Link>
       <section className={`vfy-card is-${status}`}>
         <span className="vfy-k">Certificate verification</span>
         {status === "valid" && a && award && (
