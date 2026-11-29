@@ -11,7 +11,10 @@ const PER_PAGE = 3;
 
 /** Overview card: latest announcements, 3 at a time with a pager; each row opens its link. */
 export default function AnnouncementsCard() {
-  const notes = useNotes();
+  // real announcements (published from the admin panel) first; the built-in welcome notes only when there are none
+  const all = useNotes();
+  const real = all.filter((n) => n.id.startsWith("a-"));
+  const notes = real.length ? real : all;
   const [page, setPage] = useState(0);
   const pages = Math.max(1, Math.ceil(notes.length / PER_PAGE));
   const p = Math.min(page, pages - 1);

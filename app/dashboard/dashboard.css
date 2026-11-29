@@ -729,3 +729,7 @@ html:has(.ds)::-webkit-scrollbar-thumb:hover { background: #52525b; }
 .ann-meta em { font-size: 10px; }
 .ann-meta time { font-size: 11px; }
 .ann-pager button { width: auto; padding: 0 10px; font-size: 12px; font-weight: 500; }
+/* announcements: no dividers, light transparent icon tiles */
+.ann-list li + li { border-top: 0; }
+.ann-list { gap: 2px; }
+.ann-ico { background: color-mix(in srgb, var(--t) 8%, transparent); border: 0; }
