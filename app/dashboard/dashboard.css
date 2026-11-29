@@ -857,3 +857,5 @@ html:has(.ds)::-webkit-scrollbar-thumb:hover { background: #52525b; }
 .ds-me-txt { gap: 2px; }
 .ds-me-txt b { font-size: 14.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color 0.15s; }
 .ds-me-txt small { font-size: 12px !important; letter-spacing: 0 !important; transition: color 0.15s; }
+/* divider spans the full sidebar width (edge to edge) */
+.ds-side .ds-me { margin-left: -14px; margin-right: -14px; padding-left: 14px; padding-right: 14px; }
