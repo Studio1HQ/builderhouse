@@ -848,3 +848,12 @@ html:has(.ds)::-webkit-scrollbar-thumb:hover { background: #52525b; }
 /* the menu opens upward: show ^ when closed, v when open */
 .ds-me-exp svg { transform: rotate(0deg); }
 .ds-me-btn[aria-expanded="true"] .ds-me-exp svg { transform: rotate(180deg); }
+
+/* sidebar account: a plain row under a divider line (no box, no icon); full name and email */
+.ds-me { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--d-line); }
+.ds-me-btn { padding: 6px 4px; border: 0 !important; background: none !important; border-radius: 10px; gap: 12px; }
+.ds-me-btn:hover .ds-me-txt b { color: #fff; }
+.ds-me-btn:hover .ds-me-txt small { color: rgba(255, 255, 255, 0.75); }
+.ds-me-txt { gap: 2px; }
+.ds-me-txt b { font-size: 14.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color 0.15s; }
+.ds-me-txt small { font-size: 12px !important; letter-spacing: 0 !important; transition: color 0.15s; }
