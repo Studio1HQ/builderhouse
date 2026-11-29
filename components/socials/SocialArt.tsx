@@ -98,7 +98,7 @@ function noise(x: number, y: number) {
   const a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1);
   return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
 }
-function PixelSun({ cells = 120, className }: { cells?: number; className?: string }) {
+export function PixelSun({ cells = 120, className }: { cells?: number; className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const cv = ref.current, g = cv?.getContext("2d");
