@@ -745,3 +745,10 @@ html:has(.ds)::-webkit-scrollbar-thumb:hover { background: #52525b; }
 @keyframes icoBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.5px); } }
 @keyframes icoSway { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
 @media (prefers-reduced-motion: reduce) { .ann-px, .dc-h .dc-ico { animation: none !important; } }
+/* icons stay in place: a soft in-place glow/pulse instead of swinging */
+.ann-list .ann-px, .dc-h .dc-ico { animation: icoBreathe 3.2s ease-in-out infinite !important; transform-origin: 50% 50% !important; }
+.ann-list li:nth-child(2) .ann-px { animation-delay: -1.1s !important; }
+.ann-list li:nth-child(3) .ann-px { animation-delay: -2.2s !important; }
+.dgrid > :nth-child(2n) .dc-h .dc-ico { animation-delay: -1.6s !important; }
+@keyframes icoBreathe { 0%, 100% { transform: scale(1); filter: brightness(1); } 50% { transform: scale(1.08); filter: brightness(1.35) drop-shadow(0 0 3px currentColor); } }
+@media (prefers-reduced-motion: reduce) { .ann-list .ann-px, .dc-h .dc-ico { animation: none !important; } }
