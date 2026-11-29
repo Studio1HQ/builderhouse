@@ -863,3 +863,9 @@ html:has(.ds)::-webkit-scrollbar-thumb:hover { background: #52525b; }
 .ds-me-more { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 8px; color: rgba(255, 255, 255, 0.45); transition: color 0.15s, background 0.15s; }
 .ds-me-more svg { width: 14px; height: auto; image-rendering: pixelated; }
 .ds-me-btn:hover .ds-me-more, .ds-me-btn[aria-expanded="true"] .ds-me-more { color: #fff; background: rgba(255, 255, 255, 0.08); }
+/* account row: always show the full name and email (wrap, never "…") */
+.ds-me-btn { gap: 10px; }
+.ds-me-more { width: 20px; height: 24px; }
+.ds-me-more svg { width: 12px; }
+.ds-me-txt b, .ds-me-txt small { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; overflow-wrap: anywhere; word-break: normal; }
+.ds-me-txt small { font-size: 11.5px !important; line-height: 1.35; }
