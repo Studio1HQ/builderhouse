@@ -61,7 +61,7 @@ export default function Resources() {
                   <>
                     <div className="rcard-top">
                       <span className="dres-ico"><PixelIcon name={r.icon} className="dc-ico" /></span>
-                      {!open && <span className="rlock" aria-label="Locked">Locked</span>}
+                      {!open && <span className="rlock" aria-label="Locked"><svg viewBox="0 0 7 8" shapeRendering="crispEdges" aria-hidden="true"><path d="M2 0h3v1H2zM1 1h1v2H1zM5 1h1v2H5zM0 3h7v5H0z" fill="currentColor" /><path d="M3 5h1v1H3z" fill="#1a0d0b" /></svg>Locked</span>}
                     </div>
                     <b>{r.t}</b>
                     <p className="dmuted">{r.d}</p>

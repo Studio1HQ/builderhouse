@@ -5,7 +5,7 @@ import { hangingPerson } from "@/components/Sprites";
  * down to the risers, carrying one of the site's walkers (same pixel figure and colours), legs dangling.
  */
 type Px = { x: number; y: number; c: string };
-const W = 31;
+const W = 43;
 
 const shade = (hex: string, f: number) => {
   const n = parseInt(hex.slice(1), 16);
@@ -16,13 +16,13 @@ const shade = (hex: string, f: number) => {
 function build(cell: [string, string], v: number) {
   const out: Px[] = [];
   const put = (x: number, y: number, c: string) => out.push({ x, y, c });
-  const cx = (W - 1) / 2, tipDrop = 5;
+  const cx = (W - 1) / 2, tipDrop = 7;
   const topY = (x: number) => Math.round(tipDrop * Math.pow((x - cx) / cx, 2));
-  const thickAt = (x: number) => (Math.abs(x - cx) > cx - 3 ? 2 : 3);
+  const thickAt = (x: number) => (Math.abs(x - cx) > cx - 4 ? 2 : 3);
 
   // the walker, 16 wide, hung under the wing
   const { map, pal } = hangingPerson(v);
-  const px0 = Math.round(cx - 8), py0 = 14;
+  const px0 = Math.round(cx - 8), py0 = 17;
   const shoulderL = { x: px0 + 4, y: py0 + 8 }, shoulderR = { x: px0 + 11, y: py0 + 8 };
 
   // lines (drawn first, so the wing and the person sit on top)
@@ -30,8 +30,8 @@ function build(cell: [string, string], v: number) {
     const steps = Math.max(Math.abs(bx - ax), Math.abs(by - ay));
     for (let i = 1; i < steps; i++) put(Math.round(ax + ((bx - ax) * i) / steps), Math.round(ay + ((by - ay) * i) / steps), c);
   };
-  [1, 6, 11].forEach((ax) => line(ax, topY(ax) + thickAt(ax), shoulderL.x, shoulderL.y, "#8f98a8"));
-  [19, 24, 29].forEach((ax) => line(ax, topY(ax) + thickAt(ax), shoulderR.x, shoulderR.y, "#8f98a8"));
+  [1, 8, 15].forEach((ax) => line(ax, topY(ax) + thickAt(ax), shoulderL.x, shoulderL.y, "#8f98a8"));
+  [27, 34, 41].forEach((ax) => line(ax, topY(ax) + thickAt(ax), shoulderR.x, shoulderR.y, "#8f98a8"));
 
   // wing
   for (let x = 0; x < W; x++) {

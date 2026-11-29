@@ -20,6 +20,9 @@ export default async function Profile() {
         <div className="dstack">
           <Card title="Avatar" icon="user"><AvatarPicker /></Card>
           <ReferralCard code={REF} />
+        </div>
+        <div className="dstack">
+          <Card title="Your crew pass" icon="cert" className="pass-card"><MyPass name={name} team={team} refCode={REF} /></Card>
           <Card title="Details" icon="gear">
             <dl className="ddl">
               <div><dt>Name</dt><dd>{name}</dd></div>
@@ -29,7 +32,6 @@ export default async function Profile() {
             </dl>
           </Card>
         </div>
-        <Card title="Your crew pass" icon="cert" className="pass-card"><MyPass name={name} team={team} refCode={REF} /></Card>
       </div>
     </div>
   );

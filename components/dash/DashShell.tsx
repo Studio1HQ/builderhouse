@@ -107,7 +107,7 @@ export default function DashShell({ name, email, children }: { name: string; ema
           <div className="ds-top-right">
             <MusicPlayer />
             <Link href="/dashboard/notifications" className="ds-icon-btn" aria-label={unread ? `Inbox, ${unread} new` : "Inbox"}>
-              <MailIcon className="ds-mail" />{unread > 0 && <span className="ds-badge">{unread}</span>}
+              <MailIcon className="ds-mail" outline="#9aa3b2" />{unread > 0 && <span className="ds-badge">{unread}</span>}
             </Link>
             <TopMenu name={name} email={email} items={PROFILE} onLogout={logout} />
           </div>

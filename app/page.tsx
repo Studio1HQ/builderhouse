@@ -11,6 +11,8 @@ import StageGlyph, { STAGE_COLORS } from "@/components/StageGlyph";
 import { LiveAstronaut, LiveSatellite } from "@/components/LiveSprites";
 import Preloader from "@/components/Preloader";
 import Paraglider from "@/components/Paraglider";
+import MobileNav from "@/components/MobileNav";
+import { DISCORD_URL } from "@/lib/site";
 import Reveal from "@/components/Reveal";
 import PixelLogo from "@/components/PixelLogo";
 import TypeChip from "@/components/TypeChip";
@@ -120,8 +122,9 @@ export default function Home() {
                 <Link href="/signup" className="btn btn-primary btn-sm">Register</Link>
               </>
             ) : (
-              <span className="btn btn-sm btn-soon" aria-disabled="true"><LockGlyph />Register · Soon</span>
+              <span className="btn btn-sm btn-soon nav-soon" aria-disabled="true"><LockGlyph /><span className="nav-soon-l">Register · </span>Soon</span>
             )}
+            <MobileNav links={NAV.map(([l, h]) => [l, h] as [string, string])} open={REGISTRATION_OPEN} discord={DISCORD_URL} />
           </div>
         </div>
       </header>
@@ -406,6 +409,7 @@ export default function Home() {
           </div>
           <div className="footer-bottom">
             <span>© 2027 {EVENT.name} · A {EVENT.host} event</span>
+            {DISCORD_URL && <a href={DISCORD_URL} target="_blank" rel="noopener noreferrer" className="foot-discord"><PixelIcon name="discord" className="foot-discord-ico" />Join the Discord</a>}
             <span>Made by <a href="https://souradeep.me" target="_blank" rel="noopener noreferrer" className="credit">Souradeep</a></span>
           </div>
         </div>

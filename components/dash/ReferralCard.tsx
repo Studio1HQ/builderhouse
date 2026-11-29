@@ -3,11 +3,16 @@
 import { useEffect, useState } from "react";
 import { Card, Pill, Progress } from "@/components/dash/ui";
 import { usePolling } from "@/lib/usePolling";
+import { Sprite } from "@/components/Sprites";
 
-const TIERS = [
-  { n: 25, t: "Sticker pack", d: "Printed Builder House 2027 stickers" },
-  { n: 50, t: "Builder tee", d: "Limited Builder House 2027 T-shirt" },
-  { n: 100, t: "Crew hoodie", d: "Hoodie + priority finale seating" },
+// pixel goodies: sticker sheet, tee, hoodie
+const STICKER = ["KKKKKKKKKK.", "KWWWWWWWWKK", "KWBBWWOOWWK", "KWBBWWOOWWK", "KWWWWWWWWWK", "KWGGWWYYWWK", "KWGGWWYYWWK", "KWWWWWWWWWK", "KKKKKKKKKKK"];
+const TEE = ["..KKK.KKK..", ".KTTTKTTTK.", "KTTTTTTTTTK", "KTKTTTTTKTK", "KK.KTWTK.KK", "...KTWTK...", "...KTTTK...", "...KTTTK...", "...KKKKK..."];
+const HOODIE = ["...KKKKK...", "..KHHHHHK..", ".KHHKKKHHK.", "KHHHKSKHHHK", "KHKHHHHHKHK", "KHKHHHHHKHK", "KK.KHWHK.KK", "...KHHHK...", "...KKKKK..."];
+const TIERS: { n: number; t: string; d: string; map: string[]; pal: Record<string, string> }[] = [
+  { n: 25, t: "Sticker pack", d: "Printed Builder House 2027 stickers", map: STICKER, pal: { K: "#1b1b22", W: "#f5f5f7", B: "#1a7fe8", O: "#f97316", G: "#2fbf5b", Y: "#ffd21f" } },
+  { n: 50, t: "Builder tee", d: "Limited Builder House 2027 T-shirt", map: TEE, pal: { K: "#1b1b22", T: "#1a7fe8", W: "#ffffff" } },
+  { n: 100, t: "Crew hoodie", d: "Hoodie + priority finale seating", map: HOODIE, pal: { K: "#1b1b22", H: "#f97316", S: "#f2c9a0", W: "#ffffff" } },
 ];
 
 /** Referral link, live counts from /api/referral, and goodies tiers. */
@@ -41,7 +46,7 @@ export default function ReferralCard({ code }: { code: string }) {
       <ul className="ref-tiers">
         {TIERS.map((t) => (
           <li key={t.n} className={stats.signups >= t.n ? "done" : ""}>
-            <span className="ref-n">{t.n}</span>
+            <span className="ref-ico" aria-hidden="true"><Sprite map={t.map} pal={t.pal} className="ref-ico-px" /></span>
             <div><b>{t.t}</b><span>{t.d}</span></div>
             <Pill tone={stats.signups >= t.n ? "done" : "soon"}>{stats.signups >= t.n ? "Unlocked" : `${t.n} sign-ups`}</Pill>
           </li>

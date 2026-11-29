@@ -2470,12 +2470,12 @@ button.slot-lever:focus-visible { outline: 2px solid #ffd34d; }
 
 /* paragliders drifting across the sky, gently swaying */
 .glider { position: absolute; left: 0; z-index: 1; pointer-events: none; will-change: transform; }
-.glider-px { display: block; width: 96px; height: auto; image-rendering: pixelated; animation: gliderSway 5s ease-in-out infinite; transform-origin: 50% 0; filter: drop-shadow(0 6px 6px rgba(13, 79, 163, 0.18)); }
+.glider-px { display: block; width: 118px; height: auto; image-rendering: pixelated; animation: gliderSway 5s ease-in-out infinite; transform-origin: 50% 0; filter: drop-shadow(0 6px 6px rgba(13, 79, 163, 0.18)); }
 .g-1 { top: 12%; animation: glideLeft 70s linear infinite -12s; }
 .g-2 { top: 34%; animation: glideRight 90s linear infinite -50s; }
-.g-2 .glider-px { width: 74px; animation-duration: 6s; }
+.g-2 .glider-px { width: 92px; animation-duration: 6s; }
 .g-3 { top: 6%; animation: glideLeft 80s linear infinite -30s; }
-.g-3 .glider-px { width: 82px; }
+.g-3 .glider-px { width: 104px; }
 @keyframes glideLeft { from { transform: translate(calc(100vw + 80px), 0); } to { transform: translate(-160px, 120px); } }
 @keyframes glideRight { from { transform: translate(-160px, 0); } to { transform: translate(calc(100vw + 80px), 90px); } }
 @keyframes gliderSway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
@@ -2494,3 +2494,73 @@ button.slot-lever:focus-visible { outline: 2px solid #ffd34d; }
 .btn-airlock:hover:not(:disabled) { transform: translateY(-1px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -2px 0 rgba(0, 0, 0, 0.18), 0 3px 0 #0a4c98 !important; }
 .btn-airlock:active:not(:disabled) { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 2px 4px rgba(0, 0, 0, 0.2), 0 0 0 #0a4c98 !important; }
 .glider { z-index: -1; }
+
+/* =================== responsive pass =================== */
+/* phone/tablet menu (landing) */
+.mnav { position: relative; display: none; }
+.mnav-btn { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.06); color: inherit; cursor: pointer; }
+html[data-nav="light"] .mnav-btn { border-color: rgba(13, 79, 163, 0.2); background: rgba(255, 255, 255, 0.6); }
+.mnav-btn svg { width: 16px; height: auto; image-rendering: pixelated; }
+.mnav-panel { position: absolute; right: 0; top: calc(100% + 10px); width: min(300px, calc(100vw - 32px)); display: flex; flex-direction: column; padding: 8px; border-radius: 16px; background: rgba(10, 10, 12, 0.97); border: 1px solid rgba(255, 255, 255, 0.12); box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.8); color: #fff; pointer-events: auto; }
+.mnav-panel a { padding: 12px 12px; border-radius: 10px; font-size: 15px; font-weight: 500; color: rgba(255, 255, 255, 0.85); }
+.mnav-panel a:hover, .mnav-panel a:focus-visible { background: rgba(255, 255, 255, 0.07); color: #fff; }
+.mnav-sep { height: 1px; margin: 6px 4px; background: rgba(255, 255, 255, 0.1); }
+.mnav-cta { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 6px 4px; }
+.mnav-cta .btn { width: 100%; justify-content: center; }
+.mnav-note { padding: 10px 12px; font-size: 13px; color: rgba(255, 255, 255, 0.55); }
+.mnav-discord { color: #a5adff !important; }
+@media (max-width: 960px) { .mnav { display: block; } }
+/* compact "Soon" in the bar on phones */
+.nav-soon { white-space: nowrap; }
+@media (max-width: 600px) { .nav-soon-l { display: none; } .nav-right { gap: 8px; } }
+/* hero copy always above decorative objects; astronaut out of the text on phones */
+.hero-copy { position: relative; z-index: 3; }
+@media (max-width: 600px) { .h-astro { top: auto !important; bottom: 34%; left: -8px !important; } .h-astro .astro { width: 70px; } }
+/* tap targets: logos and small links get a 44px hit area */
+.brand, .auth-logo-top, .aa-logo, .docp-brand > a, .ds-brand a, .vfy-logo { display: inline-flex; align-items: center; min-height: 44px; }
+.foot-col a { padding: 6px 0; display: inline-block; }
+button.slot-lever::before { content: ""; position: absolute; inset: -14px -18px; }
+/* footer Discord */
+.foot-discord { display: inline-flex; align-items: center; gap: 8px; color: rgba(255, 255, 255, 0.8); }
+.foot-discord:hover { color: #fff; }
+.foot-discord-ico { width: 16px; height: auto; color: #8b93ff; image-rendering: pixelated; }
+.footer-bottom { flex-wrap: wrap; gap: 10px 20px; }
+/* signup stepper: numbers only whenever the form column is narrow (any screen) */
+.auth-inner { container-type: inline-size; }
+@container (max-width: 500px) {
+  .ts-steps li:not(.is-on) .ts-t { display: none; }
+  .ts-steps li:not(.is-on) button { padding: 0 5px; }
+}
+/* policy header on phones: logos on one line, back link compact */
+@media (max-width: 560px) {
+  .docp-head { flex-wrap: wrap; row-gap: 8px; }
+  .docp-brand .brand-logo { height: 14px; }
+  .docp-s1 { height: 18px; }
+  .docp-by { font-size: 12px; }
+  .docp-head .auth-back { margin-left: auto; }
+}
+
+/* slot machine: pixel glow when the reels land on the prize */
+.slot.is-done .slot-title { animation: pixelGlow 0.5s steps(1) 4, pixelGlowHold 0s 2s forwards; }
+@keyframes pixelGlow {
+  0% { filter: drop-shadow(var(--u) 0 0 #3ee07a) drop-shadow(calc(var(--u) * -1) 0 0 #3ee07a) drop-shadow(0 var(--u) 0 #3ee07a) drop-shadow(0 calc(var(--u) * -1) 0 #3ee07a) drop-shadow(0 0 calc(var(--u) * 3) rgba(62, 224, 122, 0.9)); color: #b6ffcf; }
+  50% { filter: drop-shadow(0 0 calc(var(--u) * 1.5) rgba(62, 224, 122, 0.55)); color: #3ee07a; }
+}
+@keyframes pixelGlowHold { to { filter: drop-shadow(calc(var(--u) * 0.5) 0 0 rgba(62, 224, 122, 0.55)) drop-shadow(calc(var(--u) * -0.5) 0 0 rgba(62, 224, 122, 0.55)) drop-shadow(0 0 calc(var(--u) * 2.5) rgba(62, 224, 122, 0.7)); color: #8dffb5; } }
+.slot.is-done .slot-sym { animation: symGlow 0.5s steps(1) 4 0.1s; }
+@keyframes symGlow { 0% { filter: drop-shadow(0 calc(var(--u) * 0.6) 0 #6b3d00) drop-shadow(0 0 calc(var(--u) * 2.5) rgba(255, 210, 77, 0.95)); } 50% { filter: drop-shadow(0 calc(var(--u) * 0.6) 0 #6b3d00); } }
+.slot.is-done .slot-win { animation: winPulse 0.5s steps(1) 4; }
+@keyframes winPulse { 0% { box-shadow: inset 0 0 0 calc(var(--u) * 0.75) #ffd34d, 0 0 0 var(--u) rgba(255, 211, 77, 0.5); } 50% { box-shadow: inset 0 0 0 calc(var(--u) * 0.75) rgba(0, 0, 0, 0.6); } }
+@media (prefers-reduced-motion: reduce) { .slot.is-done .slot-title, .slot.is-done .slot-sym, .slot.is-done .slot-win { animation: none; } }
+
+/* auth pages: quicker entrance (content within ~0.4s) */
+.aa-earth { animation-duration: 0.6s; animation-delay: 0s; }
+.aa-saturn, .aa-jupiter, .aa-moon { animation-duration: 0.5s; animation-delay: 0.05s; }
+.aa-astro, .aa-sat { animation-duration: 0.5s; animation-delay: 0.1s, 0.9s; }
+.aa-logo, .aa-caption { animation-duration: 0.4s; animation-delay: 0.1s; }
+.auth-top { animation-duration: 0.3s; animation-delay: 0s; }
+.auth-inner > * { animation-duration: 0.35s; }
+.auth-inner > :nth-child(1) { animation-delay: 0s; }
+.auth-inner > :nth-child(2) { animation-delay: 0.04s; }
+.auth-inner > :nth-child(3) { animation-delay: 0.08s; }
+.auth-inner > :nth-child(n + 4) { animation-delay: 0.1s; }
