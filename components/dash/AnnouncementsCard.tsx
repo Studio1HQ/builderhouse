@@ -51,9 +51,9 @@ export default function AnnouncementsCard() {
       )}
       {pages > 1 && (
         <nav className="ann-pager" aria-label="Announcement pages">
-          <button type="button" onClick={() => setPage(p - 1)} disabled={p === 0} aria-label="Newer">‹</button>
+          <button type="button" onClick={() => setPage(p - 1)} disabled={p === 0} >Newer</button>
           <span>{p + 1} / {pages}</span>
-          <button type="button" onClick={() => setPage(p + 1)} disabled={p >= pages - 1} aria-label="Older">›</button>
+          <button type="button" onClick={() => setPage(p + 1)} disabled={p >= pages - 1} >Older</button>
         </nav>
       )}
     </section>
