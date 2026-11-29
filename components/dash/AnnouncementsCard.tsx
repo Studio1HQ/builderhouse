@@ -35,7 +35,6 @@ export default function AnnouncementsCard() {
                   <b>{n.t}</b>
                   <span className="ann-b">{n.b}</span>
                 </span>
-                {n.href && <span className="ann-go" aria-hidden="true">›</span>}
               </>
             );
             const href = n.href ?? "/dashboard/notifications";
