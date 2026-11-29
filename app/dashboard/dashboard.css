@@ -723,11 +723,10 @@ html:has(.ds)::-webkit-scrollbar-thumb:hover { background: #52525b; }
 .ann-pager button { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--d-line-2); background: #141414; color: #fff; font-size: 16px; line-height: 1; cursor: pointer; }
 .ann-pager button:disabled { opacity: 0.35; cursor: default; }
 /* announcements: natural height (no stretching), smaller and quieter */
-.g-equal > .ann-card { height: auto; align-self: start; }
 .ann-row { gap: 10px; padding: 10px 8px; }
 .ann-ico { width: 28px; height: 28px; border-radius: 8px; }
 .ann-px { width: 13px; }
 .ann-tx b { font-size: 13.5px; }
-.ann-b { font-size: 12px; -webkit-line-clamp: 1; }
+.ann-b { font-size: 12.5px; -webkit-line-clamp: 2; }
 .ann-meta em { font-size: 10px; }
 .ann-meta time { font-size: 11px; }
