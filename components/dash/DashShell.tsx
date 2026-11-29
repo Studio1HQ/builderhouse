@@ -90,7 +90,7 @@ export default function DashShell({ name, email, children }: { name: string; ema
               <button type="button" role="menuitem" onClick={logout}><PixelIcon name="logout" className="ds-ico" />Log out</button>
             </div>
           )}
-          <button type="button" className="ds-me-btn" onClick={() => setProfileOpen((o) => !o)} aria-expanded={profileOpen} aria-haspopup="menu">
+          <button type="button" className="ds-me-btn" title="Account and settings" onClick={() => setProfileOpen((o) => !o)} aria-expanded={profileOpen} aria-haspopup="menu">
             <UserAvatar size={36} />
             <span className="ds-me-txt"><b>{name}</b><small>{email}</small></span>
           </button>
