@@ -13,8 +13,8 @@ export default async function Submit() {
   const s = mine?.submission ?? null;
   return (
     <div className="dp">
-      <PageHead eyebrow="Hackathon day" title="Submit project" sub="Pick your track once problem statements are out, then tell us your idea and share your links.">
-        {s ? <Pill tone="done">Submitted</Pill> : open ? <Pill tone="live">Open</Pill> : <Pill tone="lock">{`Opens ${releaseLabel("submissions")}`}</Pill>}
+      <PageHead eyebrow="Hackathon day" title="Submit project" sub="Once problem statements are out, tell us what you're building, pick its track and share your links.">
+        {s ? <Pill tone="done">Submitted</Pill> : open ? <Pill tone="live">Open</Pill> : <Pill tone="lock">{releaseLabel("submissions") === "Coming soon" ? "Opens soon" : `Opens ${releaseLabel("submissions")}`}</Pill>}
       </PageHead>
       <Card>
         <SubmitForm
