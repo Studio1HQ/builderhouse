@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { cookies } from "next/headers";
-import { auth } from "@/lib/auth/server";
+import { getAuth } from "@/lib/auth/server";
 import { DEMO_FULLNAME, DEMO_LOGIN_ENABLED, SESSION_COOKIE } from "@/lib/demoAuth";
 import { verifySession } from "@/lib/session";
 
@@ -21,7 +21,7 @@ async function resolveUser(): Promise<CurrentUser | null> {
   // no auth cookie at all → signed out, skip the call to Neon Auth
   if (!jar.getAll().some((c) => /neon-auth|better-auth|session_token/i.test(c.name))) return null;
   try {
-    const { data } = await auth.getSession();
+    const { data } = await getAuth().getSession();
     const u = data?.user;
     if (u?.email) return { id: u.id, email: u.email.toLowerCase(), name: u.name || u.email.split("@")[0], source: "neon" };
   } catch (e) {
