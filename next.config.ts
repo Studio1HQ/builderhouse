@@ -18,6 +18,10 @@ const nextConfig: NextConfig = {
   // Verification builds use NEXT_DIST_DIR=.next-preview so they never overwrite
   // the `.next` folder a running `npm run dev` preview depends on.
   distDir: process.env.NEXT_DIST_DIR || ".next",
+  // browsers always ask for /favicon.ico; serve the app icon so it never 404s
+  async rewrites() {
+    return [{ source: "/favicon.ico", destination: "/icon.svg" }];
+  },
   async headers() {
     return [
       // everything except the handbook export page: never framed
