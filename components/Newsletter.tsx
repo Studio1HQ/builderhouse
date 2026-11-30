@@ -4,6 +4,9 @@ import { useRef, useState } from "react";
 import { MailIcon } from "@/components/Sprites";
 
 /** Email-only launch-updates signup. Posts to /api/newsletter. */
+// the airlock only opens for a valid email address
+const EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
 export default function Newsletter() {
   const [email, setEmail] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "done" | "error">("idle");
@@ -45,7 +48,8 @@ export default function Newsletter() {
             value={email} onChange={(e) => setEmail(e.target.value)} aria-invalid={state === "error"}
           />
         </span>
-        <button ref={btn} className="btn-airlock" type="submit" disabled={state === "sending"}>
+        <button ref={btn} className="btn-airlock" type="submit" disabled={state === "sending" || !EMAIL_OK.test(email.trim())}
+          title={EMAIL_OK.test(email.trim()) ? undefined : "Enter your email address first"}>
           {state === "sending" ? "Sending…" : state === "done" ? "You're in" : "Enter the airlock"}
         </button>
       </div>

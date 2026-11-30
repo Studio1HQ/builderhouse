@@ -2622,3 +2622,27 @@ html[data-nav="light"] .mp-hint { color: #0b2a5c; background: rgba(255, 255, 255
 @keyframes mpHint { 0%, 100% { opacity: 0.75; } 50% { opacity: 1; } }
 @media (max-width: 600px) { .mp-hint { right: auto; left: 50%; top: calc(100% + 8px); transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .mp-hint { animation: none; } }
+
+/* newsletter on phones: room for the black hole below the form (never under the text) */
+@media (max-width: 760px) {
+  .news-hole .news-main { padding-bottom: 230px; }
+  .news-hole .h2 { font-size: clamp(30px, 8.5vw, 40px); }
+}
+/* airlock locked until a valid email is typed */
+.btn-airlock:disabled { opacity: 0.55; cursor: not-allowed; transform: none !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 2px 0 #0a4c98 !important; }
+.btn-airlock:disabled:hover { transform: none; }
+
+/* footer: tidy columns on every screen */
+@media (max-width: 960px) {
+  .foot-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 20px; padding: 32px 0 28px; }
+  .foot-brand { grid-column: 1 / -1; }
+}
+@media (max-width: 600px) {
+  .foot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 18px; }
+  .foot-col { gap: 2px; font-size: 13.5px; }
+  .foot-col a { padding: 7px 0; }
+  .foot-col:last-child { grid-column: 1 / -1; }
+  .foot-col:last-child { flex-direction: row; flex-wrap: wrap; column-gap: 18px; }
+  .foot-col:last-child .foot-h { flex-basis: 100%; }
+  .footer-bottom { flex-direction: column; align-items: flex-start; gap: 8px; padding-top: 16px; border-top: 1px solid rgba(240, 226, 207, 0.12); }
+}

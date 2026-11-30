@@ -111,7 +111,8 @@ export default function SpaceRift({ className }: { className?: string }) {
         };
       });
     };
-    const hole = () => (h > w ? { x: w * 0.5, y: h * 0.8, r: Math.min(w, h) * 0.16 } : { x: w * 0.72, y: h * 0.5, r: Math.min(w, h) * 0.14 });
+    // portrait (phones): the hole sits in its own space at the bottom, below the form
+    const hole = () => (h > w ? { x: w * 0.5, y: h - Math.min(110, h * 0.14), r: Math.min(w * 0.13, 44) } : { x: w * 0.72, y: h * 0.5, r: Math.min(w, h) * 0.14 });
 
     const bhCv = document.createElement("canvas");
     const BH_PX = 4; // css px per black-hole pixel (chunky, like the rest of the pixel art)
