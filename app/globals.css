@@ -2646,3 +2646,19 @@ html[data-nav="light"] .mp-hint { color: #0b2a5c; background: rgba(255, 255, 255
   .foot-col:last-child .foot-h { flex-basis: 100%; }
   .footer-bottom { flex-direction: column; align-items: flex-start; gap: 8px; padding-top: 16px; border-top: 1px solid rgba(240, 226, 207, 0.12); }
 }
+
+/* ---------- hero on phones only: planets kept clear of the title + frosted glass behind the text ---------- */
+@media (max-width: 600px) {
+  .h-mercury, .h-venus, .h-uranus, .h-pluto { display: none !important; }
+  .h-saturn { left: -70px !important; top: 9% !important; }
+  .h-saturn .planet-saturn { width: 150px !important; }
+  .h-jupiter { right: -64px !important; top: 6% !important; }
+  .h-jupiter .planet-jupiter { width: 120px !important; }
+  .hero-copy::before {
+    content: ""; position: absolute; z-index: -1; left: -16px; right: -16px; top: -18px; bottom: -22px; pointer-events: none;
+    background: radial-gradient(120% 90% at 50% 45%, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.32) 60%, rgba(0, 0, 0, 0) 100%);
+    -webkit-backdrop-filter: blur(7px) saturate(0.8); backdrop-filter: blur(7px) saturate(0.8);
+    -webkit-mask-image: radial-gradient(115% 85% at 50% 45%, #000 55%, transparent 100%); mask-image: radial-gradient(115% 85% at 50% 45%, #000 55%, transparent 100%);
+  }
+  .hero-title { text-shadow: 0 2px 18px rgba(0, 0, 0, 0.55); }
+}

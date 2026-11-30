@@ -132,6 +132,43 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // pause while the visitor is away (tab hidden, window minimised, app switched); when they come back,
+  // resume where it stopped and fade the volume in, so it never jumps or stutters
+  const playingRef = useRef(playing);
+  playingRef.current = playing;
+  const volumeRef = useRef(volume);
+  volumeRef.current = volume;
+  useEffect(() => {
+    let awayPaused = false, raf = 0;
+    const setVol = (v: number) => { if (audio.current) audio.current.volume = v; synth.current?.setVolume(v); };
+    const fadeIn = (to: number, ms = 700) => {
+      cancelAnimationFrame(raf);
+      const t0 = performance.now();
+      const step = (now: number) => {
+        const k = Math.min(1, (now - t0) / ms);
+        setVol(to * k * k * (3 - 2 * k)); // smoothstep
+        if (k < 1) raf = requestAnimationFrame(step);
+      };
+      setVol(0);
+      raf = requestAnimationFrame(step);
+    };
+    const onVisibility = () => {
+      if (document.hidden) {
+        if (!playingRef.current) return;
+        awayPaused = true;
+        cancelAnimationFrame(raf);
+        pause();
+      } else if (awayPaused) {
+        awayPaused = false;
+        if (store.get("bh-paused") === "1") return;
+        fadeIn(volumeRef.current);
+        start();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => { document.removeEventListener("visibilitychange", onVisibility); cancelAnimationFrame(raf); };
+  }, [start, pause]);
+
   // browsers need a user gesture before sound: start on the first click / tap / key anywhere
   useEffect(() => {
     const kick = (e: Event) => {
