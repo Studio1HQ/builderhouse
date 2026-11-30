@@ -2647,18 +2647,34 @@ html[data-nav="light"] .mp-hint { color: #0b2a5c; background: rgba(255, 255, 255
   .footer-bottom { flex-direction: column; align-items: flex-start; gap: 8px; padding-top: 16px; border-top: 1px solid rgba(240, 226, 207, 0.12); }
 }
 
-/* ---------- hero on phones only: planets kept clear of the title + frosted glass behind the text ---------- */
+/* ---------- hero on phones only: planets kept clear of the title; the title "inverts" over planets ----------
+   white on the sky, dark wherever a planet passes behind it (difference blend). For the blend to see the planets,
+   the copy must not be its own stacking context, so the objects drop to paint order (they come first in the DOM). */
 @media (max-width: 600px) {
   .h-mercury, .h-venus, .h-uranus, .h-pluto { display: none !important; }
   .h-saturn { left: -70px !important; top: 9% !important; }
   .h-saturn .planet-saturn { width: 150px !important; }
   .h-jupiter { right: -64px !important; top: 6% !important; }
   .h-jupiter .planet-jupiter { width: 120px !important; }
-  .hero-copy::before {
-    content: ""; position: absolute; z-index: -1; left: -16px; right: -16px; top: -18px; bottom: -22px; pointer-events: none;
-    background: radial-gradient(120% 90% at 50% 45%, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.32) 60%, rgba(0, 0, 0, 0) 100%);
-    -webkit-backdrop-filter: blur(7px) saturate(0.8); backdrop-filter: blur(7px) saturate(0.8);
-    -webkit-mask-image: radial-gradient(115% 85% at 50% 45%, #000 55%, transparent 100%); mask-image: radial-gradient(115% 85% at 50% 45%, #000 55%, transparent 100%);
-  }
-  .hero-title { text-shadow: 0 2px 18px rgba(0, 0, 0, 0.55); }
+  .hero .obj { z-index: auto; }
+  .hero-copy { z-index: auto; }
+  .hero-copy .title-block { position: relative; animation: none; }
+  .hero-title { color: #fff; text-shadow: none; mix-blend-mode: difference; }
+  .hero-title-mono { display: block !important; position: absolute; top: 0; right: 0; color: #808080; mix-blend-mode: saturation; pointer-events: none; user-select: none; }
+}
+.hero-title-mono { display: none; }
+
+/* ---------- timeline cards on phones: icon left, text beside it, date pill under the text; tighter rail ---------- */
+@media (max-width: 600px) {
+  .timeline { padding-left: 30px; }
+  .timeline::before { left: 8px; }
+  .tl-node { left: -27px; width: 12px; height: 12px; margin-top: -6px; }
+  .tl-card { display: grid !important; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; row-gap: 10px; align-items: start; padding: 16px; }
+  .tl-ico { grid-row: 1 / span 2; }
+  .tl-txt { grid-column: 2; }
+  .tl-card h3 { font-size: 17px; line-height: 1.25; }
+  .tl-card p { font-size: 14px; line-height: 1.5; margin-top: 3px; }
+  .tl-when { grid-column: 2; justify-self: start; white-space: normal; font-size: 10.5px; padding: 5px 9px; }
+  .t-neptune { top: 26px; right: 10px; }
+  .t-neptune .planet-neptune { width: 56px; }
 }

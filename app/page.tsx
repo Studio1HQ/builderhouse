@@ -154,6 +154,8 @@ export default function Home() {
             <TypeChip lines={["Hackathon by Studio1", "Offline finale · 12 hours", "AI · Web3 · Cybersecurity", "Registrations opening soon"]} />
             <div className="title-block">
               <h1 className="hero-title">{EVENT.name.toLowerCase()} {EVENT.year}</h1>
+              {/* phones: drains the colour out of the inverted title, so it reads white on the sky and dark over planets */}
+              <span className="hero-title hero-title-mono" aria-hidden="true">{EVENT.name.toLowerCase()} {EVENT.year}</span>
               <ByStudio1 className="hero-by" />
             </div>
             <p className="hero-lede">A two-stage hackathon for people who ship. Prototype online for 48 hours, then build it for real at a 12-hour in-person finale across AI, Web3, Cybersecurity, FinTech and more.</p>
