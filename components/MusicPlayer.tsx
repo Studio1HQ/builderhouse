@@ -174,6 +174,7 @@ export default function MusicPlayer() {
       className={`mp ${playing ? "is-playing" : ""} ${open ? "is-open" : ""}`} ref={root}
       onClickCapture={(e) => { if ((e.target as Element).closest("button")) playDeck(!playing); }}
     >
+      {m.autoplayBlocked && !open && <span className="mp-hint" role="status">Tap anywhere for sound</span>}
       <button type="button" className="mp-trigger" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="dialog" aria-label="Music player">
         <Turntable playing={playing} className="tt-mini" label={track.label} />
       </button>

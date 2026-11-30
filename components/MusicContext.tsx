@@ -11,6 +11,7 @@ import { Chiptune } from "@/lib/chiptune";
 type Music = {
   idx: number; track: Track; isSynth: boolean; playing: boolean; muted: boolean; volume: number;
   time: { cur: number; dur: number }; progress: number; availState: boolean[];
+  autoplayBlocked: boolean;
   toggle: () => void; go: (d: number) => void; pick: (i: number) => void;
   setMute: (m: boolean) => void; onVol: (v: number) => void; seek: (f: number) => void;
 };
@@ -31,6 +32,7 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
   const [volume, setVolume] = useState(1);
   const [time, setTime] = useState({ cur: 0, dur: 0 });
   const started = useRef(false);
+  const [autoplayBlocked, setAutoplayBlocked] = useState(false);
   const track = PLAYLIST[idx];
   const isSynth = track.synth !== undefined;
   const progress = time.dur ? time.cur / time.dur : 0;
@@ -112,13 +114,21 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
   // autoplay start right away; the rest block it, and the first click / tap / key below starts it instead.
   useEffect(() => {
     if (store.get("bh-paused") === "1") return;
-    const id = window.setTimeout(() => {
+    let id = 0, tries = 0;
+    const attempt = () => {
       if (started.current) return;
       const a = audio.current;
-      if (PLAYLIST[idx].synth !== undefined || !a?.getAttribute("src")) return; // synth audio always needs a gesture
-      a.play().then(() => { started.current = true; }).catch(() => { /* blocked: wait for a gesture */ });
-    }, 700);
-    return () => clearTimeout(id);
+      // wait (up to ~5 s) for the track to be attached
+      if (!a?.getAttribute("src") && PLAYLIST[idx].synth === undefined && tries++ < 20) { id = window.setTimeout(attempt, 250); return; }
+      if (!a?.getAttribute("src")) { setAutoplayBlocked(true); return; } // synth audio always needs a gesture
+      a.play().then(() => { started.current = true; }).catch(() => { setAutoplayBlocked(true); /* blocked: wait for a gesture */ });
+    };
+    // on the landing page, wait for the preloader to finish; elsewhere start shortly after load
+    const onDone = () => { id = window.setTimeout(attempt, 150); };
+    const hasPreloader = !!document.querySelector(".preloader");
+    if (hasPreloader) window.addEventListener("bh-preloader-done", onDone, { once: true });
+    else id = window.setTimeout(attempt, 600);
+    return () => { clearTimeout(id); window.removeEventListener("bh-preloader-done", onDone); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -142,7 +152,7 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
     store.set("bh-muted", m ? "1" : "0");
   };
   const value: Music = {
-    idx, track, isSynth, playing, muted, volume, time, progress, availState,
+    idx, track, isSynth, playing, muted, volume, time, progress, availState, autoplayBlocked: autoplayBlocked && !playing,
     toggle: () => { if (playing) { pause(); store.set("bh-paused", "1"); } else { store.set("bh-paused", "0"); start(); } },
     go: (d) => { started.current = true; setIdx((i) => step(i, d)); },
     pick: (i) => { started.current = true; setIdx(i); },

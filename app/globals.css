@@ -2614,3 +2614,11 @@ button.slot-lever::before { content: ""; position: absolute; inset: -14px -18px;
 .ss-earth, .ss-saturn { animation-delay: -6s; }
 @keyframes ssFloat { from { translate: 0 0; } to { translate: 0 -10px; } }
 @media (prefers-reduced-motion: reduce) { .ss-sun, .ss-pl { animation: none; } }
+
+/* music: gentle hint when the browser blocks autoplay (disappears once the music starts) */
+.mp { position: relative; }
+.mp-hint { position: absolute; right: calc(100% + 10px); top: 50%; transform: translateY(-50%); white-space: nowrap; padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; color: #fff; background: rgba(10, 10, 12, 0.85); border: 1px solid rgba(255, 255, 255, 0.14); pointer-events: none; animation: mpHint 2.4s ease-in-out infinite; }
+html[data-nav="light"] .mp-hint { color: #0b2a5c; background: rgba(255, 255, 255, 0.9); border-color: rgba(13, 79, 163, 0.2); }
+@keyframes mpHint { 0%, 100% { opacity: 0.75; } 50% { opacity: 1; } }
+@media (max-width: 600px) { .mp-hint { right: auto; left: 50%; top: calc(100% + 8px); transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .mp-hint { animation: none; } }

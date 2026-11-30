@@ -25,7 +25,7 @@ export default function Preloader() {
   useEffect(() => {
     if (phase === "off") return;
     shownThisLoad = true;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setPhase("off"); return; }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setPhase("off"); window.dispatchEvent(new Event("bh-preloader-done")); return; }
     document.documentElement.classList.add("is-booting");
     const t0 = performance.now();
     const timers: number[] = [];
@@ -38,7 +38,7 @@ export default function Preloader() {
       const wait = Math.max(0, 1400 - (performance.now() - t0));
       timers.push(window.setTimeout(() => setPhase("done"), wait));
       timers.push(window.setTimeout(() => setPhase("reveal"), wait + 250));
-      timers.push(window.setTimeout(() => { setPhase("off"); document.documentElement.classList.remove("is-booting"); }, wait + 1000));
+      timers.push(window.setTimeout(() => { setPhase("off"); document.documentElement.classList.remove("is-booting"); window.dispatchEvent(new Event("bh-preloader-done")); }, wait + 1000));
     });
     return () => { timers.forEach(clearTimeout); document.documentElement.classList.remove("is-booting"); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
