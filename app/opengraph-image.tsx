@@ -14,8 +14,8 @@ export default function OG() {
         <div style={{ position: "absolute", right: -120, bottom: -260, width: 620, height: 620, borderRadius: 620, background: "linear-gradient(160deg, #3a8ff0, #1f6630 60%, #0a2766)" }} />
         <div style={{ display: "flex", fontSize: 26, color: "#7be05a", letterSpacing: 4, marginBottom: 18 }}>KOLKATA · WEST BENGAL · 2027</div>
         <div style={{ display: "flex", fontSize: 108, fontWeight: 800, letterSpacing: -4, lineHeight: 1 }}>builder house ’27</div>
-        <div style={{ display: "flex", fontSize: 34, color: "rgba(255,255,255,0.78)", marginTop: 22, maxWidth: 760 }}>Kolkata&apos;s flagship hackathon by Studio1 · AI · Web3 · Cybersecurity</div>
-        <div style={{ display: "flex", fontSize: 40, fontWeight: 800, color: "#ffd21f", marginTop: 30 }}>INR 1,00,000+ prize pool</div>
+        <div style={{ display: "flex", fontSize: 34, color: "rgba(255,255,255,0.78)", marginTop: 22, maxWidth: 760 }}>Kolkata&apos;s flagship hackathon by Studio1 · 48h online sprint + 12h finale</div>
+        <div style={{ display: "flex", fontSize: 40, fontWeight: 800, color: "#ffd21f", marginTop: 30 }}>PRIZE POOL: ??? · COMING SOON</div>
       </div>
     ),
     size,

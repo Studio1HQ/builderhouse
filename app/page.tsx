@@ -25,17 +25,17 @@ import {
 import { EVENT, SOON } from "@/lib/event";
 import { REGISTRATION_OPEN } from "@/lib/launch";
 import { DOCS } from "@/lib/docs";
+import { TRACKS } from "@/lib/tracks";
 
-// mosaic colour per domain: AI orange, Web3 violet, Cybersecurity green, Open Build pink
-
-const NAV = [
+// Domains (tracks) only appear once revealed; see lib/tracks.ts.
+const NAV: [string, string][] = [
   ["About", "#about"],
   ["Timeline", "#timeline"],
-  ["Domains", "#domains"],
+  ...(TRACKS.length ? [["Domains", "#domains"] as [string, string]] : []),
   ["Team", "#team"],
   ["Sponsors", "#sponsors"],
   ["FAQ", "#faq"],
-] as const;
+];
 
 function ByStudio1({ className = "" }: { className?: string }) {
   return (
@@ -124,7 +124,7 @@ export default function Home() {
             ) : (
               <span className="btn btn-sm btn-soon nav-soon" aria-disabled="true"><LockGlyph /><span className="nav-soon-l">Register · </span>Soon</span>
             )}
-            <MobileNav links={NAV.map(([l, h]) => [l, h] as [string, string])} open={REGISTRATION_OPEN} discord={DISCORD_URL} />
+            <MobileNav links={NAV} open={REGISTRATION_OPEN} discord={DISCORD_URL} />
           </div>
         </div>
       </header>
@@ -151,14 +151,14 @@ export default function Home() {
           <div className="obj h-astro"><div data-parallax="0.5"><LiveAstronaut className="px astro float-spin" /></div></div>
 
           <div className="container hero-copy">
-            <TypeChip lines={["Hackathon by Studio1", "Offline finale · 12 hours", "AI · Web3 · Cybersecurity", "Registrations opening soon"]} />
+            <TypeChip lines={["Hackathon by Studio1", "Offline finale · 12 hours", "Online sprint · 48 hours", "Registrations opening soon"]} />
             <div className="title-block">
               <h1 className="hero-title">{EVENT.name.toLowerCase()} {EVENT.year}</h1>
               {/* phones: drains the colour out of the inverted title, so it reads white on the sky and dark over planets */}
               <span className="hero-title hero-title-mono" aria-hidden="true">{EVENT.name.toLowerCase()} {EVENT.year}</span>
               <ByStudio1 className="hero-by" />
             </div>
-            <p className="hero-lede">A two-stage hackathon for people who ship. Prototype online for 48 hours, then build it for real at a 12-hour in-person finale across AI, Web3, Cybersecurity, FinTech and more.</p>
+            <p className="hero-lede">A two-stage hackathon for people who ship. Prototype online for 48 hours, then build it for real at a 12-hour in-person finale in Kolkata.</p>
             <div className="hero-cta">
               {REGISTRATION_OPEN
                 ? <Link href="/signup" className="btn btn-primary">Register now</Link>
@@ -205,9 +205,11 @@ export default function Home() {
               ))}
             </div>
             <div className="prize-row">
-              <PrizeCounter value={EVENT.prizePool} suffix="+" label="Prize pool" sub="In credits, goodies, swag, certificates and prizes"
+              <PrizeCounter value={EVENT.prizePool} suffix={EVENT.prizePool ? "+" : ""} label="Prize pool" sub="In credits, goodies, swag, certificates and prizes"
                 perks={[
-                  { icon: "coins", t: "Cash & credits", d: "Cash prizes and partner credits", color: "#ffc531" },
+                  EVENT.prizePool
+                    ? { icon: "coins", t: "Cash & credits", d: "Cash prizes and partner credits", color: "#ffc531" }
+                    : { icon: "coins", t: "Surprise, surprise", d: "Paid in Studio1 coins, for now", color: "#ffc531" },
                   { icon: "gift", t: "Goodies & swag", d: "Tees, stickers and builder kits", color: "#ff6fa8" },
                   { icon: "cert", t: "Certificates", d: "Verifiable, with rank badges", color: "#5aa9ff" },
                 ]} />
@@ -241,23 +243,25 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ============ 4. DOMAINS — atmosphere ============ */}
-        <section id="domains" className="sec domains" data-tone="dark" data-layer="Mesosphere">
-          <div className="container">
-            <Head eyebrow="Domains" title="Pick your arena." />
-            <div className="tracks trk-grid">
-              {EVENT.domains.map((t, i) => (
-                <Reveal key={t.name} delay={i * 80} className={`trk trk-c${i}`}>
-                  <p className="trk-copy"><strong>{t.name}.</strong> {t.blurb}</p>
-                  <TrackGlyph icon={t.icon} color={TRACK_COLORS[i]} className="trk-glyph" />
-                </Reveal>
-              ))}
+        {/* ============ 4. DOMAINS — atmosphere (hidden until tracks are revealed; Judges takes over the fade) ============ */}
+        {TRACKS.length > 0 && (
+          <section id="domains" className="sec domains" data-tone="dark" data-layer="Mesosphere">
+            <div className="container">
+              <Head eyebrow="Domains" title="Pick your arena." />
+              <div className="tracks trk-grid">
+                {TRACKS.map((t, i) => (
+                  <Reveal key={t.name} delay={i * 80} className={`trk trk-c${i}`}>
+                    <p className="trk-copy"><strong>{t.name}.</strong> {t.blurb}</p>
+                    <TrackGlyph icon={t.icon} color={TRACK_COLORS[i]} className="trk-glyph" />
+                  </Reveal>
+                ))}
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+        )}
 
         {/* ============ 5. JUDGES — high sky ============ */}
-        <section id="judges" className="sec judges" data-tone="dark" data-layer="Stratosphere">
+        <section id="judges" className={`sec judges${TRACKS.length ? "" : " judges-fade"}`} data-tone="dark" data-layer="Stratosphere">
           <div className="obj obj-sun"><div data-parallax="0.15"><Sun className="sun" /></div></div>
           <div className="obj obj-cloud-a"><div data-parallax="0.25"><PixelCloud className="px cloud drift" /></div></div>
           <div className="obj flock f-1"><Bird className="b1" /><Bird className="b2" /><Bird className="b3" /><Bird className="b4" /></div>
@@ -412,7 +416,6 @@ export default function Home() {
           <div className="footer-bottom">
             <span>© 2027 {EVENT.name} · A {EVENT.host} event</span>
             {DISCORD_URL && <a href={DISCORD_URL} target="_blank" rel="noopener noreferrer" className="foot-discord"><PixelIcon name="discord" className="foot-discord-ico" />Join the Discord</a>}
-            <span>Made by <a href="https://souradeep.me" target="_blank" rel="noopener noreferrer" className="credit">Souradeep</a></span>
           </div>
         </div>
       </footer>

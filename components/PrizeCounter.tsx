@@ -16,8 +16,9 @@ const STAGGER = 180;    // each next reel stops a little later
  * Prize pool as a pixel slot machine: gold-trimmed cabinet with marquee bulbs, one reel window per
  * digit, a lever that pulls when the reels start, reels that blur while spinning and settle one by
  * one. Pixel coins float either side; the perks sit underneath.
+ * value null = surprise: three reels spin and land on "?" until the amount is announced.
  */
-export default function PrizeCounter({ value, label, sub, perks, suffix = "" }: { value: number; label: string; sub?: string; perks?: Perk[]; suffix?: string }) {
+export default function PrizeCounter({ value, label, sub, perks, suffix = "" }: { value: number | null; label: string; sub?: string; perks?: Perk[]; suffix?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const [spin, setSpin] = useState(false);
   const [done, setDone] = useState(false);
@@ -33,8 +34,10 @@ export default function PrizeCounter({ value, label, sub, perks, suffix = "" }: 
     return () => io.disconnect();
   }, []);
 
-  const chars = [...value.toLocaleString("en-IN")];
-  const digits = chars.filter((c) => /\d/.test(c)).length;
+  const mystery = value == null;
+  const chars = mystery ? [..."???"] : [...value.toLocaleString("en-IN")];
+  const isReel = (c: string) => mystery || /\d/.test(c);
+  const digits = chars.filter(isReel).length;
   useEffect(() => {
     if (!spin) return;
     const total = SPIN_MS + (digits - 1) * STAGGER;
@@ -64,7 +67,7 @@ export default function PrizeCounter({ value, label, sub, perks, suffix = "" }: 
   };
 
   let di = 0;
-  const amount = `₹${value.toLocaleString("en-IN")}${suffix}`;
+  const amount = mystery ? "a surprise, announced soon" : `₹${value.toLocaleString("en-IN")}${suffix}`;
   return (
     <div className="pp" ref={ref}>
       <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true">
@@ -87,22 +90,24 @@ export default function PrizeCounter({ value, label, sub, perks, suffix = "" }: 
           <span className="slot-dome" />
           <div className="slot-cab">
             <SlotSkin />
-            <div className="slot-head"><PixelText text={`${label.toUpperCase()} +`} className="slot-title" /></div>
+            <div className="slot-head"><PixelText text={`${label.toUpperCase()}${mystery ? "" : " +"}`} className="slot-title" /></div>
             <div className="slot-bulbs">{Array.from({ length: 18 }, (_, i) => <i key={i} style={{ animationDelay: `${(i % 2) * 0.45}s` }} />)}</div>
             <div className="slot-reels">
               <span className="slot-sym">₹</span>
               {chars.map((ch, i) => {
-                if (!/\d/.test(ch)) return <span key={i} className="slot-sym slot-comma">{ch}</span>;
-                const d = Number(ch), k = di++;
+                if (!isReel(ch)) return <span key={i} className="slot-sym slot-comma">{ch}</span>;
+                const k = di++;
+                // strip row the reel stops on: the digit itself, or (surprise) a "?" placed at a different depth per reel
+                const stop = mystery ? 30 + ((k * 3 + 4) % 10) : 30 + Number(ch);
                 return (
                   <span key={i} className="slot-win">
                     <span className="slot-strip" style={{
-                      transform: spin ? `translate3d(0, -${(30 + d) * 100 / 40}%, 0)` : "translate3d(0, 0, 0)",
+                      transform: spin ? `translate3d(0, -${stop * 100 / 40}%, 0)` : "translate3d(0, 0, 0)",
                       transitionDuration: resetting ? "0ms" : `${SPIN_MS + k * STAGGER}ms`,
                       animationDelay: "0ms",
                       animationDuration: `${SPIN_MS + k * STAGGER}ms`,
                     }}>
-                      {Array.from({ length: 40 }, (_, j) => <span key={j}>{j % 10}</span>)}
+                      {Array.from({ length: 40 }, (_, j) => <span key={j}>{mystery && j === stop ? "?" : j % 10}</span>)}
                     </span>
                   </span>
                 );

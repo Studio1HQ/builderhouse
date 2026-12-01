@@ -1106,8 +1106,6 @@ html.is-booting { overflow: hidden; }
 html { scrollbar-width: none; }
 html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; height: 0; }
 .footer-bottom { border-top: 0; padding-top: 8px; }
-.footer-bottom .credit { color: #f0e2cf; font-weight: 600; text-decoration: none; transition: color 0.2s; }
-.footer-bottom .credit:hover { color: #fff; }
 
 /* v9: mystery-silhouette crew cards */
 .person .avatar, .person-light .avatar { background: linear-gradient(180deg, #eef2fa, #d3dcee); border-color: rgba(13, 40, 90, 0.12); place-items: end center; }
@@ -2678,3 +2676,11 @@ html[data-nav="light"] .mp-hint { color: #0b2a5c; background: rgba(255, 255, 255
   .t-neptune { top: 26px; right: 10px; }
   .t-neptune .planet-neptune { width: 56px; }
 }
+
+/* tracks hidden (soft launch): no Domains section, so Judges carries the black → blue atmosphere fade */
+.judges.judges-fade { padding-top: 360px;
+  background: linear-gradient(180deg, #000 0, #030815 90px, #0a2154 190px, #17509f 280px, #1f63bf 360px, #2a74d3 100%); }
+/* sun and cloud keep the same distance above the heading as without the fade (+210px) */
+.judges-fade .obj-sun { top: 280px; }
+.judges-fade .obj-cloud-a { top: 320px; }
+@media (max-width: 760px) { .judges.judges-fade { padding-top: 280px; } .judges-fade .obj-sun { top: 200px; } .judges-fade .obj-cloud-a { top: calc(14% + 120px); } }

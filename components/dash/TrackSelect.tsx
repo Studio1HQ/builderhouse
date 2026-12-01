@@ -2,14 +2,14 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import TrackGlyph, { TRACK_COLORS } from "@/components/TrackGlyph";
-import { EVENT } from "@/lib/event";
 
 /**
  * Track dropdown with each track's pixel icon. A visually hidden <select required> keeps form
  * validation working; the visible part is a listbox with arrow keys, Enter/Space, Escape and type-to-jump.
+ * Tracks come from the server (lib/tracks.ts); while they're hidden the list is empty.
  */
-export default function TrackSelect({ value, onChange, disabled }: { value: string; onChange: (v: string) => void; disabled?: boolean }) {
-  const opts = EVENT.domains.map((d, i) => ({ name: d.name, icon: d.icon, color: TRACK_COLORS[i] }));
+export default function TrackSelect({ tracks, value, onChange, disabled }: { tracks: { name: string; icon: string }[]; value: string; onChange: (v: string) => void; disabled?: boolean }) {
+  const opts = tracks.map((d, i) => ({ name: d.name, icon: d.icon, color: TRACK_COLORS[i % TRACK_COLORS.length] }));
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(Math.max(0, opts.findIndex((o) => o.name === value)));
   const root = useRef<HTMLDivElement>(null);
@@ -41,12 +41,12 @@ export default function TrackSelect({ value, onChange, disabled }: { value: stri
   return (
     <div className={`tsel${open ? " is-open" : ""}`} ref={root}>
       <select className="tsel-native" tabIndex={-1} aria-hidden="true" required value={value} onChange={(e) => onChange(e.target.value)} disabled={disabled}>
-        <option value="" disabled>Choose a track</option>
+        <option value="" disabled>{opts.length ? "Choose a track" : "Announced soon"}</option>
         {opts.map((o) => <option key={o.name} value={o.name}>{o.name}</option>)}
       </select>
       <button type="button" className="field tsel-btn" role="combobox" aria-haspopup="listbox" aria-expanded={open} aria-controls={list} aria-label="Track"
-        disabled={disabled} onClick={() => setOpen((o) => !o)} onKeyDown={onKey}>
-        {cur ? <><TrackGlyph icon={cur.icon} color={cur.color} className="tsel-ico" /><span>{cur.name}</span></> : <span className="tsel-ph">Choose a track</span>}
+        disabled={disabled || !opts.length} onClick={() => setOpen((o) => !o)} onKeyDown={onKey}>
+        {cur ? <><TrackGlyph icon={cur.icon} color={cur.color} className="tsel-ico" /><span>{cur.name}</span></> : <span className="tsel-ph">{opts.length ? "Choose a track" : "Tracks are announced soon"}</span>}
         <svg className="tsel-chev" viewBox="0 0 7 4" shapeRendering="crispEdges" aria-hidden="true"><path d="M0 0h1v1H0zM6 0h1v1H6zM1 1h1v1H1zM5 1h1v1H5zM2 2h1v1H2zM4 2h1v1H4zM3 3h1v1H3z" fill="currentColor" /></svg>
       </button>
       {open && (

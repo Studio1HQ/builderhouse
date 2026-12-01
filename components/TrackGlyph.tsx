@@ -2,7 +2,7 @@
  * Animated single-colour pixel glyphs for the domain cards (11×11 grid, 4 frames).
  * Frames swap with a stepped CSS animation, so the art "moves" like a sprite.
  */
-/** One colour per domain, in EVENT.domains order (landing cards + dashboard). */
+/** One colour per domain, in lib/tracks.ts order (landing cards + dashboard). */
 export const TRACK_COLORS = ["#ff7a2f", "#5bc0ff", "#2fbf5b", "#ffd21f", "#7be05a", "#4d7cff"];
 
 type P = [number, number];

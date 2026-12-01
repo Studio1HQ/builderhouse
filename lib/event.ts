@@ -1,4 +1,5 @@
 // All event content lives here — edit this file to update the whole site.
+// Tracks live in lib/tracks.ts (server-only, hidden until TRACKS_REVEALED=true).
 // See docs/THEME.md for the design system and section order.
 
 export const SOON = "Coming soon";
@@ -25,7 +26,8 @@ export const EVENT = {
   status: SOON,
   teamSize: "2–4 members",
   registerUrl: "#",
-  prizePool: 100000, // ₹
+  // ₹ amount. null = surprise: the slot machine lands on "???" until the prize pool is announced.
+  prizePool: null as number | null,
 
   about: {
     title: "Welcome to the house.",
@@ -33,7 +35,6 @@ export const EVENT = {
     stats: [
       { v: "12h", k: "Offline finale" },
       { v: "48h", k: "Online sprint" },
-      { v: "4", k: "Domains" },
       { v: "30", k: "Teams in the final" },
     ],
     facts: [
@@ -50,15 +51,6 @@ export const EVENT = {
     { title: "The Cut", detail: "Top 30 teams advance.", when: SOON },
     { title: "Round 2", detail: "12-hour offline finale.", when: SOON },
     { title: "Demos & awards", detail: "Pitch, get judged, celebrate.", when: SOON },
-  ],
-
-  domains: [
-    { name: "AI", icon: "ai", blurb: "Agents, copilots and models that actually ship. Build the tool you wish existed.", tags: ["Agents", "RAG", "Copilots"] },
-    { name: "Web3", icon: "web3", blurb: "Onchain apps, wallets and protocols, with UX a normal person can use.", tags: ["DeFi", "Wallets", "Infra"] },
-    { name: "Cybersecurity", icon: "shield", blurb: "Break it, then fix it. Tooling that keeps builders and users safe.", tags: ["AppSec", "Privacy", "Tooling"] },
-    { name: "FinTech", icon: "fintech", blurb: "Payments, credit and money tools built for how India actually spends.", tags: ["Payments", "UPI", "Lending"] },
-    { name: "Sustainability", icon: "climate", blurb: "Climate, energy and civic tech that makes cities like Kolkata better to live in.", tags: ["Climate", "Energy", "Civic"] },
-    { name: "Open Build", icon: "build", blurb: "Doesn't fit a box? Good. Bring the unusual idea and make it real.", tags: ["Dev tools", "Hardware", "Anything"] },
   ],
 
   // Fill these in when announced. Empty name → placeholder card is shown.

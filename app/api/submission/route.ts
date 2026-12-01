@@ -3,7 +3,7 @@ import { query, tx } from "@/lib/db";
 import { currentUser } from "@/lib/currentUser";
 import { clientKey, rateLimit } from "@/lib/rateLimit";
 import { isReleased } from "@/lib/releases";
-import { EVENT } from "@/lib/event";
+import { TRACKS } from "@/lib/tracks";
 
 // Project submission (one per team). Opens with RELEASE_SUBMISSIONS; only the team leader submits,
 // and can edit until submissions close. The track is chosen here and also saved on the team.
@@ -26,7 +26,7 @@ export async function POST(req: Request) {
   const bad = (error: string) => NextResponse.json({ ok: false, error }, { status: 400 });
   const track = str(b.track, 40), title = str(b.title, 80), tagline = str(b.tagline, 140), description = str(b.description, 4000), repo = str(b.repo_url, 300);
   const links = { demo: optUrl(b.demo_url), video: optUrl(b.video_url), deck: optUrl(b.deck_url), docs: optUrl(b.docs_url) };
-  if (!EVENT.domains.some((d) => d.name === track)) return bad("Choose your track.");
+  if (!TRACKS.some((d) => d.name === track)) return bad("Choose your track.");
   if (title.length < 2) return bad("Enter your project name.");
   if (tagline.length < 10) return bad("Describe the idea in one line (at least 10 characters).");
   if (description.length < 40) return bad("Tell us what you built (at least 40 characters).");
