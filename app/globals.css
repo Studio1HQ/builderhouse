@@ -2805,3 +2805,7 @@ html[data-nav="light"] .mp-hint { color: #0b2a5c; background: rgba(255, 255, 255
 
 /* hero line: two even lines, no lone word */
 .hero-lede { text-wrap: balance; }
+.hero-lede { max-width: 680px; }
+/* phones: the astronaut floats down by the Earth, clear of the hero line and buttons (it used to drift over them) */
+@media (max-width: 600px) { .h-astro { bottom: 5% !important; } }
+@media (max-width: 600px) and (max-height: 780px) { .h-astro { display: none; } }

@@ -148,7 +148,7 @@ export default function Home() {
               <span className="hero-title hero-title-mono" aria-hidden="true">{EVENT.name.toLowerCase()} {EVENT.year}</span>
               <ByStudio1 className="hero-by" />
             </div>
-            <p className="hero-lede">Studio1&apos;s first-ever hackathon, for people who love to build. Come build with us.</p>
+            <p className="hero-lede">Studio1&apos;s first-ever hackathon, and an open house for anyone who loves to build.<span className="lede-more"> Bring an idea, find your crew, learn from people who&apos;ve shipped, and make something real.</span> Come build with us.</p>
             <div className="hero-cta">
               {REGISTRATION_OPEN
                 ? <Link href="/signup" className="btn btn-primary">Register now</Link>
