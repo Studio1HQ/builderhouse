@@ -1,6 +1,6 @@
 # Builder House 2027
 
-> Builder House 2027 is Kolkata's flagship hackathon by Studio1: a two-stage hackathon in West Bengal, India, with a 48-hour online build sprint followed by a 12-hour in-person finale for the top 30 teams. Dates, venue and the prize pool are coming soon.
+> Builder House 2027 is Studio1's first-ever hackathon, in Kolkata, West Bengal, for people who love to build. Dates, venue and the prize pool are coming soon.
 
 ## Key facts
 - Organiser: Studio1

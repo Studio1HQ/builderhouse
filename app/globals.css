@@ -2732,14 +2732,12 @@ html[data-nav="light"] .mp-hint { color: #0b2a5c; background: rgba(255, 255, 255
 /* ===== /partner form ===== */
 .pf { display: flex; flex-direction: column; gap: 18px; }
 .pf-kinds { border: 0; padding: 0; margin: 0; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
-.pf .f-wide { grid-column: 1 / -1; }
 .pf-msg { min-height: 120px; padding-top: 12px; resize: vertical; line-height: 1.5; }
 .pf-foot { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .pf-msg-err { margin: 0; font-size: 13px; color: #ff8f7a; }
 .pf-done { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 22px; border-radius: 16px; background: rgba(123, 224, 90, 0.08); border: 1px solid rgba(123, 224, 90, 0.3); }
 .pf-done p { margin: 0; color: rgba(255, 255, 255, 0.78); line-height: 1.55; }
 .pf-done .pf-done-k { color: #9be27d; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; font-size: 12.5px; }
-@media (max-width: 560px) { .pf .ts-grid { grid-template-columns: 1fr; } }
 
 /* auth pages (/signup, /partner): the player sits right of the logo, so its sound hint opens to the right, not over the logo */
 .auth-top-left .mp-hint { right: auto; left: calc(100% + 10px); }
@@ -2749,3 +2747,61 @@ html[data-nav="light"] .mp-hint { color: #0b2a5c; background: rgba(255, 255, 255
 .auth-top { position: relative; z-index: 30; }
 /* one logo per auth page: the art panel's logo on wide screens; the panel's own only when the art is hidden (≤960px) */
 @media (min-width: 961px) { .auth-logo-top { display: none; } }
+
+/* ===== /partner: wider form column, so the whole form fits one laptop screen ===== */
+@media (min-width: 961px) {
+  .auth.auth-wide { grid-template-columns: 0.9fr 1.1fr; }
+  .auth-wide .auth-panel { padding: 20px clamp(24px, 4vw, 56px) 24px; }
+}
+.auth-wide .auth-inner { max-width: 600px; padding: 12px 0; }
+.auth-wide .auth-sub { margin: 6px 0 18px; }
+.pf { gap: 14px; }
+.pf-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px 12px; }
+.pf-grid .f-half { grid-column: span 3; }
+.pf-grid .f-third { grid-column: span 2; }
+.pf-grid .f-wide { grid-column: 1 / -1; }
+.pf .field { height: 44px; }
+.pf textarea.field { height: auto; }
+.pf-msg { min-height: 88px; }
+.pf .cticks { gap: 8px; }
+.pf .ctick label { font-size: 12.5px; line-height: 1.45; }
+/* phones: one column, short fields (role, phone) side by side */
+@media (max-width: 560px) {
+  .pf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pf-grid .f-half, .pf-grid .f-wide { grid-column: 1 / -1; }
+  .pf-grid .f-third { grid-column: span 1; }
+  .pf-grid .f-reach { grid-column: 1 / -1; }
+}
+/* short laptop screens (1366×768, 1280×720): tighter still */
+@media (min-width: 961px) and (max-height: 760px) {
+  .auth-wide .auth-panel { padding-top: 14px; padding-bottom: 14px; }
+  .auth-wide .auth-inner { padding: 4px 0; }
+  .auth-wide .auth-title { font-size: 28px; }
+  .auth-wide .auth-sub { margin: 4px 0 12px; font-size: 15px; }
+  .pf { gap: 10px; }
+  .pf-grid { gap: 8px 12px; }
+  .pf .f { gap: 4px; }
+  .pf .field { height: 40px; }
+  .pf-msg { min-height: 64px; }
+  .pf .ctick label { font-size: 12px; line-height: 1.4; }
+}
+@media (min-width: 961px) and (max-height: 680px) {
+  .auth-wide .auth-title { font-size: 26px; }
+  .pf .wl-chip { height: 34px; }
+  .pf .field { height: 38px; }
+  .pf-msg { min-height: 56px; }
+  .pf-kinds { gap: 6px; }
+}
+/* auth pages on phones: "Back to site" stays on one line; the sound hint would sit on the title, so it's left out */
+.auth-back { white-space: nowrap; }
+@media (max-width: 600px) { .auth-top-left .mp-hint { display: none; } }
+/* auth pages on narrow phones: the column never grows past the screen, and the header row fits */
+@media (max-width: 960px) { .auth { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 400px) {
+  .auth-top-left { gap: 10px; }
+  .auth-logo-top .brand-logo { height: 15px; width: auto; }
+  .auth-back { padding-left: 12px; padding-right: 12px; }
+}
+
+/* hero line: two even lines, no lone word */
+.hero-lede { text-wrap: balance; }

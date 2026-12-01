@@ -5,7 +5,7 @@ export const SITE_NAME = "Builder House 2027";
 export const LEGAL_NAME = "Studi01hq Pvt. Ltd.";
 export const SITE_TITLE = "Builder House 2027 · Kolkata's flagship hackathon by Studio1";
 export const SITE_DESCRIPTION =
-  "Builder House 2027 is Kolkata's flagship hackathon by Studio1: a two-stage hackathon in West Bengal, India, with a 48-hour online sprint and a 12-hour in-person finale in Kolkata. Dates, venue and prizes are coming soon.";
+  "Builder House 2027 is Studio1's first-ever hackathon, in Kolkata, West Bengal, for people who love to build. Come build with us. Dates, venue and prizes are coming soon.";
 export const KEYWORDS = [
   "Builder House", "Builder House 2027", "Studio1 hackathon",
   "hackathon in Kolkata", "Kolkata hackathon", "Kolkata hackathon 2027", "flagship hackathon Kolkata",

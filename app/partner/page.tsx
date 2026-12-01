@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default async function PartnerPage({ searchParams }: { searchParams: Promise<{ as?: string }> }) {
   const { as } = await searchParams;
   return (
-    <AuthShell title="Partner with Builder House." sub="Sponsors, chapter partners, partners and community partners: tell us about you, and someone from the Studio1 team will reply within a few working days.">
+    <AuthShell wide title="Partner with Builder House." sub="Tell us about you. The Studio1 team replies within a few working days.">
       <PartnerForm initialKind={as ?? ""} />
     </AuthShell>
   );

@@ -141,14 +141,14 @@ export default function Home() {
           <div className="obj h-astro"><div data-parallax="0.5"><LiveAstronaut className="px astro float-spin" /></div></div>
 
           <div className="container hero-copy">
-            <TypeChip lines={["Hackathon by Studio1", "Offline finale · 12 hours", "Online sprint · 48 hours", "Registrations opening soon"]} />
+            <TypeChip lines={["Studio1's first-ever hackathon", "Kolkata · 2027", "Registrations opening soon"]} />
             <div className="title-block">
               <h1 className="hero-title">{EVENT.name.toLowerCase()} {EVENT.year}</h1>
               {/* phones: drains the colour out of the inverted title, so it reads white on the sky and dark over planets */}
               <span className="hero-title hero-title-mono" aria-hidden="true">{EVENT.name.toLowerCase()} {EVENT.year}</span>
               <ByStudio1 className="hero-by" />
             </div>
-            <p className="hero-lede">A two-stage hackathon for people who ship. Prototype online for 48 hours, then build it for real at a 12-hour in-person finale in Kolkata.</p>
+            <p className="hero-lede">Studio1&apos;s first-ever hackathon, for people who love to build. Come build with us.</p>
             <div className="hero-cta">
               {REGISTRATION_OPEN
                 ? <Link href="/signup" className="btn btn-primary">Register now</Link>

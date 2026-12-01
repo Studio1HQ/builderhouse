@@ -70,8 +70,8 @@ export default function PartnerForm({ initialKind = "" }: { initialKind?: string
 
   const err = (k: string) => errors[k] ? <span className="f-err" id={`pf-${k}-err`}>{errors[k]}</span> : null;
   const inv = (k: string) => (errors[k] ? { "aria-invalid": true, "aria-describedby": `pf-${k}-err` } : {});
-  const field = (k: keyof Values, label: string, input: React.ReactNode, opts: { req?: boolean; wide?: boolean } = {}) => (
-    <label className={`f${opts.wide ? " f-wide" : ""}`}>
+  const field = (k: keyof Values, label: string, input: React.ReactNode, opts: { req?: boolean; size?: "half" | "third" | "wide"; cls?: string } = {}) => (
+    <label className={`f f-${opts.size ?? "half"}${opts.cls ? ` ${opts.cls}` : ""}`}>
       <span className="f-l">{label} {opts.req ? <><ReqStar /><span className="sr-only">(required)</span></> : <span className="f-opt">Optional</span>}</span>
       {input}
       {err(k)}
@@ -92,15 +92,15 @@ export default function PartnerForm({ initialKind = "" }: { initialKind?: string
         </div>
         {err("kind")}
       </fieldset>
-      <div className="ts-grid">
+      <div className="pf-grid">
         {field("orgName", "Organisation", <input className="field" required maxLength={120} autoComplete="organization" placeholder="Company, community or club" value={v.orgName} onChange={set("orgName")} {...inv("orgName")} />, { req: true })}
         {field("orgUrl", "Website", <input className="field" type="url" maxLength={300} placeholder="https://…" value={v.orgUrl} onChange={set("orgUrl")} {...inv("orgUrl")} />)}
         {field("contactName", "Your name", <input className="field" required maxLength={80} autoComplete="name" placeholder="Full name" value={v.contactName} onChange={set("contactName")} {...inv("contactName")} />, { req: true })}
         {field("email", "Email", <input className="field" type="email" required maxLength={254} autoComplete="email" placeholder="you@company.com" value={v.email} onChange={set("email")} {...inv("email")} />, { req: true })}
-        {field("contactRole", "Your role", <input className="field" maxLength={80} autoComplete="organization-title" placeholder="e.g. DevRel lead" value={v.contactRole} onChange={set("contactRole")} {...inv("contactRole")} />)}
-        {field("phone", "Phone", <input className="field" type="tel" maxLength={20} autoComplete="tel" placeholder="+91 98xxx xxxxx" value={v.phone} onChange={set("phone")} {...inv("phone")} />)}
-        {field("audience", "Audience or reach", <input className="field" maxLength={120} placeholder="e.g. 5,000-member Discord, 3 college clubs" value={v.audience} onChange={set("audience")} {...inv("audience")} />, { wide: true })}
-        {field("message", "What would you like to do together?", <textarea className="field pf-msg" required minLength={20} maxLength={2000} rows={5} placeholder="What you'd like to offer or try with Builder House" value={v.message} onChange={set("message")} {...inv("message")} />, { req: true, wide: true })}
+        {field("contactRole", "Your role", <input className="field" maxLength={80} autoComplete="organization-title" placeholder="e.g. DevRel lead" value={v.contactRole} onChange={set("contactRole")} {...inv("contactRole")} />, { size: "third" })}
+        {field("phone", "Phone", <input className="field" type="tel" maxLength={20} autoComplete="tel" placeholder="+91 98xxx xxxxx" value={v.phone} onChange={set("phone")} {...inv("phone")} />, { size: "third" })}
+        {field("audience", "Reach", <input className="field" maxLength={120} placeholder="e.g. 5k members" value={v.audience} onChange={set("audience")} {...inv("audience")} />, { size: "third", cls: "f-reach" })}
+        {field("message", "What would you like to do together?", <textarea className="field pf-msg" required minLength={20} maxLength={2000} rows={3} placeholder="What you'd like to offer or try with Builder House" value={v.message} onChange={set("message")} {...inv("message")} />, { req: true, size: "wide" })}
       </div>
       <ConsentTicks id="pf" purpose="application" values={consent}
         errors={{ contactConsent: errors.contactConsent, emailUpdates: errors.emailUpdates }}

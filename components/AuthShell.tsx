@@ -6,9 +6,10 @@ import MusicPlayer from "@/components/MusicPlayer";
 import { Astronaut, Satellite } from "@/components/Sprites";
 
 /** Split layout for /login and /signup: pixel-art scene on the left, form on the right. */
-export default function AuthShell({ title, sub, children }: { title: string; sub: string; children: React.ReactNode }) {
+/** wide: a wider form column (used by /partner so the whole form fits one laptop screen). */
+export default function AuthShell({ title, sub, children, wide }: { title: string; sub: string; children: React.ReactNode; wide?: boolean }) {
   return (
-    <div className="auth">
+    <div className={`auth${wide ? " auth-wide" : ""}`}>
       <aside className="auth-art" aria-hidden="true">
         <div className="auth-stars"><PixelStars density={1.2} /></div>
         <div className="obj aa-saturn"><PixelPlanet kind="saturn" cells={30} speed={0.15} tilt={-0.24} className="px planet-saturn" /></div>
