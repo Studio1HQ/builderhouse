@@ -1,5 +1,5 @@
 import { pathsByColor } from "@/lib/pixelPath";
-/** Pixel glyphs for the five event stages (landing timeline + dashboard), in EVENT.timeline order. */
+/** Pixel glyphs for the event stages (landing timeline + dashboard); each EVENT.timeline step names its glyph. */
 const STAGES: { map: string[]; alt: string[]; color: string }[] = [
   { color: "#2fbf5b", alt: [
     "...#####...",

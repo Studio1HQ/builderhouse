@@ -19,7 +19,7 @@ export default function JsonLd() {
     "@context": "https://schema.org", "@type": "FAQPage",
     mainEntity: [
       { q: "What is Builder House 2027?", a: SITE_DESCRIPTION },
-      { q: "Where is Builder House 2027 held?", a: "The offline finale is in Kolkata, West Bengal, India. The exact venue will be announced to finalists." },
+      { q: "Where is Builder House 2027 held?", a: "In Kolkata, West Bengal, India. The venue will be announced soon." },
       { q: "What is the prize pool?", a: EVENT.prizePool
         ? `₹${EVENT.prizePool.toLocaleString("en-IN")}+ in credits, goodies, swags, certificates, prizes and more.`
         : "It's a surprise for now. The prize pool will be announced soon, along with goodies, swag and certificates." },

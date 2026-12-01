@@ -21,7 +21,7 @@ export default function AuthShell({ title, sub, children, wide }: { title: strin
         <Link href="/" prefetch={false} className="aa-logo" aria-label="Builder House home"><PixelLogo className="brand-logo" /></Link>
         <div className="aa-caption">
           <span className="eyebrow">Mission ’27</span>
-          <p>Two stages. One house. Build something real.</p>
+          <p>One house. Build something real.</p>
         </div>
       </aside>
 

@@ -214,13 +214,13 @@ export default function Home() {
           <div className="obj obj-rocket-fly"><Rocket className="px rocket-fly" /></div>
 
           <div className="container narrow">
-            <Head eyebrow="Timeline" title="Rounds & schedule." soon />
+            <Head eyebrow="Timeline" title="What's ahead." soon />
             <ol className="timeline">
               {EVENT.timeline.map((t, i) => (
                 <Reveal key={t.title} delay={i * 90} className="tl-item">
                   <span className="tl-node" aria-hidden="true" />
                   <div className="glass tl-card">
-                    <span className="tl-ico" style={{ boxShadow: `inset 0 0 0 1px ${STAGE_COLORS[i]}55`, background: `${STAGE_COLORS[i]}14` }}><StageGlyph i={i} className="tl-glyph" /></span>
+                    <span className="tl-ico" style={{ boxShadow: `inset 0 0 0 1px ${STAGE_COLORS[t.glyph]}55`, background: `${STAGE_COLORS[t.glyph]}14` }}><StageGlyph i={t.glyph} className="tl-glyph" /></span>
                     <div className="tl-txt">
                       <h3>{t.title}</h3>
                       <p>{t.detail}</p>
