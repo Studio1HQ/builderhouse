@@ -2744,3 +2744,6 @@ html[data-nav="light"] .mp-hint { color: #0b2a5c; background: rgba(255, 255, 255
 /* auth pages (/signup, /partner): the player sits right of the logo, so its sound hint opens to the right, not over the logo */
 .auth-top-left .mp-hint { right: auto; left: calc(100% + 10px); }
 @media (max-width: 600px) { .auth-top-left .mp-hint { left: 50%; } }
+/* auth pages: the header (and the music panel that drops from it) sits above the form;
+   both animate in, so without this the later-painted form covers the open panel */
+.auth-top { position: relative; z-index: 30; }
