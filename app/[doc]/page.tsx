@@ -5,7 +5,7 @@ import PixelLogo from "@/components/PixelLogo";
 import PixelStars from "@/components/PixelStars";
 import PixelPlanet from "@/components/PixelPlanet";
 import { MilkyWay } from "@/components/dash/HandbookCover";
-import { DOCS, getDoc } from "@/lib/docs";
+import { DOCS, getDoc, isComingSoon } from "@/lib/docs";
 
 export const dynamicParams = false; // unknown slugs → 404
 export function generateStaticParams() {
@@ -13,7 +13,9 @@ export function generateStaticParams() {
 }
 export async function generateMetadata({ params }: { params: Promise<{ doc: string }> }): Promise<Metadata> {
   const d = getDoc((await params).doc);
-  return d ? { title: d.title, description: d.summary } : {};
+  if (!d) return {};
+  // a "Coming soon" page has nothing worth indexing yet
+  return isComingSoon(d) ? { title: d.title, description: "Coming soon.", robots: { index: false, follow: true } } : { title: d.title, description: d.summary };
 }
 
 /** Guidelines & policies: one document per page, centred, over a quiet galaxy backdrop. */
@@ -21,6 +23,7 @@ export default async function DocPage({ params }: { params: Promise<{ doc: strin
   const doc = getDoc((await params).doc);
   if (!doc) notFound();
   const others = DOCS.filter((d) => d.slug !== doc.slug);
+  const soon = isComingSoon(doc);
   return (
     <div className="docp">
       <div className="docp-sky" aria-hidden="true">
@@ -44,8 +47,8 @@ export default async function DocPage({ params }: { params: Promise<{ doc: strin
         <article className="docp-body">
           <span className="docp-kicker">{doc.group}</span>
           <h1>{doc.title}</h1>
-          <p className="docp-sum">{doc.summary}</p>
-          {doc.sections.map((s) => (
+          <p className="docp-sum">{soon ? "Coming soon." : doc.summary}</p>
+          {!soon && doc.sections.map((s) => (
             <section key={s.h}>
               <h2>{s.h}</h2>
               {s.p?.map((t, i) => <p key={i}>{t}</p>)}

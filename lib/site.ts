@@ -1,6 +1,8 @@
 // Site-wide SEO constants. Set NEXT_PUBLIC_SITE_URL to the real domain before launch.
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://builderhouse.studio1hq.com").replace(/\/$/, "");
 export const SITE_NAME = "Builder House 2027";
+/** The company that organises Builder House and holds the copyright. */
+export const LEGAL_NAME = "Studi01hq Pvt. Ltd.";
 export const SITE_TITLE = "Builder House 2027 · Kolkata's flagship hackathon by Studio1";
 export const SITE_DESCRIPTION =
   "Builder House 2027 is Kolkata's flagship hackathon by Studio1: a two-stage hackathon in West Bengal, India, with a 48-hour online sprint and a 12-hour in-person finale in Kolkata. Dates, venue and prizes are coming soon.";

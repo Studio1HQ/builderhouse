@@ -13,8 +13,5 @@
 ## Pages
 - [Home](/): overview, timeline, judges, mentors, sponsors, FAQ
 - [Register](/signup)
-- [Participant Handbook](/participant-handbook)
-- [Submission Guidelines](/submission-guidelines)
-- [Code of Conduct](/code-of-conduct)
-- [Travel Guidelines](/travel-guidelines)
+- Participant Handbook, Submission Guidelines, Code of Conduct and Travel Guidelines: coming soon
 - [Privacy Policy](/privacy-policy) · [Terms](/terms) · [Refund Policy](/refund-policy)

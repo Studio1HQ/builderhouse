@@ -1,5 +1,5 @@
 import "server-only";
-import { SITE_URL } from "@/lib/site";
+import { LEGAL_NAME, SITE_URL } from "@/lib/site";
 
 /**
  * Branded, email-client-safe templates (table layout, inline styles, dark header, plain-text twin).
@@ -33,7 +33,7 @@ function layout({ preheader, title, intro, body, cta, footerNote }: {
       </td></tr>
       <tr><td style="padding:20px 32px 28px;font-family:${FONT};font-size:12.5px;line-height:1.6;color:#71717a;border-top:1px solid #f1f1f3;">
         ${footerNote ? `<p style="margin:0 0 10px;">${footerNote}</p>` : ""}
-        <p style="margin:0;">Builder House 2027 · Kolkata's flagship hackathon · Organized by Studio1</p>
+        <p style="margin:0;">Builder House 2027 · Kolkata's flagship hackathon · Organized by ${LEGAL_NAME}</p>
         <p style="margin:10px 0 0;"><img src="${studio1}" width="72" alt="Studio1" style="display:inline-block;width:72px;height:auto;border:0;opacity:0.8;"></p>
       </td></tr>
     </table>
@@ -61,7 +61,7 @@ export function teamRegisteredEmail(t: TeamInfo) {
     cta: { label: "Open your dashboard", url: `${SITE_URL}/dashboard` },
     footerNote: "You're receiving this because you registered a team for Builder House 2027.",
   });
-  const text = `Your team is registered\n\nHi ${leader.name.split(" ")[0]}, ${t.team} is on the list for Builder House 2027.\n\nTeam: ${t.team}\nFrom: ${t.org}, ${t.city}\nCrew: ${t.members.map((m) => m.name).join(", ")}\n\nOpen your dashboard: ${SITE_URL}/dashboard\n\nBuilder House 2027 · Kolkata's flagship hackathon · Organized by Studio1`;
+  const text = `Your team is registered\n\nHi ${leader.name.split(" ")[0]}, ${t.team} is on the list for Builder House 2027.\n\nTeam: ${t.team}\nFrom: ${t.org}, ${t.city}\nCrew: ${t.members.map((m) => m.name).join(", ")}\n\nOpen your dashboard: ${SITE_URL}/dashboard\n\nBuilder House 2027 · Kolkata's flagship hackathon · Organized by ${LEGAL_NAME}`;
   return { subject: `You're in: ${t.team} is registered for Builder House 2027`, html, text };
 }
 
@@ -76,7 +76,7 @@ export function addedToTeamEmail(t: TeamInfo, member: { name: string }) {
     cta: { label: "See the event", url: SITE_URL },
     footerNote: `If you weren't expecting this, reply to this email and we'll remove you from the team.`,
   });
-  const text = `You're on ${t.team}\n\nHi ${member.name.split(" ")[0]}, ${leader.name} registered you as part of ${t.team} for Builder House 2027.\n\nSee the event: ${SITE_URL}\n\nNot expecting this? Reply and we'll remove you.\n\nBuilder House 2027 · Kolkata's flagship hackathon · Organized by Studio1`;
+  const text = `You're on ${t.team}\n\nHi ${member.name.split(" ")[0]}, ${leader.name} registered you as part of ${t.team} for Builder House 2027.\n\nSee the event: ${SITE_URL}\n\nNot expecting this? Reply and we'll remove you.\n\nBuilder House 2027 · Kolkata's flagship hackathon · Organized by ${LEGAL_NAME}`;
   return { subject: `You've been added to ${t.team} for Builder House 2027`, html, text };
 }
 
@@ -90,6 +90,6 @@ export function newsletterWelcomeEmail() {
     cta: { label: "Visit Builder House", url: SITE_URL },
     footerNote: "You're receiving this because you joined the Builder House launch list. Reply with “unsubscribe” and we'll remove you.",
   });
-  const text = `You're on the launch list\n\nThanks for signing up. You'll hear about Builder House 2027 first: dates, venue, registrations and the prize pool.\n\n${SITE_URL}\n\nReply "unsubscribe" to be removed.\n\nBuilder House 2027 · Kolkata's flagship hackathon · Organized by Studio1`;
+  const text = `You're on the launch list\n\nThanks for signing up. You'll hear about Builder House 2027 first: dates, venue, registrations and the prize pool.\n\n${SITE_URL}\n\nReply "unsubscribe" to be removed.\n\nBuilder House 2027 · Kolkata's flagship hackathon · Organized by ${LEGAL_NAME}`;
   return { subject: "You're on the Builder House launch list", html, text };
 }

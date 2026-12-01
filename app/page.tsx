@@ -12,7 +12,7 @@ import { LiveAstronaut, LiveSatellite } from "@/components/LiveSprites";
 import Preloader from "@/components/Preloader";
 import Paraglider from "@/components/Paraglider";
 import MobileNav from "@/components/MobileNav";
-import { DISCORD_URL } from "@/lib/site";
+import { DISCORD_URL, LEGAL_NAME } from "@/lib/site";
 import Reveal from "@/components/Reveal";
 import PixelLogo from "@/components/PixelLogo";
 import TypeChip from "@/components/TypeChip";
@@ -414,7 +414,7 @@ export default function Home() {
             </nav>
           </div>
           <div className="footer-bottom">
-            <span>© 2027 {EVENT.name} · A {EVENT.host} event</span>
+            <span>© 2027 {LEGAL_NAME} · {EVENT.name} is a {EVENT.host} event</span>
             {DISCORD_URL && <a href={DISCORD_URL} target="_blank" rel="noopener noreferrer" className="foot-discord"><PixelIcon name="discord" className="foot-discord-ico" />Join the Discord</a>}
           </div>
         </div>

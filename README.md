@@ -125,4 +125,4 @@ The theme, section order, art inventory, colour, type and do/don't rules are doc
 
 ## Credits
 
-Built for Builder House 2027 · a Studio1 event
+Builder House 2027 · a Studio1 event · © Studi01hq Pvt. Ltd.

@@ -1,5 +1,5 @@
 import { EVENT } from "@/lib/event";
-import { GEO, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
+import { GEO, LEGAL_NAME, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 
 /**
  * Structured data for search & answer engines (SEO / AEO / GEO):
@@ -8,12 +8,12 @@ import { GEO, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
  */
 export default function JsonLd() {
   const org = {
-    "@context": "https://schema.org", "@type": "Organization", name: "Studio1",
+    "@context": "https://schema.org", "@type": "Organization", name: "Studio1", legalName: LEGAL_NAME,
     url: "https://studio1hq.com", logo: `${SITE_URL}/studio1-logo.svg`,
   };
   const site = {
     "@context": "https://schema.org", "@type": "WebSite", name: SITE_NAME, url: SITE_URL,
-    description: SITE_DESCRIPTION, inLanguage: "en-IN", publisher: { "@type": "Organization", name: "Studio1" },
+    description: SITE_DESCRIPTION, inLanguage: "en-IN", publisher: { "@type": "Organization", name: "Studio1", legalName: LEGAL_NAME },
   };
   const faq = {
     "@context": "https://schema.org", "@type": "FAQPage",
@@ -36,7 +36,7 @@ export default function JsonLd() {
       address: { "@type": "PostalAddress", addressLocality: "Kolkata", addressRegion: "West Bengal", addressCountry: "IN" },
       geo: { "@type": "GeoCoordinates", latitude: GEO.lat, longitude: GEO.lng },
     },
-    organizer: { "@type": "Organization", name: "Studio1", url: "https://studio1hq.com" },
+    organizer: { "@type": "Organization", name: "Studio1", legalName: LEGAL_NAME, url: "https://studio1hq.com" },
     offers: { "@type": "Offer", price: "0", priceCurrency: "INR", availability: "https://schema.org/InStock", url: `${SITE_URL}/signup` },
     image: [`${SITE_URL}/opengraph-image`],
   } : null;
