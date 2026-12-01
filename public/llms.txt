@@ -8,10 +8,11 @@
 - Format: Round 1 online (48 hours) → The Cut (top 30 teams) → Round 2 offline finale (12 hours)
 - Teams: 2–4 members; open to students and early-career builders
 - Prize pool: to be announced (goodies, swag and certificates included)
-- Status: registrations opening soon
+- Status: registrations opening soon; join the waitlist on the home page
+- Sponsors and partners: apply at /partner
 
 ## Pages
 - [Home](/): overview, timeline, judges, mentors, sponsors, FAQ
-- [Register](/signup)
+- [Partner with us](/partner): sponsor, chapter, community and event partner applications
 - Participant Handbook, Submission Guidelines, Code of Conduct and Travel Guidelines: coming soon
 - [Privacy Policy](/privacy-policy) · [Terms](/terms) · [Refund Policy](/refund-policy)

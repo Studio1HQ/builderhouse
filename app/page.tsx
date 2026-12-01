@@ -16,7 +16,7 @@ import { DISCORD_URL, LEGAL_NAME } from "@/lib/site";
 import Reveal from "@/components/Reveal";
 import PixelLogo from "@/components/PixelLogo";
 import TypeChip from "@/components/TypeChip";
-import Newsletter from "@/components/Newsletter";
+import Waitlist from "@/components/Waitlist";
 import MusicPlayer from "@/components/MusicPlayer";
 import { PixelCloud, Sun, grassTile, soilTile } from "@/components/PixelArt";
 import {
@@ -89,16 +89,6 @@ function PeopleGrid({ people, light = false, offset = 0, label }: { people: { na
   );
 }
 
-/** Pixel padlock for the locked "coming soon" buttons. */
-function LockGlyph() {
-  return (
-    <svg className="lock-glyph" viewBox="0 0 7 8" shapeRendering="crispEdges" aria-hidden="true">
-      <path d="M2 0h3v1H2zM1 1h1v2H1zM5 1h1v2H5zM0 3h7v5H0z" fill="currentColor" />
-      <path d="M3 5h1v1H3z" fill="#0b1020" />
-    </svg>
-  );
-}
-
 export default function Home() {
   return (
     <>
@@ -122,7 +112,7 @@ export default function Home() {
                 <Link href="/signup" className="btn btn-primary btn-sm">Register</Link>
               </>
             ) : (
-              <span className="btn btn-sm btn-soon nav-soon" aria-disabled="true"><LockGlyph /><span className="nav-soon-l">Register · </span>Soon</span>
+              <a href="#updates" className="btn btn-primary btn-sm nav-soon"><span className="nav-soon-l">Join the waitlist</span><span className="nav-soon-s" aria-hidden="true">Waitlist</span></a>
             )}
             <MobileNav links={NAV} open={REGISTRATION_OPEN} discord={DISCORD_URL} />
           </div>
@@ -162,7 +152,7 @@ export default function Home() {
             <div className="hero-cta">
               {REGISTRATION_OPEN
                 ? <Link href="/signup" className="btn btn-primary">Register now</Link>
-                : <span className="btn btn-soon" aria-disabled="true"><LockGlyph />Registrations opening soon</span>}
+                : <a href="#updates" className="btn btn-primary">Join the waitlist</a>}
               <a href="#about" className="btn btn-glass">Explore</a>
             </div>
           </div>
@@ -320,10 +310,17 @@ export default function Home() {
                 </Reveal>
               ))}
             </div>
+            <Reveal className="partner-cta">
+              <div className="partner-cta-copy">
+                <b>Want your logo up here?</b>
+                <span>Sponsors, chapter partners, partners and community partners: tell us about you.</span>
+              </div>
+              <Link href="/partner" className="btn btn-primary">Apply to partner</Link>
+            </Reveal>
           </div>
         </section>
 
-        {/* ============ 8b. NEWSLETTER ============ */}
+        {/* ============ 8b. WAITLIST (the airlock) ============ */}
         <section id="updates" className="sec newsletter" data-tone="light" data-layer="Sky">
           <div className="container">
             <Reveal className="news-hole">
@@ -332,9 +329,9 @@ export default function Home() {
                 <div className="news-main">
                   <div className="news-copy">
                     <h2 className="h2">Be first through the airlock.</h2>
-                    <p className="news-lede">Dates, venue and registrations land in your inbox before anywhere else.</p>
+                    <p className="news-lede">Join the waitlist. We&apos;ll email you the moment registrations open, with dates and venue.</p>
                   </div>
-                  <Newsletter />
+                  <Waitlist />
                 </div>
                 <div className="hole-bh" aria-hidden="true" />
               </div>

@@ -57,8 +57,8 @@ export const DOCS: Doc[] = [
     summary: `How ${LEGAL_NAME} collects and uses your information.`,
     sections: [
       { h: "Who we are", p: [`Builder House 2027 is organised by ${LEGAL_NAME} ("Studio1", "we", "us"). ${LEGAL_NAME} is responsible for the personal information collected through this website, the registration form and the participant dashboard.`] },
-      { h: "What we collect", list: ["Information you give us: name, email, phone, college or organisation, GitHub and LinkedIn profiles, team details and project submissions.", "Newsletter sign-ups and referral activity.", "Basic technical data such as browser type, needed to run the site securely."] },
-      { h: "How we use it", list: ["To run the hackathon: registration, communication, judging and certificates.", "To send launch updates you've subscribed to.", "To keep the platform secure and prevent abuse."] },
+      { h: "What we collect", list: ["Information you give us: name, email, phone, college or organisation, GitHub and LinkedIn profiles, team details and project submissions.", "Waitlist sign-ups (name, email, whether you're a student or working, college or company), partner applications and referral activity.", "Basic technical data such as browser type, needed to run the site securely."] },
+      { h: "How we use it", list: ["To run the hackathon: registration, communication, judging and certificates.", "To email the waitlist when registrations open, reply to partner applications, and send updates you've subscribed to.", "To keep the platform secure and prevent abuse."] },
       { h: "Sharing", p: ["We don't sell your data. We may share limited information with judges, mentors and sponsors only where needed to run the event, and with service providers who help us operate the platform."] },
       { h: "Your choices", p: [`You can unsubscribe from emails at any time and ask us to access, correct or delete your data by contacting ${CONTACT}.`] },
     ],

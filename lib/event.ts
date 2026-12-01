@@ -76,10 +76,10 @@ export const EVENT = {
   ],
 
   faq: [
-    { q: "When and where is it?", a: "Dates and venue are coming soon. Register when it opens and you'll hear first." },
+    { q: "When and where is it?", a: "Dates and venue are coming soon. Join the waitlist and you'll hear first." },
     { q: "Who can participate?", a: "Students and early builders of any background. If you can build, design or pitch, there's a seat for you." },
     { q: "Do I need a team?", a: "Teams are 2–4 members. Solo? Register anyway — we'll help you find a team before Round 1." },
     { q: "How are projects judged?", a: "Impact, technical depth, design and usability, and the quality of your demo." },
-    { q: "Can my company sponsor or partner?", a: "Yes. Sponsor and partner slots open soon — reach out to the Studio1 team." },
+    { q: "Can my company sponsor or partner?", a: "Yes. Apply on the partner page (builderhouse.studio1hq.com/partner) and the Studio1 team will reply within a few working days." },
   ],
 };
