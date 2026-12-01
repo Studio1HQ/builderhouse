@@ -15,8 +15,8 @@ const EMPTY: Values = { track: "", title: "", tagline: "", description: "", repo
  * Project submission: track (chosen here, on hackathon day), the idea, what was built and links.
  * Locked until submissions open; only the team leader can submit, and can edit until the deadline.
  */
-export default function SubmitForm({ initial, open, leader, team, updatedAt }: {
-  initial: Partial<Values> | null; open: boolean; leader: boolean; team: string | null; updatedAt: string | null;
+export default function SubmitForm({ tracks, initial, open, leader, team, updatedAt }: {
+  tracks: { name: string; icon: string }[]; initial: Partial<Values> | null; open: boolean; leader: boolean; team: string | null; updatedAt: string | null;
 }) {
   const router = useRouter();
   const [v, setV] = useState<Values>({ ...EMPTY, ...Object.fromEntries(Object.entries(initial ?? {}).map(([k, x]) => [k, x ?? ""])) });
@@ -53,7 +53,7 @@ export default function SubmitForm({ initial, open, leader, team, updatedAt }: {
       <fieldset disabled={!editable} className="sub-fs">
         <div className="dform-grid">
           <label className="f"><span className="f-l">Project name <ReqStar /></span><input className="field" required minLength={2} maxLength={80} value={v.title} onChange={set("title")} placeholder="Your project's name" /></label>
-          <div className="f"><span className="f-l">Track <ReqStar /></span><TrackSelect value={v.track} onChange={(t) => { setV({ ...v, track: t }); setState("idle"); }} disabled={!editable} /></div>
+          <div className="f"><span className="f-l">Track <ReqStar /></span><TrackSelect tracks={tracks} value={v.track} onChange={(t) => { setV({ ...v, track: t }); setState("idle"); }} disabled={!editable} /></div>
           <label className="f span2"><span className="f-l">The idea in one line <ReqStar /></span><input className="field" required minLength={10} maxLength={140} value={v.tagline} onChange={set("tagline")} placeholder="Who it's for and what it does" /></label>
           <label className="f span2"><span className="f-l">What are you building? <ReqStar /></span>
             <textarea className="field" required minLength={40} maxLength={4000} rows={6} value={v.description} onChange={set("description")} placeholder="The problem, your solution, how it works and what's next." />

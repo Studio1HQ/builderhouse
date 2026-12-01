@@ -12,11 +12,11 @@ import { LiveAstronaut, LiveSatellite } from "@/components/LiveSprites";
 import Preloader from "@/components/Preloader";
 import Paraglider from "@/components/Paraglider";
 import MobileNav from "@/components/MobileNav";
-import { DISCORD_URL } from "@/lib/site";
+import { DISCORD_URL, LEGAL_NAME } from "@/lib/site";
 import Reveal from "@/components/Reveal";
 import PixelLogo from "@/components/PixelLogo";
 import TypeChip from "@/components/TypeChip";
-import Newsletter from "@/components/Newsletter";
+import Waitlist from "@/components/Waitlist";
 import MusicPlayer from "@/components/MusicPlayer";
 import { PixelCloud, Sun, grassTile, soilTile } from "@/components/PixelArt";
 import {
@@ -25,17 +25,17 @@ import {
 import { EVENT, SOON } from "@/lib/event";
 import { REGISTRATION_OPEN } from "@/lib/launch";
 import { DOCS } from "@/lib/docs";
+import { TRACKS } from "@/lib/tracks";
 
-// mosaic colour per domain: AI orange, Web3 violet, Cybersecurity green, Open Build pink
-
-const NAV = [
+// Domains (tracks) only appear once revealed; see lib/tracks.ts.
+const NAV: [string, string][] = [
   ["About", "#about"],
   ["Timeline", "#timeline"],
-  ["Domains", "#domains"],
+  ...(TRACKS.length ? [["Domains", "#domains"] as [string, string]] : []),
   ["Team", "#team"],
   ["Sponsors", "#sponsors"],
   ["FAQ", "#faq"],
-] as const;
+];
 
 function ByStudio1({ className = "" }: { className?: string }) {
   return (
@@ -89,16 +89,6 @@ function PeopleGrid({ people, light = false, offset = 0, label }: { people: { na
   );
 }
 
-/** Pixel padlock for the locked "coming soon" buttons. */
-function LockGlyph() {
-  return (
-    <svg className="lock-glyph" viewBox="0 0 7 8" shapeRendering="crispEdges" aria-hidden="true">
-      <path d="M2 0h3v1H2zM1 1h1v2H1zM5 1h1v2H5zM0 3h7v5H0z" fill="currentColor" />
-      <path d="M3 5h1v1H3z" fill="#0b1020" />
-    </svg>
-  );
-}
-
 export default function Home() {
   return (
     <>
@@ -122,9 +112,9 @@ export default function Home() {
                 <Link href="/signup" className="btn btn-primary btn-sm">Register</Link>
               </>
             ) : (
-              <span className="btn btn-sm btn-soon nav-soon" aria-disabled="true"><LockGlyph /><span className="nav-soon-l">Register · </span>Soon</span>
+              <a href="#updates" className="btn btn-primary btn-sm nav-soon"><span className="nav-soon-l">Join the waitlist</span><span className="nav-soon-s" aria-hidden="true">Waitlist</span></a>
             )}
-            <MobileNav links={NAV.map(([l, h]) => [l, h] as [string, string])} open={REGISTRATION_OPEN} discord={DISCORD_URL} />
+            <MobileNav links={NAV} open={REGISTRATION_OPEN} discord={DISCORD_URL} />
           </div>
         </div>
       </header>
@@ -151,18 +141,18 @@ export default function Home() {
           <div className="obj h-astro"><div data-parallax="0.5"><LiveAstronaut className="px astro float-spin" /></div></div>
 
           <div className="container hero-copy">
-            <TypeChip lines={["Hackathon by Studio1", "Offline finale · 12 hours", "AI · Web3 · Cybersecurity", "Registrations opening soon"]} />
+            <TypeChip lines={["Studio1's first-ever hackathon", "Kolkata · 2027", "Registrations opening soon"]} />
             <div className="title-block">
               <h1 className="hero-title">{EVENT.name.toLowerCase()} {EVENT.year}</h1>
               {/* phones: drains the colour out of the inverted title, so it reads white on the sky and dark over planets */}
               <span className="hero-title hero-title-mono" aria-hidden="true">{EVENT.name.toLowerCase()} {EVENT.year}</span>
               <ByStudio1 className="hero-by" />
             </div>
-            <p className="hero-lede">A two-stage hackathon for people who ship. Prototype online for 48 hours, then build it for real at a 12-hour in-person finale across AI, Web3, Cybersecurity, FinTech and more.</p>
+            <p className="hero-lede">Studio1&apos;s first-ever hackathon, and an open house for anyone who loves to build.<span className="lede-more"> Bring an idea, find your crew, learn from people who&apos;ve shipped, and make something real.</span> Come build with us.</p>
             <div className="hero-cta">
               {REGISTRATION_OPEN
                 ? <Link href="/signup" className="btn btn-primary">Register now</Link>
-                : <span className="btn btn-soon" aria-disabled="true"><LockGlyph />Registrations opening soon</span>}
+                : <a href="#updates" className="btn btn-primary">Join the waitlist</a>}
               <a href="#about" className="btn btn-glass">Explore</a>
             </div>
           </div>
@@ -205,9 +195,11 @@ export default function Home() {
               ))}
             </div>
             <div className="prize-row">
-              <PrizeCounter value={EVENT.prizePool} suffix="+" label="Prize pool" sub="In credits, goodies, swag, certificates and prizes"
+              <PrizeCounter value={EVENT.prizePool} suffix={EVENT.prizePool ? "+" : ""} label="Prize pool" sub="In credits, goodies, swag, certificates and prizes"
                 perks={[
-                  { icon: "coins", t: "Cash & credits", d: "Cash prizes and partner credits", color: "#ffc531" },
+                  EVENT.prizePool
+                    ? { icon: "coins", t: "Cash & credits", d: "Cash prizes and partner credits", color: "#ffc531" }
+                    : { icon: "coins", t: "Surprise, surprise", d: "Paid in Studio1 coins, for now", color: "#ffc531" },
                   { icon: "gift", t: "Goodies & swag", d: "Tees, stickers and builder kits", color: "#ff6fa8" },
                   { icon: "cert", t: "Certificates", d: "Verifiable, with rank badges", color: "#5aa9ff" },
                 ]} />
@@ -222,13 +214,13 @@ export default function Home() {
           <div className="obj obj-rocket-fly"><Rocket className="px rocket-fly" /></div>
 
           <div className="container narrow">
-            <Head eyebrow="Timeline" title="Rounds & schedule." soon />
+            <Head eyebrow="Timeline" title="What's ahead." soon />
             <ol className="timeline">
               {EVENT.timeline.map((t, i) => (
                 <Reveal key={t.title} delay={i * 90} className="tl-item">
                   <span className="tl-node" aria-hidden="true" />
                   <div className="glass tl-card">
-                    <span className="tl-ico" style={{ boxShadow: `inset 0 0 0 1px ${STAGE_COLORS[i]}55`, background: `${STAGE_COLORS[i]}14` }}><StageGlyph i={i} className="tl-glyph" /></span>
+                    <span className="tl-ico" style={{ boxShadow: `inset 0 0 0 1px ${STAGE_COLORS[t.glyph]}55`, background: `${STAGE_COLORS[t.glyph]}14` }}><StageGlyph i={t.glyph} className="tl-glyph" /></span>
                     <div className="tl-txt">
                       <h3>{t.title}</h3>
                       <p>{t.detail}</p>
@@ -241,23 +233,25 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ============ 4. DOMAINS — atmosphere ============ */}
-        <section id="domains" className="sec domains" data-tone="dark" data-layer="Mesosphere">
-          <div className="container">
-            <Head eyebrow="Domains" title="Pick your arena." />
-            <div className="tracks trk-grid">
-              {EVENT.domains.map((t, i) => (
-                <Reveal key={t.name} delay={i * 80} className={`trk trk-c${i}`}>
-                  <p className="trk-copy"><strong>{t.name}.</strong> {t.blurb}</p>
-                  <TrackGlyph icon={t.icon} color={TRACK_COLORS[i]} className="trk-glyph" />
-                </Reveal>
-              ))}
+        {/* ============ 4. DOMAINS — atmosphere (hidden until tracks are revealed; Judges takes over the fade) ============ */}
+        {TRACKS.length > 0 && (
+          <section id="domains" className="sec domains" data-tone="dark" data-layer="Mesosphere">
+            <div className="container">
+              <Head eyebrow="Domains" title="Pick your arena." />
+              <div className="tracks trk-grid">
+                {TRACKS.map((t, i) => (
+                  <Reveal key={t.name} delay={i * 80} className={`trk trk-c${i}`}>
+                    <p className="trk-copy"><strong>{t.name}.</strong> {t.blurb}</p>
+                    <TrackGlyph icon={t.icon} color={TRACK_COLORS[i]} className="trk-glyph" />
+                  </Reveal>
+                ))}
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+        )}
 
         {/* ============ 5. JUDGES — high sky ============ */}
-        <section id="judges" className="sec judges" data-tone="dark" data-layer="Stratosphere">
+        <section id="judges" className={`sec judges${TRACKS.length ? "" : " judges-fade"}`} data-tone="dark" data-layer="Stratosphere">
           <div className="obj obj-sun"><div data-parallax="0.15"><Sun className="sun" /></div></div>
           <div className="obj obj-cloud-a"><div data-parallax="0.25"><PixelCloud className="px cloud drift" /></div></div>
           <div className="obj flock f-1"><Bird className="b1" /><Bird className="b2" /><Bird className="b3" /><Bird className="b4" /></div>
@@ -316,10 +310,17 @@ export default function Home() {
                 </Reveal>
               ))}
             </div>
+            <Reveal className="partner-cta">
+              <div className="partner-cta-copy">
+                <b>Want your logo up here?</b>
+                <span>Sponsors, chapter partners, partners and community partners: tell us about you.</span>
+              </div>
+              <Link href="/partner" className="btn btn-primary">Apply to partner</Link>
+            </Reveal>
           </div>
         </section>
 
-        {/* ============ 8b. NEWSLETTER ============ */}
+        {/* ============ 8b. WAITLIST (the airlock) ============ */}
         <section id="updates" className="sec newsletter" data-tone="light" data-layer="Sky">
           <div className="container">
             <Reveal className="news-hole">
@@ -328,9 +329,9 @@ export default function Home() {
                 <div className="news-main">
                   <div className="news-copy">
                     <h2 className="h2">Be first through the airlock.</h2>
-                    <p className="news-lede">Dates, venue and registrations land in your inbox before anywhere else.</p>
+                    <p className="news-lede">Join the waitlist. We&apos;ll email you the moment registrations open, with dates and venue.</p>
                   </div>
-                  <Newsletter />
+                  <Waitlist />
                 </div>
                 <div className="hole-bh" aria-hidden="true" />
               </div>
@@ -410,9 +411,8 @@ export default function Home() {
             </nav>
           </div>
           <div className="footer-bottom">
-            <span>© 2027 {EVENT.name} · A {EVENT.host} event</span>
+            <span>© 2027 {LEGAL_NAME} · {EVENT.name} is a {EVENT.host} event</span>
             {DISCORD_URL && <a href={DISCORD_URL} target="_blank" rel="noopener noreferrer" className="foot-discord"><PixelIcon name="discord" className="foot-discord-ico" />Join the Discord</a>}
-            <span>Made by <a href="https://souradeep.me" target="_blank" rel="noopener noreferrer" className="credit">Souradeep</a></span>
           </div>
         </div>
       </footer>

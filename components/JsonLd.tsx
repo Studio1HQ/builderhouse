@@ -1,5 +1,5 @@
 import { EVENT } from "@/lib/event";
-import { GEO, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
+import { GEO, LEGAL_NAME, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 
 /**
  * Structured data for search & answer engines (SEO / AEO / GEO):
@@ -8,19 +8,21 @@ import { GEO, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
  */
 export default function JsonLd() {
   const org = {
-    "@context": "https://schema.org", "@type": "Organization", name: "Studio1",
+    "@context": "https://schema.org", "@type": "Organization", name: "Studio1", legalName: LEGAL_NAME,
     url: "https://studio1hq.com", logo: `${SITE_URL}/studio1-logo.svg`,
   };
   const site = {
     "@context": "https://schema.org", "@type": "WebSite", name: SITE_NAME, url: SITE_URL,
-    description: SITE_DESCRIPTION, inLanguage: "en-IN", publisher: { "@type": "Organization", name: "Studio1" },
+    description: SITE_DESCRIPTION, inLanguage: "en-IN", publisher: { "@type": "Organization", name: "Studio1", legalName: LEGAL_NAME },
   };
   const faq = {
     "@context": "https://schema.org", "@type": "FAQPage",
     mainEntity: [
       { q: "What is Builder House 2027?", a: SITE_DESCRIPTION },
-      { q: "Where is Builder House 2027 held?", a: "The offline finale is in Kolkata, West Bengal, India. The exact venue will be announced to finalists." },
-      { q: "What is the prize pool?", a: "₹1,00,000+ in credits, goodies, swags, certificates, prizes and more." },
+      { q: "Where is Builder House 2027 held?", a: "In Kolkata, West Bengal, India. The venue will be announced soon." },
+      { q: "What is the prize pool?", a: EVENT.prizePool
+        ? `₹${EVENT.prizePool.toLocaleString("en-IN")}+ in credits, goodies, swags, certificates, prizes and more.`
+        : "It's a surprise for now. The prize pool will be announced soon, along with goodies, swag and certificates." },
       ...EVENT.faq.map((f) => ({ q: f.q, a: f.a })),
     ].map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
   };
@@ -34,7 +36,7 @@ export default function JsonLd() {
       address: { "@type": "PostalAddress", addressLocality: "Kolkata", addressRegion: "West Bengal", addressCountry: "IN" },
       geo: { "@type": "GeoCoordinates", latitude: GEO.lat, longitude: GEO.lng },
     },
-    organizer: { "@type": "Organization", name: "Studio1", url: "https://studio1hq.com" },
+    organizer: { "@type": "Organization", name: "Studio1", legalName: LEGAL_NAME, url: "https://studio1hq.com" },
     offers: { "@type": "Offer", price: "0", priceCurrency: "INR", availability: "https://schema.org/InStock", url: `${SITE_URL}/signup` },
     image: [`${SITE_URL}/opengraph-image`],
   } : null;

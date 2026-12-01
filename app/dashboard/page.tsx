@@ -33,7 +33,7 @@ export default async function Overview() {
             {EVENT.timeline.map((t, i) => (
               <li key={t.title} className={i === 0 ? "now" : ""}>
                 <span className="dtl-node" aria-hidden="true" />
-              <span className="dtl-ico"><StageGlyph i={i} className="dtl-glyph" /></span>
+              <span className="dtl-ico"><StageGlyph i={t.glyph} className="dtl-glyph" /></span>
                 <div><b>{t.title}</b><span>{t.detail}</span></div>
                 <Pill tone={i === 0 ? "live" : "soon"}>{i === 0 ? "Next" : t.when}</Pill>
               </li>

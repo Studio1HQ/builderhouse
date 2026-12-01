@@ -1,4 +1,5 @@
 // All event content lives here — edit this file to update the whole site.
+// Tracks live in lib/tracks.ts (server-only, hidden until TRACKS_REVEALED=true).
 // See docs/THEME.md for the design system and section order.
 
 export const SOON = "Coming soon";
@@ -21,44 +22,30 @@ export const EVENT = {
   name: "Builder House",
   year: "’27",
   host: "Studio1",
-  tagline: "12 hours of endless possibilities.",
+  tagline: "Come build with us.",
   status: SOON,
   teamSize: "2–4 members",
   registerUrl: "#",
-  prizePool: 100000, // ₹
+  // ₹ amount. null = surprise: the slot machine lands on "???" until the prize pool is announced.
+  prizePool: null as number | null,
 
   about: {
     title: "Welcome to the house.",
-    body: "Builder House is Kolkata's flagship hackathon by Studio1, for people who ship. Two stages, one goal: take an idea from zero to a working demo, then build it for real in the room with mentors, judges and a few hundred other builders.",
-    stats: [
-      { v: "12h", k: "Offline finale" },
-      { v: "48h", k: "Online sprint" },
-      { v: "4", k: "Domains" },
-      { v: "30", k: "Teams in the final" },
-    ],
+    body: "Builder House is Studio1's first-ever hackathon, built on a simple idea: the best way to learn is to build. It's a place to meet other builders, learn from people who've shipped, and turn an idea into something real. The details are on their way. Join the waitlist and you'll hear first.",
     facts: [
       { k: "Date", v: SOON, icon: "calendar" },
       { k: "Location", v: SOON, icon: "pin" },
       { k: "Team size", v: "2–4 members", icon: "team" },
-      { k: "Format", v: "Online + offline", icon: "globe" },
+      { k: "Format", v: SOON, icon: "globe" },
     ],
   },
 
+  // Kept high-level for the soft launch. glyph = StageGlyph art: 0 clipboard, 1 laptop, 2 scissors, 3 house, 4 trophy.
   timeline: [
-    { title: "Registrations open", detail: "Form your team and sign up.", when: SOON },
-    { title: "Round 1", detail: "48-hour online build sprint.", when: SOON },
-    { title: "The Cut", detail: "Top 30 teams advance.", when: SOON },
-    { title: "Round 2", detail: "12-hour offline finale.", when: SOON },
-    { title: "Demos & awards", detail: "Pitch, get judged, celebrate.", when: SOON },
-  ],
-
-  domains: [
-    { name: "AI", icon: "ai", blurb: "Agents, copilots and models that actually ship. Build the tool you wish existed.", tags: ["Agents", "RAG", "Copilots"] },
-    { name: "Web3", icon: "web3", blurb: "Onchain apps, wallets and protocols, with UX a normal person can use.", tags: ["DeFi", "Wallets", "Infra"] },
-    { name: "Cybersecurity", icon: "shield", blurb: "Break it, then fix it. Tooling that keeps builders and users safe.", tags: ["AppSec", "Privacy", "Tooling"] },
-    { name: "FinTech", icon: "fintech", blurb: "Payments, credit and money tools built for how India actually spends.", tags: ["Payments", "UPI", "Lending"] },
-    { name: "Sustainability", icon: "climate", blurb: "Climate, energy and civic tech that makes cities like Kolkata better to live in.", tags: ["Climate", "Energy", "Civic"] },
-    { name: "Open Build", icon: "build", blurb: "Doesn't fit a box? Good. Bring the unusual idea and make it real.", tags: ["Dev tools", "Hardware", "Anything"] },
+    { title: "Registrations open", detail: "Form your team and sign up.", when: SOON, glyph: 0 },
+    { title: "Build", detail: "Bring an idea and make it real.", when: SOON, glyph: 1 },
+    { title: "Builder House", detail: "Builders, mentors and judges under one roof.", when: SOON, glyph: 3 },
+    { title: "Demos & awards", detail: "Show what you built and celebrate.", when: SOON, glyph: 4 },
   ],
 
   // Fill these in when announced. Empty name → placeholder card is shown.
@@ -84,10 +71,10 @@ export const EVENT = {
   ],
 
   faq: [
-    { q: "When and where is it?", a: "Dates and venue are coming soon. Register when it opens and you'll hear first." },
+    { q: "When and where is it?", a: "Dates and venue are coming soon. Join the waitlist and you'll hear first." },
     { q: "Who can participate?", a: "Students and early builders of any background. If you can build, design or pitch, there's a seat for you." },
-    { q: "Do I need a team?", a: "Teams are 2–4 members. Solo? Register anyway — we'll help you find a team before Round 1." },
+    { q: "Do I need a team?", a: "Teams are 2–4 members. Solo? Join the waitlist anyway — we'll help you find a team before the hackathon." },
     { q: "How are projects judged?", a: "Impact, technical depth, design and usability, and the quality of your demo." },
-    { q: "Can my company sponsor or partner?", a: "Yes. Sponsor and partner slots open soon — reach out to the Studio1 team." },
+    { q: "Can my company sponsor or partner?", a: "Yes. Apply on the partner page (builderhouse.studio1hq.com/partner) and the Studio1 team will reply within a few working days." },
   ],
 };

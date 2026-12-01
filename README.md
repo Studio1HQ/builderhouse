@@ -1,6 +1,6 @@
 # Builder House 2027
 
-**A two-stage hackathon by [Studio1](https://studio1hq.com): a 48-hour online build sprint, then a 12-hour in-person finale across AI, Web3, Cybersecurity and Open Build.**
+**A two-stage hackathon by [Studio1](https://studio1hq.com): a 48-hour online build sprint, then a 12-hour in-person finale in Kolkata.**
 
 This repository holds the event website and the participant ("crew") dashboard. The whole experience is one continuous pixel-art journey from deep space down to the ground: scrolling the landing page is a descent from orbit, through the atmosphere and sky, to the grass.
 
@@ -105,7 +105,12 @@ lib/                 content (event.ts, docs.ts), auth/session, rate limiting, s
 public/              brand logos
 ```
 
-Event content (dates, domains, people, sponsors, FAQ) lives in **`lib/event.ts`**. Guideline and policy copy lives in **`lib/docs.ts`**.
+Event content (dates, people, sponsors, FAQ, prize pool) lives in **`lib/event.ts`**. Tracks (domains) live in **`lib/tracks.ts`**. Guideline and policy copy lives in **`lib/docs.ts`**.
+
+### Soft launch
+
+- **Tracks are hidden** everywhere (landing page, dashboard, submission form and API) until `TRACKS_REVEALED=true` is set in the environment. `lib/tracks.ts` is server-only, so the list never reaches the browser while hidden. Redeploy after changing it, since the landing page is static.
+- **The prize pool is a surprise.** While `EVENT.prizePool` is `null`, the slot machine lands on `???`. Set it to the amount in rupees to show the number again.
 
 ## Security & scale
 
@@ -120,4 +125,4 @@ The theme, section order, art inventory, colour, type and do/don't rules are doc
 
 ## Credits
 
-Built for Builder House 2027 · a Studio1 event · Made by [Souradeep](https://souradeep.me)
+Builder House 2027 · a Studio1 event · © Studi01hq Pvt. Ltd.

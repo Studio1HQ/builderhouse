@@ -33,7 +33,12 @@ export default function MobileNav({ links, open: regOpen, discord }: { links: [s
               <Link href="/login" className="btn btn-glass btn-sm" onClick={() => setOpen(false)}>Log in</Link>
               <Link href="/signup" className="btn btn-primary btn-sm" onClick={() => setOpen(false)}>Register</Link>
             </div>
-          ) : <span className="mnav-note">Registrations opening soon</span>}
+          ) : (
+            <div className="mnav-cta">
+              <span className="mnav-note">Registrations opening soon</span>
+              <a href="#updates" className="btn btn-primary btn-sm" onClick={() => setOpen(false)}>Join the waitlist</a>
+            </div>
+          )}
           {discord && <a href={discord} target="_blank" rel="noopener noreferrer" className="mnav-discord">Join the Discord ↗</a>}
         </nav>
       )}

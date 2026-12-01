@@ -1,6 +1,12 @@
 // Public guideline & policy pages. Edit copy here; pages render from this file.
 // NOTE: policy texts are starting templates — have them reviewed before launch.
+import { LEGAL_NAME } from "@/lib/site";
 export type Doc = { slug: string; title: string; group: "Guidelines" | "Legal"; summary: string; sections: { h: string; p?: string[]; list?: string[] }[] };
+
+// Soft launch: the Guidelines pages (handbook, submission, conduct, travel) only say "Coming soon"
+// until this is true. Their copy below stays ready. The Legal pages are always published.
+export const GUIDELINES_PUBLISHED = false;
+export const isComingSoon = (d: Doc) => d.group === "Guidelines" && !GUIDELINES_PUBLISHED;
 
 const CONTACT = "the Builder House team via the official channels shared at registration";
 
@@ -48,10 +54,11 @@ export const DOCS: Doc[] = [
   },
   {
     slug: "privacy-policy", title: "Privacy Policy", group: "Legal",
-    summary: "How we collect and use your information.",
+    summary: `How ${LEGAL_NAME} collects and uses your information.`,
     sections: [
-      { h: "What we collect", list: ["Information you give us: name, email, phone, college or organisation, GitHub and LinkedIn profiles, team details and project submissions.", "Newsletter sign-ups and referral activity.", "Basic technical data such as browser type, needed to run the site securely."] },
-      { h: "How we use it", list: ["To run the hackathon: registration, communication, judging and certificates.", "To send launch updates you've subscribed to.", "To keep the platform secure and prevent abuse."] },
+      { h: "Who we are", p: [`Builder House 2027 is organised by ${LEGAL_NAME} ("Studio1", "we", "us"). ${LEGAL_NAME} is responsible for the personal information collected through this website, the registration form and the participant dashboard.`] },
+      { h: "What we collect", list: ["Information you give us: name, email, phone, college or organisation, GitHub and LinkedIn profiles, team details and project submissions.", "Waitlist sign-ups (name, email, whether you're a student or working, college or company), partner applications and referral activity.", "Basic technical data such as browser type, needed to run the site securely."] },
+      { h: "How we use it", list: ["To run the hackathon: registration, communication, judging and certificates.", "To email the waitlist when registrations open, reply to partner applications, and send updates you've subscribed to.", "To keep the platform secure and prevent abuse."] },
       { h: "Sharing", p: ["We don't sell your data. We may share limited information with judges, mentors and sponsors only where needed to run the event, and with service providers who help us operate the platform."] },
       { h: "Your choices", p: [`You can unsubscribe from emails at any time and ask us to access, correct or delete your data by contacting ${CONTACT}.`] },
     ],
@@ -60,8 +67,9 @@ export const DOCS: Doc[] = [
     slug: "terms", title: "Terms", group: "Legal",
     summary: "The rules for using this site and taking part.",
     sections: [
-      { h: "Acceptance", p: ["By registering for or taking part in Builder House 2027, you agree to these terms, the Code of Conduct and the Submission Guidelines."] },
+      { h: "Acceptance", p: [`These terms are an agreement between you and ${LEGAL_NAME} ("Studio1"), which organises Builder House 2027. By registering for or taking part in Builder House 2027, you agree to these terms, the Code of Conduct and the Submission Guidelines.`] },
       { h: "Your project", p: ["You keep ownership of what you build. By submitting, you allow Studio1 to showcase your project name, description, screenshots and demo for promoting the event."] },
+      { h: "Our content", p: [`The Builder House name, logos, artwork and the content of this website are © ${LEGAL_NAME}. Please don't reuse them without permission, beyond sharing or talking about the event.`] },
       { h: "Eligibility & disqualification", p: ["Organisers may disqualify any participant or team that breaks the rules, provides false information or behaves in a way that harms others."] },
       { h: "Changes", p: ["We may update the schedule, format or these terms. We'll communicate significant changes through the dashboard and email."] },
       { h: "Liability", p: ["The event is provided as-is. To the extent permitted by law, Studio1 is not liable for indirect losses arising from participation."] },
@@ -69,11 +77,11 @@ export const DOCS: Doc[] = [
   },
   {
     slug: "refund-policy", title: "Refund Policy", group: "Legal",
-    summary: "Fees and refunds.",
+    summary: `Fees and refunds for Builder House 2027, organised by ${LEGAL_NAME}.`,
     sections: [
       { h: "Participation fee", p: ["If participation is free, no payment is collected and this policy does not apply."] },
-      { h: "Paid items", p: ["If any paid item is offered (such as merchandise or optional add-ons), refund eligibility and timelines will be stated at the time of purchase."] },
-      { h: "Cancellations", p: [`If the event is cancelled by the organisers, any fees paid will be refunded in full. For questions, contact ${CONTACT}.`] },
+      { h: "Paid items", p: [`If ${LEGAL_NAME} offers any paid item (such as merchandise or optional add-ons), refund eligibility and timelines will be stated at the time of purchase.`] },
+      { h: "Cancellations", p: [`If ${LEGAL_NAME} cancels the event, any fees paid will be refunded in full. For questions, contact ${CONTACT}.`] },
     ],
   },
 ];

@@ -21,7 +21,7 @@ All illustration is **pixel art**: hand-drawn or procedurally generated, shaded 
 | 1 | Hero | `top` | Deep space, pure black `#000` | dark | Chip, title `builder house ’27`, "by Studio1" **right-aligned under the title**, one-line lede, Register + Explore buttons, pixel Earth rising from the bottom |
 | 2 | About | `about` | Orbit, black | dark | Welcome title + body, stat row, 4 fact cards (Date, Location, Team size, Format) with pixel icons |
 | 3 | Timeline | `timeline` | Outer space, black | dark | Rounds & schedule as a vertical timeline. Each item shows "Coming soon" until dates are set |
-| 4 | Domains | `domains` | Atmosphere, black → `#1f63bf` | dark | 4 tracks: AI, Web3, Cybersecurity, Open Build. A rocket launches up through this section as you scroll |
+| 4 | Domains | `domains` | Atmosphere, black → `#1f63bf` | dark | Track cards from `lib/tracks.ts`. Hidden until `TRACKS_REVEALED=true`; while hidden, Judges carries this black → blue fade (`.judges-fade`) |
 | 5 | Judges | `judges` | High sky `#1f63bf → #2a74d3` | dark | Placeholder cards ("Revealing soon") until announced |
 | 6 | Mentors | `mentors` | Sky `#2a74d3 → #4d96ea` | dark | Placeholder cards until announced |
 | 7 | Team | `team` | Low sky `#4d96ea → #9ccffb` | light | Crew cards (role shown, name "Revealing soon" until filled) |

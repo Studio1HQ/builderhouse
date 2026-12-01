@@ -16,7 +16,7 @@ const GROUPS: Group[] = [
   {
     key: "resources", title: "Build kits", sub: "Start from a solid base, not a blank file.",
     items: [
-      { icon: "build", t: "Starter templates", d: "Next.js app, Python AI agent and smart-contract boilerplates, wired up and ready to fork.", meta: "GitHub · 3 repos", href: "#" },
+      { icon: "build", t: "Starter templates", d: "Next.js app, Python AI agent and API boilerplates, wired up and ready to fork.", meta: "GitHub · 3 repos", href: "#" },
       { icon: "upload", t: "Pitch deck template", d: "A 6-slide deck in the Builder House style: problem, solution, demo, stack, impact, team.", meta: "PPTX + Google Slides", href: "#" },
       { icon: "book", t: "README template", d: "The structure judges look for, with setup, architecture and demo sections.", meta: "Markdown", href: "#" },
       { icon: "grid", t: "Brand & design kit", d: "Builder House 2027 and Studio1 logos, pixel assets, colours and type.", meta: "ZIP · Figma", href: "#" },
@@ -28,7 +28,7 @@ const GROUPS: Group[] = [
       { icon: "ai", t: "AI model credits", d: "Credits for LLM and multimodal APIs to power agents, copilots and RAG apps.", meta: "Per team", href: "#" },
       { icon: "globe", t: "Cloud & hosting", d: "Hosting, serverless and storage credits to ship your demo to a real URL.", meta: "Per team", href: "#" },
       { icon: "shield", t: "Database & auth", d: "Managed Postgres, auth and edge functions so you don't build plumbing.", meta: "Per team", href: "#" },
-      { icon: "web3", t: "Web3 infra", d: "RPC endpoints, testnet faucets and indexer access for onchain builds.", meta: "Per team", href: "#" },
+      { icon: "gear", t: "Dev tools & APIs", d: "Partner APIs, SDKs and developer tools to speed up your build.", meta: "Per team", href: "#" },
     ],
   },
   {
