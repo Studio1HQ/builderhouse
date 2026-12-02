@@ -292,11 +292,23 @@ When everything passes, delete the test team and test accounts (admin **Teams �
 | Download data | Admin → Exports (every export is logged) |
 | See who did what | Admin → Audit Logs |
 | Check system health / email | Admin → Settings |
-| Change event text, dates, FAQ | Edit `lib/event.ts`, push to GitHub (Vercel redeploys automatically) |
+| Change event text, dates, FAQ | Edit `lib/event.ts`, open a pull request and merge it (see below) |
 | Change the database | New file in `db/migrations/`, then `npm run db:migrate` |
 | Regenerate social images | See `socials/README.md` |
 
-Every push to `main` on GitHub redeploys that app automatically on Vercel.
+Every new commit on `main` redeploys that app automatically on Vercel, as long as Vercel accepts the commit's author (see below).
+
+### Shipping changes: branch → pull request → merge
+
+Vercel only builds commits made by accounts on the Vercel team that owns the project. Commits pushed straight to `main` by anyone else show **"Deployment was blocked"** on GitHub. So changes go through a pull request:
+
+1. Push work to the `soft-launch` branch, not `main`.
+2. Open a pull request into `main`. Vercel builds a preview of the branch, if the branch author has access.
+3. **Merge it while signed in to GitHub as an account on the Vercel team** (the Studio1HQ account), using **Create a merge commit**. That merge commit belongs to the Vercel team account, so Vercel deploys it to production.
+   Don't use "Squash and merge" or "Rebase and merge": those keep the branch author's name on the commit, and Vercel may block it again.
+4. Delete the branch after merging.
+
+If a commit on `main` was blocked anyway, a Vercel team member can open the project → **Deployments** → **Create Deployment** (branch `main`), or **Redeploy** the latest one.
 
 ---
 
