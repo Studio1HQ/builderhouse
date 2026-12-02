@@ -2621,9 +2621,9 @@ html[data-nav="light"] .mp-hint { color: #0b2a5c; background: rgba(255, 255, 255
 @media (max-width: 600px) { .mp-hint { right: auto; left: 50%; top: calc(100% + 8px); transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .mp-hint { animation: none; } }
 
-/* newsletter on phones: room for the black hole below the form (never under the text) */
+/* newsletter on phones and tablets: room for the black hole below the form (never under the text) */
+@media (max-width: 960px) { .news-hole .news-main { padding-bottom: 230px; } }
 @media (max-width: 760px) {
-  .news-hole .news-main { padding-bottom: 230px; }
   .news-hole .h2 { font-size: clamp(30px, 8.5vw, 40px); }
 }
 /* airlock locked until a valid email is typed */
@@ -2809,3 +2809,55 @@ html[data-nav="light"] .mp-hint { color: #0b2a5c; background: rgba(255, 255, 255
 /* phones: the astronaut floats down by the Earth, clear of the hero line and buttons (it used to drift over them) */
 @media (max-width: 600px) { .h-astro { bottom: 5% !important; } }
 @media (max-width: 600px) and (max-height: 780px) { .h-astro { display: none; } }
+
+/* ---------- waitlist + partner forms: polished controls (all sizes) ---------- */
+/* option buttons: an even segmented grid instead of wrapping pills */
+.wl-roles .wl-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.pf-kinds .wl-chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.wl-chips .wl-chip { justify-content: center; text-align: center; height: auto; min-height: 44px; padding: 8px 10px; border-radius: 10px; line-height: 1.25; font-weight: 500; }
+.wl-chips .wl-chip.is-on { background: rgba(26, 127, 232, 0.2); border-color: #4ea3ff; box-shadow: inset 0 0 0 1px #4ea3ff; }
+/* consent: one quiet panel with real (styled) checkboxes */
+.cticks { gap: 12px; padding: 14px 16px; border-radius: 12px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.09); }
+.ctick label { gap: 12px; }
+.ctick input[type="checkbox"] {
+  -webkit-appearance: none; appearance: none; flex: none; width: 18px; height: 18px; margin: 1px 0 0; border-radius: 5px;
+  background: rgba(255, 255, 255, 0.04) center / 12px 12px no-repeat; border: 1.5px solid rgba(255, 255, 255, 0.32);
+  transition: background-color 0.15s, border-color 0.15s;
+}
+.ctick input[type="checkbox"]:hover { border-color: rgba(255, 255, 255, 0.55); }
+.ctick input[type="checkbox"]:checked {
+  background-color: #1a7fe8; border-color: #1a7fe8;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2l2.3 2.3 4.7-5' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+.ctick input[type="checkbox"]:focus-visible { outline: 2px solid #4ea3ff; outline-offset: 2px; }
+.ctick input[aria-invalid="true"] { border-color: #ff8f7a; }
+.ctick .f-err { padding-left: 30px; margin-top: 4px; }
+.pf-foot .btn { min-width: 200px; justify-content: center; }
+
+/* ---------- phones: forms, team cards and sponsor slots ---------- */
+@media (max-width: 600px) {
+  .wl-roles .wl-chips { gap: 6px; }
+  .wl-chips .wl-chip { font-size: 13px; padding: 8px 6px; }
+  .pf-kinds .wl-chips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cticks { padding: 12px 14px; }
+  .wl-foot { flex-direction: column; align-items: stretch; gap: 10px; }
+  .wl-foot .btn-airlock { width: 100%; }
+  .wl-foot .news-msg { text-align: center; }
+  .pf-foot { flex-direction: column; align-items: stretch; }
+  .pf-foot .btn { width: 100%; min-width: 0; }
+  /* team: the "Soon" badge sits under the name instead of spilling out of the card */
+  .person-row { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .person-name { font-size: 16px; line-height: 1.25; }
+  .person-role { font-size: 11.5px; }
+  /* sponsors: compact slots, and a lone last slot spans the row */
+  .tier-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .tier-row > .logo-slot:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .logo-slot { height: 72px; }
+  .logo-slot.is-lg { height: 88px; }
+  .tiers { gap: 26px; }
+}
+/* wider screens: one row of options, sized to their labels, never wrapping */
+@media (min-width: 601px) {
+  .wl-roles .wl-chips, .pf-kinds .wl-chips { display: flex; flex-wrap: nowrap; }
+  .wl-chips .wl-chip { flex: 1 1 auto; white-space: nowrap; padding: 8px 14px; }
+}
