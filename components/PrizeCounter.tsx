@@ -16,7 +16,7 @@ const STAGGER = 180;    // each next reel stops a little later
  * Prize pool as a pixel slot machine: gold-trimmed cabinet with marquee bulbs, one reel window per
  * digit, a lever that pulls when the reels start, reels that blur while spinning and settle one by
  * one. Pixel coins float either side; the perks sit underneath.
- * value null = surprise: three reels spin and land on "?" until the amount is announced.
+ * value null = surprise: the same machine (same reels and commas as ₹1,00,000) lands on "?" on every reel until the amount is announced.
  */
 export default function PrizeCounter({ value, label, sub, perks, suffix = "" }: { value: number | null; label: string; sub?: string; perks?: Perk[]; suffix?: string }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -35,8 +35,8 @@ export default function PrizeCounter({ value, label, sub, perks, suffix = "" }: 
   }, []);
 
   const mystery = value == null;
-  const chars = mystery ? [..."???"] : [...value.toLocaleString("en-IN")];
-  const isReel = (c: string) => mystery || /\d/.test(c);
+  const chars = mystery ? [..."?,??,???"] : [...value.toLocaleString("en-IN")];
+  const isReel = (c: string) => (mystery ? c === "?" : /\d/.test(c));
   const digits = chars.filter(isReel).length;
   useEffect(() => {
     if (!spin) return;
@@ -90,7 +90,7 @@ export default function PrizeCounter({ value, label, sub, perks, suffix = "" }: 
           <span className="slot-dome" />
           <div className="slot-cab">
             <SlotSkin />
-            <div className="slot-head"><PixelText text={`${label.toUpperCase()}${mystery ? "" : " +"}`} className="slot-title" /></div>
+            <div className="slot-head"><PixelText text={`${label.toUpperCase()} +`} className="slot-title" /></div>
             <div className="slot-bulbs">{Array.from({ length: 18 }, (_, i) => <i key={i} style={{ animationDelay: `${(i % 2) * 0.45}s` }} />)}</div>
             <div className="slot-reels">
               <span className="slot-sym">₹</span>

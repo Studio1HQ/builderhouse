@@ -33,3 +33,11 @@ export async function postForm(path: string, body: Record<string, unknown>): Pro
 export function storedRef(): string | undefined {
   try { return localStorage.getItem("bh-ref") || undefined; } catch { return undefined; }
 }
+
+/**
+ * After Studio1's website (Supabase) accepted a form, keep a copy in this project's Neon database
+ * (/api/waitlist, /api/partner). Fire-and-forget: it never changes what the visitor sees.
+ */
+export function saveToNeon(path: "/api/waitlist" | "/api/partner", body: Record<string, unknown>): void {
+  fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), keepalive: true }).catch(() => {});
+}

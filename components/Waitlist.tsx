@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { MailIcon } from "@/components/Sprites";
 import ConsentTicks, { consentErrors, type Consent } from "@/components/ConsentTicks";
-import { EMAIL_OK, HACKATHON_SLUG, postForm, storedRef, type FieldErrors } from "@/lib/forms";
+import { EMAIL_OK, HACKATHON_SLUG, postForm, saveToNeon, storedRef, type FieldErrors } from "@/lib/forms";
 
 const ROLES = [
   { v: "student", l: "Student" },
@@ -41,11 +41,14 @@ export default function Waitlist() {
     };
     if (Object.keys(local).length) { setErrors(local); setState("error"); setMsg("Check the highlighted fields."); return; }
     setState("sending"); setErrors({});
-    const r = await postForm("/api/hackathons/waitlist", {
+    const body = {
       hackathon: HACKATHON_SLUG, name: name.trim(), email: email.trim(), role, organisation: org.trim() || undefined,
       source: "airlock", ref: storedRef(), ...consent, website: honeypot, fillMs: Date.now() - shown.current,
-    });
+    };
+    // saved by Studio1's website (Supabase) exactly as before; once it's accepted, a copy also goes to Neon
+    const r = await postForm("/api/hackathons/waitlist", body);
     if (!r.ok) { setErrors(r.fields); setState("error"); setMsg(r.error); return; }
+    void saveToNeon("/api/waitlist", body);
     setState("done");
     // send the mail into the black hole (SpaceRift listens for this)
     const b = btn.current?.getBoundingClientRect();

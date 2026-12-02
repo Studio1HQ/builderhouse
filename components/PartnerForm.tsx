@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import ConsentTicks, { consentErrors, type Consent } from "@/components/ConsentTicks";
 import { ReqStar } from "@/components/TeamSignup";
-import { EMAIL_OK, HACKATHON_SLUG, postForm, type FieldErrors } from "@/lib/forms";
+import { EMAIL_OK, HACKATHON_SLUG, postForm, saveToNeon, type FieldErrors } from "@/lib/forms";
 
 const KINDS = [
   { v: "sponsor", l: "Sponsor" },
@@ -49,12 +49,15 @@ export default function PartnerForm({ initialKind = "" }: { initialKind?: string
     if (Object.keys(local).length) { setErrors(local); setState("error"); setMsg("Check the highlighted fields."); return; }
     setState("sending"); setErrors({});
     const opt = (s: string) => s.trim() || undefined;
-    const r = await postForm("/api/hackathons/partners", {
+    const body = {
       hackathon: HACKATHON_SLUG, kind, orgName: v.orgName.trim(), orgUrl: opt(url), contactName: v.contactName.trim(), email: v.email.trim(),
       contactRole: opt(v.contactRole), phone: opt(v.phone), audience: opt(v.audience), message: v.message.trim(),
       ...consent, website: honeypot, fillMs: Date.now() - shown,
-    });
+    };
+    // saved by Studio1's website (Supabase) exactly as before; once it's accepted, a copy also goes to Neon
+    const r = await postForm("/api/hackathons/partners", body);
     if (!r.ok) { setErrors(r.fields); setState("error"); setMsg(r.error); return; }
+    void saveToNeon("/api/partner", body);
     setState("done");
   };
 
