@@ -2939,3 +2939,31 @@ html[data-nav="light"] .mp-hint { color: #0b2a5c; background: rgba(255, 255, 255
   .wlm-card { padding: 18px 16px 16px; }
   .wlm-form .field { font-size: 14.5px; padding-left: 12px; padding-right: 12px; }
 }
+
+/* ---------- "Tap anywhere for sound" on tablets and phones: a small sound-off badge on the player instead of a floating pill ---------- */
+@media (max-width: 960px) {
+  .mp-hint, .auth-top-left .mp-hint {
+    display: block; left: auto; right: -5px; top: -5px; transform: none;
+    width: 18px; height: 18px; padding: 0; border-radius: 999px; font-size: 0; line-height: 0; color: transparent; overflow: hidden;
+    background: #1a7fe8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 6h2.2L8.5 3.2v9.6L5.2 10H3z' fill='%23fff'/%3E%3Cpath d='M10.6 6l3 3m0-3l-3 3' stroke='%23fff' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") center / 12px 12px no-repeat;
+    border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35); animation: mpBadge 2s ease-in-out infinite;
+  }
+  html[data-nav="light"] .mp-hint { background-color: #1a7fe8; border-color: #fff; }
+}
+@keyframes mpBadge { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+@media (prefers-reduced-motion: reduce) { .mp-hint { animation: none !important; } }
+
+/* ---------- footer on tablets and phones (desktop unchanged) ---------- */
+@media (max-width: 960px) {
+  .foot-col { gap: 2px; }
+  .foot-col a { padding: 7px 0; }
+  .footer-bottom { align-items: center; padding-top: 18px; }
+}
+@media (max-width: 600px) {
+  .foot-grid { gap: 22px 16px; padding: 22px 0 22px; }
+  .foot-brand { gap: 12px; }
+  .foot-brand .footer-logo, .foot-brand svg.brand-logo { height: 46px; width: auto; }
+  .foot-h { margin-bottom: 2px; }
+  .footer-bottom { flex-direction: column; align-items: flex-start; gap: 14px; padding: 18px 0 26px; font-size: 12.5px; line-height: 1.5; }
+  .foot-discord { min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid rgba(240, 226, 207, 0.16); background: rgba(255, 255, 255, 0.03); }
+}
