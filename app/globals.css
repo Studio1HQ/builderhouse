@@ -2930,3 +2930,12 @@ html[data-nav="light"] .mp-hint { color: #0b2a5c; background: rgba(255, 255, 255
 .wlm-form .cticks { padding: 12px 14px; gap: 10px; }
 .wlm-form .ctick label { font-size: 12.5px; line-height: 1.45; }
 .wlm-foot .btn { height: 46px; }
+/* partner page: sections separated by space only (no divider lines) */
+.pf-sec, .pf-sec:first-of-type { border-top: 0; }
+.pf-sec { padding: 18px 0; }
+.pf-sec:first-of-type { padding-top: 22px; }
+@media (max-width: 600px) { .pf-sec { padding: 16px 0; } }
+@media (max-width: 400px) {
+  .wlm-card { padding: 18px 16px 16px; }
+  .wlm-form .field { font-size: 14.5px; padding-left: 12px; padding-right: 12px; }
+}
