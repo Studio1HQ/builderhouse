@@ -63,6 +63,14 @@ export default function Waitlist() {
     });
   };
 
+  // Enter in a text field moves to the next control (phones show "Next"); the button sends the form
+  const nextOnEnter = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
+    e.preventDefault();
+    const els = [...(e.currentTarget.form?.querySelectorAll<HTMLElement>("input:not([type=hidden]):not(.hp), button[type=submit]") ?? [])];
+    els[els.indexOf(e.currentTarget) + 1]?.focus();
+  };
+
   const err = (k: string) => errors[k] ? <span className="f-err" id={`wl-${k}-err`}>{errors[k]}</span> : null;
   const inv = (k: string) => (errors[k] ? { "aria-invalid": true, "aria-describedby": `wl-${k}-err` } : {});
 
@@ -74,7 +82,7 @@ export default function Waitlist() {
           <label htmlFor="news-email" className="sr-only">Email address</label>
           <span className="news-input">
             <MailIcon className="news-mail" />
-            <input id="news-email" className="field news-field" type="email" required autoComplete="email" placeholder="Enter your email address" maxLength={254}
+            <input id="news-email" className="field news-field" type="email" required autoComplete="email" placeholder="Enter your email address" maxLength={254} enterKeyHint="go" inputMode="email" autoCapitalize="none" spellCheck={false}
               value={email} onChange={(e) => { setEmail(e.target.value); clear("email"); }} disabled={state === "done"} />
           </span>
           <button ref={btn} className="btn-airlock" type="submit" disabled={!emailOk || state === "done"}
@@ -86,18 +94,18 @@ export default function Waitlist() {
       </form>
 
       {open && (
-        <Modal onClose={() => setOpen(false)} busy={state === "sending"}>
+        <Modal onClose={() => { setOpen(false); requestAnimationFrame(() => btn.current?.focus()); }} busy={state === "sending"}>
           <form className="wl wlm-form" onSubmit={submit} noValidate>
             <div className="wl-grid">
               <label className="wl-f">
                 <span className="f-l">Your name</span>
-                <input className="field" required autoComplete="name" placeholder="Full name" maxLength={80} autoFocus
+                <input className="field" required autoComplete="name" placeholder="Full name" maxLength={80} autoFocus enterKeyHint="next" onKeyDown={nextOnEnter}
                   value={name} onChange={(e) => { setName(e.target.value); clear("name"); }} {...inv("name")} />
                 {err("name")}
               </label>
               <label className="wl-f">
                 <span className="f-l">Email</span>
-                <input className="field" type="email" required autoComplete="email" placeholder="you@example.com" maxLength={254}
+                <input className="field" type="email" required autoComplete="email" placeholder="you@example.com" maxLength={254} enterKeyHint="next" inputMode="email" autoCapitalize="none" spellCheck={false} onKeyDown={nextOnEnter}
                   value={email} onChange={(e) => { setEmail(e.target.value); clear("email"); }} {...inv("email")} />
                 {err("email")}
               </label>
@@ -116,7 +124,7 @@ export default function Waitlist() {
             </fieldset>
             <label className="wl-f">
               <span className="f-l">College or company <span className="f-opt">Optional</span></span>
-              <input className="field" autoComplete="organization" placeholder="Where you study or work" maxLength={120}
+              <input className="field" autoComplete="organization" placeholder="Where you study or work" maxLength={120} enterKeyHint="next" onKeyDown={nextOnEnter}
                 value={org} onChange={(e) => { setOrg(e.target.value); clear("organisation"); }} {...inv("organisation")} />
               {err("organisation")}
             </label>
@@ -139,16 +147,26 @@ export default function Waitlist() {
 function Modal({ children, onClose, busy }: { children: React.ReactNode; onClose: () => void; busy: boolean }) {
   const close = useRef(onClose);
   close.current = onClose;
+  const card = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !busy) close.current(); };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !busy) { close.current(); return; }
+      // Tab / Shift+Tab stay inside the dialog
+      if (e.key !== "Tab" || !card.current) return;
+      const f = [...card.current.querySelectorAll<HTMLElement>("a[href], button:not(:disabled), input:not(:disabled):not(.hp), textarea, select")];
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1], at = document.activeElement;
+      if (e.shiftKey && (at === first || !card.current.contains(at))) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && (at === last || !card.current.contains(at))) { e.preventDefault(); first.focus(); }
+    };
     window.addEventListener("keydown", onKey);
     return () => { document.body.style.overflow = prev; window.removeEventListener("keydown", onKey); };
   }, [busy]);
   return createPortal(
     <div className="wlm" onMouseDown={(e) => { if (e.target === e.currentTarget && !busy) onClose(); }}>
-      <div className="wlm-card" role="dialog" aria-modal="true" aria-labelledby="wlm-title">
+      <div ref={card} className="wlm-card" role="dialog" aria-modal="true" aria-labelledby="wlm-title">
         <div className="wlm-head">
           <div>
             <h2 id="wlm-title" className="wlm-title">Join the waitlist</h2>

@@ -81,30 +81,60 @@ export default function PartnerForm({ initialKind = "" }: { initialKind?: string
     </label>
   );
 
-  return (
-    <form className="pf" onSubmit={submit} noValidate>
-      <fieldset className="pf-kinds" {...inv("kind")}>
-        <legend className="f-l">How would you like to partner? <ReqStar /></legend>
-        <div className="wl-chips">
-          {KINDS.map((k) => (
-            <label key={k.v} className={`wl-chip${kind === k.v ? " is-on" : ""}`}>
-              <input type="radio" name="kind" value={k.v} checked={kind === k.v} onChange={() => { setKind(k.v); clear("kind"); }} />
-              {k.l}
-            </label>
-          ))}
-        </div>
-        {err("kind")}
-      </fieldset>
-      <div className="pf-grid">
-        {field("orgName", "Organisation", <input className="field" required maxLength={120} autoComplete="organization" placeholder="Company, community or club" value={v.orgName} onChange={set("orgName")} {...inv("orgName")} />, { req: true })}
-        {field("orgUrl", "Website", <input className="field" type="url" maxLength={300} placeholder="https://…" value={v.orgUrl} onChange={set("orgUrl")} {...inv("orgUrl")} />)}
-        {field("contactName", "Your name", <input className="field" required maxLength={80} autoComplete="name" placeholder="Full name" value={v.contactName} onChange={set("contactName")} {...inv("contactName")} />, { req: true })}
-        {field("email", "Email", <input className="field" type="email" required maxLength={254} autoComplete="email" placeholder="you@company.com" value={v.email} onChange={set("email")} {...inv("email")} />, { req: true })}
-        {field("contactRole", "Your role", <input className="field" maxLength={80} autoComplete="organization-title" placeholder="e.g. DevRel lead" value={v.contactRole} onChange={set("contactRole")} {...inv("contactRole")} />, { size: "third" })}
-        {field("phone", "Phone", <input className="field" type="tel" maxLength={20} autoComplete="tel" placeholder="+91 98xxx xxxxx" value={v.phone} onChange={set("phone")} {...inv("phone")} />, { size: "third" })}
-        {field("audience", "Reach", <input className="field" maxLength={120} placeholder="e.g. 5k members" value={v.audience} onChange={set("audience")} {...inv("audience")} />, { size: "third", cls: "f-reach" })}
-        {field("message", "What would you like to do together?", <textarea className="field pf-msg" required minLength={20} maxLength={2000} rows={3} placeholder="What you'd like to offer or try with Builder House" value={v.message} onChange={set("message")} {...inv("message")} />, { req: true, size: "wide" })}
+  const sec = (n: string, title: string, body: React.ReactNode, hint?: string) => (
+    <section className="pf-sec" aria-labelledby={`pf-sec-${n}`}>
+      <div className="pf-sec-h">
+        <span className="pf-sec-n" aria-hidden="true">{n}</span>
+        <h2 id={`pf-sec-${n}`}>{title}</h2>
+        {hint && <p>{hint}</p>}
       </div>
+      {body}
+    </section>
+  );
+
+  return (
+    <form className="pf" onSubmit={submit} noValidate onKeyDown={(e) => {
+      // Enter in a single-line field moves to the next field (phones: "Next"); only the button sends
+      const t = e.target as HTMLElement;
+      if (e.key !== "Enter" || e.nativeEvent.isComposing || t.tagName !== "INPUT" || ["checkbox", "radio"].includes((t as HTMLInputElement).type)) return;
+      e.preventDefault();
+      const els = [...e.currentTarget.querySelectorAll<HTMLElement>("input:not(.hp):not([type=radio]), textarea, button[type=submit]")];
+      els[els.indexOf(t) + 1]?.focus();
+    }}>
+      {sec("01", "Partnership", (
+        <fieldset className="pf-kinds" {...inv("kind")}>
+          <legend className="sr-only">How would you like to partner? (required)</legend>
+          <div className="wl-chips">
+            {KINDS.map((k) => (
+              <label key={k.v} className={`wl-chip${kind === k.v ? " is-on" : ""}`}>
+                <input type="radio" name="kind" value={k.v} checked={kind === k.v} onChange={() => { setKind(k.v); clear("kind"); }} />
+                {k.l}
+              </label>
+            ))}
+          </div>
+          {err("kind")}
+        </fieldset>
+      ), "How would you like to work with us?")}
+      {sec("02", "Organisation", (
+        <div className="pf-grid">
+          {field("orgName", "Organisation name", <input className="field" enterKeyHint="next" required maxLength={120} autoComplete="organization" placeholder="Company, community or club" value={v.orgName} onChange={set("orgName")} {...inv("orgName")} />, { req: true, size: "wide" })}
+          {field("orgUrl", "Website", <input className="field" enterKeyHint="next" type="url" maxLength={300} placeholder="https://…" value={v.orgUrl} onChange={set("orgUrl")} {...inv("orgUrl")} />)}
+          {field("audience", "Reach", <input className="field" enterKeyHint="next" maxLength={120} placeholder="e.g. 5k members" value={v.audience} onChange={set("audience")} {...inv("audience")} />)}
+        </div>
+      ))}
+      {sec("03", "Your details", (
+        <div className="pf-grid">
+          {field("contactName", "Full name", <input className="field" enterKeyHint="next" required maxLength={80} autoComplete="name" placeholder="Your name" value={v.contactName} onChange={set("contactName")} {...inv("contactName")} />, { req: true })}
+          {field("email", "Work email", <input className="field" enterKeyHint="next" type="email" required maxLength={254} autoComplete="email" placeholder="you@company.com" value={v.email} onChange={set("email")} {...inv("email")} />, { req: true })}
+          {field("contactRole", "Your role", <input className="field" enterKeyHint="next" maxLength={80} autoComplete="organization-title" placeholder="e.g. DevRel lead" value={v.contactRole} onChange={set("contactRole")} {...inv("contactRole")} />)}
+          {field("phone", "Phone", <input className="field" enterKeyHint="next" type="tel" maxLength={20} autoComplete="tel" placeholder="+91 98xxx xxxxx" value={v.phone} onChange={set("phone")} {...inv("phone")} />)}
+        </div>
+      ))}
+      {sec("04", "Your idea", (
+        <div className="pf-grid">
+          {field("message", "What would you like to do together?", <textarea className="field pf-msg" required minLength={20} maxLength={2000} rows={5} placeholder="What you'd like to offer or try with Builder House" value={v.message} onChange={set("message")} {...inv("message")} />, { req: true, size: "wide" })}
+        </div>
+      ))}
       <ConsentTicks id="pf" purpose="application" values={consent}
         errors={{ contactConsent: errors.contactConsent, emailUpdates: errors.emailUpdates }}
         onChange={(f, val) => { setConsent((c) => ({ ...c, [f]: val })); clear(f); }} />
