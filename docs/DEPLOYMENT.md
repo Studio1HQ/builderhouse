@@ -302,7 +302,7 @@ Every new commit on `main` redeploys that app automatically on Vercel, as long a
 
 Vercel only builds commits made by accounts on the Vercel team that owns the project. Commits pushed straight to `main` by anyone else show **"Deployment was blocked"** on GitHub. So changes go through a pull request:
 
-1. Work on a branch (e.g. `fix/footer-mobile`) and push the branch, not `main`.
+1. Push work to the `soft-launch` branch, not `main`.
 2. Open a pull request into `main`. Vercel builds a preview of the branch, if the branch author has access.
 3. **Merge it while signed in to GitHub as an account on the Vercel team** (the Studio1HQ account), using **Create a merge commit**. That merge commit belongs to the Vercel team account, so Vercel deploys it to production.
    Don't use "Squash and merge" or "Rebase and merge": those keep the branch author's name on the commit, and Vercel may block it again.
