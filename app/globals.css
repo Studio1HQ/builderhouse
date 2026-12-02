@@ -2555,7 +2555,11 @@ button.slot-lever::before { content: ""; position: absolute; inset: -14px -18px;
 /* auth pages: quicker entrance (content within ~0.4s) */
 .aa-earth { animation-duration: 0.6s; animation-delay: 0s; }
 .aa-saturn, .aa-jupiter, .aa-moon { animation-duration: 0.5s; animation-delay: 0.05s; }
-.aa-astro, .aa-sat { animation-duration: 0.5s; animation-delay: 0.1s, 0.9s; }
+.aa-astro { animation-duration: 0.5s; animation-delay: 0.1s; }
+/* satellite: quick entrance, then a slow, smooth orbit-like float (the 0.5s above used to hit the float too and made it jump) */
+.aa-sat { animation: aaDrift 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both, satFloat 9s ease-in-out 0.6s infinite; will-change: transform; }
+@keyframes satFloat { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-8px) rotate(2deg); } }
+@media (prefers-reduced-motion: reduce) { .aa-sat { animation: none; } }
 .aa-logo, .aa-caption { animation-duration: 0.4s; animation-delay: 0.1s; }
 .auth-top { animation-duration: 0.3s; animation-delay: 0s; }
 .auth-inner > * { animation-duration: 0.35s; }
