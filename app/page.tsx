@@ -23,7 +23,7 @@ import {
   BlackHole, Bird, Bush, Helicopter, Plane, CardFx, Cyclist, Hills, Person, PixelIcon, Pine, Rocket, Silhouette, Tree,
 } from "@/components/Sprites";
 import { EVENT, SOON } from "@/lib/event";
-import { REGISTRATION_OPEN } from "@/lib/launch";
+import { LOGIN_URL, REGISTER_URL, REGISTRATION_OPEN } from "@/lib/launch";
 import { DOCS } from "@/lib/docs";
 import { TRACKS } from "@/lib/tracks";
 
@@ -108,8 +108,8 @@ export default function Home() {
             <MusicPlayer />
             {REGISTRATION_OPEN ? (
               <>
-                <Link href="/login" className="nav-login">Log in</Link>
-                <Link href="/signup" className="btn btn-primary btn-sm">Register</Link>
+                <a href={LOGIN_URL} className="nav-login">Log in</a>
+                <a href={REGISTER_URL} className="btn btn-primary btn-sm">Register</a>
               </>
             ) : (
               <a href="#updates" className="btn btn-primary btn-sm nav-soon"><span className="nav-soon-l">Join the waitlist</span><span className="nav-soon-s" aria-hidden="true">Waitlist</span></a>
@@ -151,7 +151,7 @@ export default function Home() {
             <p className="hero-lede">Studio1&apos;s first-ever hackathon, and an open house for anyone who loves to build.<span className="lede-more"> Bring an idea, find your crew, learn from people who&apos;ve shipped, and make something real.</span> Come build with us.</p>
             <div className="hero-cta">
               {REGISTRATION_OPEN
-                ? <Link href="/signup" className="btn btn-primary">Register now</Link>
+                ? <a href={REGISTER_URL} className="btn btn-primary">Register now</a>
                 : <a href="#updates" className="btn btn-primary">Join the waitlist</a>}
               <a href="#about" className="btn btn-glass">Explore</a>
             </div>

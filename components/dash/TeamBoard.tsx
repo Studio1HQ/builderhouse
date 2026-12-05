@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { REGISTER_URL } from "@/lib/launch";
 import { Card, Pill, Progress } from "@/components/dash/ui";
 import { AvatarTile } from "@/components/dash/UserAvatar";
 import type { TeamDetail } from "@/lib/teams";
@@ -13,7 +13,7 @@ export default function TeamBoard({ team, email }: { team: TeamDetail | null; em
         <p className="dmuted" style={{ marginTop: 0 }}>
           {email ? <>There's no registered team for <b>{email}</b>.</> : "You're not registered on a team."} Team leaders register the whole crew (2–4 members) in one go.
         </p>
-        <Link href="/signup" className="btn btn-primary btn-sm" style={{ alignSelf: "flex-start" }}>Register your team</Link>
+        <a href={REGISTER_URL} className="btn btn-primary btn-sm" style={{ alignSelf: "flex-start" }}>Register your team</a>
       </Card>
     );
   }
