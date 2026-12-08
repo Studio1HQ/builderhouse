@@ -45,7 +45,7 @@ The address on the button comes from `SITE_URL` in `lib/site.ts`. The wording li
 
 ## Call for partners (sponsors and communities)
 
-An editorial poster on light paper: the headline runs the full width at the top, both logos sit under it, and a black-sky panel holds the pixel-art scene (astronaut with a megaphone above the Earth, Moon far off). The button shows the partner page address.
+Editorial posters: the headline runs the full width at the top, both logos sit under it, and a framed panel holds a picture with the partner page address on a tab at the bottom. Two styles: "Partner with us" on light paper with the ridge picture (`*-call-for-partners.png`), and "Community partners" on black with a yellow headline and the field picture (`*-community-partners.png`, same four sizes). Render them with the `partners` and `community` prefixes.
 
 | File | Size | Use it for |
 | --- | --- | --- |
@@ -69,7 +69,7 @@ The script uses your local Chrome. If Chrome is installed somewhere else, set `C
 
 ## Teaser (paused game screen)
 
-A lone astronaut stands on the Moon facing the Earth. The top reads like a paused game: "Game paused", "Coming soon", a loading bar and "Loading 2027". One line at the bottom hints at what is coming. Made to make first-time viewers curious.
+The scene is a picture, `public/socials-art/teaser-scene.png`: an explorer on a ridge facing a planet's horizon at dusk. Over it the top reads like a game screen: "Coming soon" over a loading bar. One line at the bottom hints at what is coming. Made to make first-time viewers curious.
 
 | File | Size | Use |
 | --- | --- | --- |
@@ -77,5 +77,7 @@ A lone astronaut stands on the Moon facing the Earth. The top reads like a pause
 | `instagram-portrait-teaser.png` | 1080 × 1350 | Instagram portrait post |
 | `instagram-story-teaser.png` | 1080 × 1920 | Instagram story |
 | `landscape-poster-teaser.png` | 1920 × 1080 | Landscape poster / screen |
+
+A second set uses another picture, `public/socials-art/teaser-field.jpg` (a lone figure in a field of grass under a huge planet), with the same words in the dark sky on the left: `instagram-post-teaser-2.png`, `instagram-portrait-teaser-2.png`, `instagram-story-teaser-2.png` and `landscape-poster-teaser-2.png`.
 
 Layout lives in `TEASER` and `TeaserArt` in `components/socials/SocialArt.tsx`. Render only this set with the `teaser` prefix.

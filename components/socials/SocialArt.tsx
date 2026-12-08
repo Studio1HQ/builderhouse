@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import PixelLogo, { textRuns, textWidth } from "@/components/PixelLogo";
 import PixelPlanet from "@/components/PixelPlanet";
-import { AstronautFlat, AstronautMic, Satellite } from "@/components/Sprites";
+import { Satellite } from "@/components/Sprites";
 
 /**
  * Social media artwork (rendered at exact pixel sizes by scripts/render-socials.mjs).
@@ -349,95 +349,94 @@ function WaitlistArt({ format }: { format: Format }) {
   );
 }
 
-/* Call for partners: an editorial poster. The headline runs the full width at the top, a thin row of
-   logos sits under it on light paper, and the pixel-art scene (astronaut with a megaphone above the Earth, Moon far off)
-   fills a framed panel below.
-   m = page margin as a fraction of the width; k = type scale; lines = the headline, one entry per row.
-   Inside the panel, as fractions of the panel: rise = how much Earth shows, astro x = centre of the body,
-   feet = height of the feet, a = astronaut height; moon x / y = centre, d = diameter (of the shorter side). */
-const PARTNERS: Partial<Record<Format, { m: number; k: number; lines: string[]; rise: number; astro: { x: number; feet: number; a: number }; moon: { x: number; y: number; d: number } }>> = {
-  "partners-post": { m: 0.056, k: 1, lines: ["PARTNER", "WITH US"], rise: 0.25, astro: { x: 0.52, feet: 0.86, a: 0.68 }, moon: { x: 0.14, y: 0.24, d: 0.2 } },
-  "partners-portrait": { m: 0.056, k: 1.04, lines: ["PARTNER", "WITH US"], rise: 0.25, astro: { x: 0.47, feet: 0.83, a: 0.6 }, moon: { x: 0.15, y: 0.17, d: 0.16 } },
-  "partners-story": { m: 0.06, k: 1.1, lines: ["PARTNER", "WITH US"], rise: 0.25, astro: { x: 0.43, feet: 0.81, a: 0.47 }, moon: { x: 0.17, y: 0.14, d: 0.17 } },
-  "partners-landscape": { m: 0.045, k: 1.2, lines: ["PARTNER WITH US"], rise: 0.25, astro: { x: 0.55, feet: 0.88, a: 0.72 }, moon: { x: 0.14, y: 0.27, d: 0.2 } },
+/* Partner posters: editorial layout. The headline runs the full width at the top, both logos sit under it,
+   and a framed panel below holds a picture, with the partner page address on a tab rising from the panel's
+   bottom edge. Two styles:
+   partners-*  = "Partner with us" on light paper, with the ridge picture;
+   community-* = "Community partners" on black with a yellow headline, with the field picture.
+   m = page margin as a fraction of the width; k = type scale; lines = the headline, one entry per row;
+   oy = how many picture rows are cut off the top of the panel. */
+const PARTNER_STYLES = {
+  paper: { cls: "", ink: "#0b0b0f", s1: "/studio1-logo.svg", label: "Partner with us" },
+  night: { cls: " sxp-night", ink: "#ffd94a", s1: "/studio1-logo-dark.svg", label: "Community partners" },
 };
-// three pixel arcs leaving the megaphone, on the astronaut's own pixel grid
-const WAVES = [2.5, 5, 7.5].map((r, i) => {
-  const cells = new Map<string, [number, number]>();
-  for (let a = -46; a <= 46; a += 2) { const x = Math.floor(r * Math.cos((a * Math.PI) / 180)), y = Math.floor(8.5 + r * Math.sin((a * Math.PI) / 180)); cells.set(`${x},${y}`, [x, y]); }
-  return { cells: [...cells.values()], o: [1, 0.7, 0.4][i] };
-});
+const PARTNERS: Partial<Record<Format, { style: keyof typeof PARTNER_STYLES; scene: keyof typeof SCENES_T; m: number; k: number; lines: string[]; oy: number }>> = {
+  "partners-post": { style: "paper", scene: "ridge", m: 0.056, k: 1, lines: ["PARTNER", "WITH US"], oy: 325 },
+  "partners-portrait": { style: "paper", scene: "ridge", m: 0.056, k: 1.04, lines: ["PARTNER", "WITH US"], oy: 215 },
+  "partners-story": { style: "paper", scene: "ridge", m: 0.06, k: 1.1, lines: ["PARTNER", "WITH US"], oy: 20 },
+  "partners-landscape": { style: "paper", scene: "ridge", m: 0.045, k: 1.2, lines: ["PARTNER WITH US"], oy: 425 },
+  "community-post": { style: "night", scene: "field", m: 0.056, k: 1, lines: ["COMMUNITY", "PARTNERS"], oy: 640 },
+  "community-portrait": { style: "night", scene: "field", m: 0.056, k: 1.04, lines: ["COMMUNITY", "PARTNERS"], oy: 470 },
+  "community-story": { style: "night", scene: "field", m: 0.06, k: 1.1, lines: ["COMMUNITY", "PARTNERS"], oy: 150 },
+  "community-landscape": { style: "night", scene: "field", m: 0.045, k: 1.2, lines: ["COMMUNITY PARTNERS"], oy: 745 },
+};
 
 function PartnersArt({ format }: { format: Format }) {
   const { w, h } = FORMATS[format];
-  const c = PARTNERS[format]!;
+  const c = PARTNERS[format]!, st = PARTNER_STYLES[c.style], sc = SCENES_T[c.scene];
   const m = Math.round(w * c.m), cw = w - 2 * m;
   // headline: one pixel-font unit sized so the longest row spans the full width
   const u = cw / Math.max(...c.lines.map(textWidth)), lh = 7 * u, lg = 1.5 * u;
   const th = c.lines.length * lh + (c.lines.length - 1) * lg;
   const gap = 30 * c.k, metaH = 42 * c.k;
   const pTop = Math.round(m + th + gap + metaH + gap * 0.8), pw = cw, ph = h - m - pTop;
-  const sm = Math.min(pw, ph), ed = Math.max(pw * 1.9, ph * 1.4);
-  const ah = c.astro.a * ph, aw = (ah * 32) / 46; // the astronaut is 32 x 46 site pixels; the megaphone adds 8 more to the right
+  const s = pw / sc.w; // the picture fills the panel's width
   return (
-    <div className="sx sxp" style={{ width: w, height: h, ["--k" as string]: c.k }}>
-      <h1 className="sxp-h" aria-label="Partner with us" style={{ left: m, top: m, gap: lg }}>
-        {c.lines.map((l) => <span key={l} style={{ height: lh, width: textWidth(l) * u }}><PixelText text={l} color="#0b0b0f" className="sxp-h-l" /></span>)}
+    <div className={`sx sxp${st.cls}`} style={{ width: w, height: h, ["--k" as string]: c.k }}>
+      <h1 className="sxp-h" aria-label={st.label} style={{ left: m, top: m, gap: lg }}>
+        {c.lines.map((l) => <span key={l} style={{ height: lh, width: textWidth(l) * u }}><PixelText text={l} color={st.ink} className="sxp-h-l" /></span>)}
       </h1>
       <div className="sxp-meta" style={{ left: m, width: cw, top: m + th + gap, height: metaH }}>
         <PixelLogo year className="sxp-logo" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/studio1-logo.svg" alt="Studio1" className="sxp-s1" />
+        <img src={st.s1} alt="Studio1" className="sxp-s1" />
       </div>
-      <div className="sxp-panel" style={{ left: m, top: pTop, width: pw, height: ph }}>
-        <PosterSky w={pw} h={ph} top={0} streak={false} className="sxw-sky" />
-        <PixelText text="CALL FOR SPONSORS + COMMUNITIES" color="#ffffff" className="sxp-tag" />
-        <div className="sx-body sxp-moon" style={{ left: c.moon.x * pw, top: c.moon.y * ph, width: c.moon.d * sm }}>
-          <PixelPlanet kind="moon" cells={Math.round((c.moon.d * sm) / 6)} speed={0} className="sx-px" />
-        </div>
-        <div className="sx-body sxp-earth" style={{ left: pw / 2, top: ph * (1 - c.rise) + ed / 2, width: ed }}>
-          <PixelPlanet kind="earth" cells={Math.round(ed / 9)} speed={0} viewLat={52} startLon={75} light={[-0.55, 0.8, 0.1]} className="sx-px" />
-        </div>
-        <div className="sxp-astro" style={{ left: c.astro.x * pw - aw / 2, top: c.astro.feet * ph - ah, width: (aw * 40) / 32 }}>
-          <AstronautMic flat className="sx-px" />
-          <svg className="sxp-waves" viewBox="0 0 9 17" shapeRendering="crispEdges" aria-hidden="true">
-            {WAVES.map((wv, i) => <g key={i} opacity={wv.o}>{wv.cells.map(([x, y]) => <rect key={`${x},${y}`} x={x} y={y} width={1.02} height={1.02} fill="#ffd94a" />)}</g>)}
-          </svg>
-        </div>
+      <div className="sxp-panel" style={{ left: m, top: pTop, width: pw, height: ph, background: sc.bg }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={sc.src} alt="" className="sxp-pic" style={{ width: pw, top: -c.oy * s }} />
         <span className="sxw-cta sxp-cta">{SITE_URL.replace(/^https?:\/\//, "")}/partner</span>
       </div>
     </div>
   );
 }
 
-/* Teaser: a paused game screen. A lone astronaut stands on the Moon looking at the Earth; the HUD at the top
-   says the game is paused and coming soon, with a loading bar, and one line at the bottom hints at what it is.
-   Fractions of the height: top = where the HUD starts, earth / moon = where each horizon sits.
-   Fractions of the width: ed / md = Earth and Moon diameters, a = astronaut width. k = type scale. */
-const TEASER: Partial<Record<Format, { top: number; k: number; earth: number; moon: number; ed: number; md: number; a: number }>> = {
-  "teaser-post": { top: 0.2, k: 1, earth: 0.52, moon: 0.75, ed: 2.4, md: 2, a: 0.1 },
-  "teaser-portrait": { top: 0.19, k: 1.05, earth: 0.5, moon: 0.74, ed: 2.6, md: 2.1, a: 0.11 },
-  "teaser-story": { top: 0.17, k: 1.12, earth: 0.47, moon: 0.72, ed: 3, md: 2.3, a: 0.13 },
-  "teaser-landscape": { top: 0.22, k: 1.25, earth: 0.57, moon: 0.79, ed: 1.5, md: 1.2, a: 0.055 },
+/* Teasers: a paused game screen over a picture. The headline says coming soon and one line at the bottom hints at what it is. Two pictures, both in public/socials-art:
+   ridge = an explorer on a rocky ridge facing a planet's horizon at dusk (pixel art, text centred);
+   field = a lone figure in a field of grass under a huge planet (text in the dark sky on the left).
+   s = picture scale (0 = fit the width); oy = how many picture rows are cut off the top; top = where the HUD
+   starts, as a fraction of the height; k = type scale; side = picture on the right, text in a column on the left. */
+type SkyPlanet = { kind: "saturn" | "mars" | "neptune" | "jupiter"; x: number; y: number; d: number };
+const SCENES_T = {
+  ridge: { src: "/socials-art/teaser-scene.png", w: 736, h: 1096, bg: "#10101a", end: "#0a0b12", lines: ["COMING SOON"], left: false, planets: [] as SkyPlanet[] },
+  field: { src: "/socials-art/teaser-field.jpg", w: 736, h: 1308, bg: "#000000", end: "#020503", lines: ["COMING", "SOON"], left: true,
+    // small planets in the dark sky; x / y / d are in picture pixels, so they keep their place on every size
+    planets: [{ kind: "saturn", x: 150, y: 650, d: 96 }, { kind: "mars", x: 318, y: 778, d: 34 }, { kind: "neptune", x: 62, y: 812, d: 26 }, { kind: "jupiter", x: 262, y: 560, d: 22 }] as SkyPlanet[] },
 };
-const LOAD = { cells: 14, done: 5 };
+const TEASER: Partial<Record<Format, { scene: keyof typeof SCENES_T; top: number; k: number; s: number; oy: number; side?: boolean }>> = {
+  "teaser-post": { scene: "ridge", top: 0.155, k: 0.92, s: 0, oy: 100 },
+  "teaser-portrait": { scene: "ridge", top: 0.15, k: 1.02, s: 0, oy: 40 },
+  "teaser-story": { scene: "ridge", top: 0.13, k: 1.12, s: 1920 / 1096, oy: 0 },
+  "teaser-landscape": { scene: "ridge", top: 0.3, k: 1.2, s: 1.2, oy: 130, side: true },
+  "teaser2-post": { scene: "field", top: 0.17, k: 0.9, s: 0, oy: 330 },
+  "teaser2-portrait": { scene: "field", top: 0.17, k: 1, s: 0, oy: 215 },
+  "teaser2-story": { scene: "field", top: 0.16, k: 1.15, s: 0, oy: 0 },
+  "teaser2-landscape": { scene: "field", top: 0.27, k: 1.2, s: 1.05, oy: 190, side: true },
+};
 
 function TeaserArt({ format }: { format: Format }) {
   const { w, h } = FORMATS[format];
-  const c = TEASER[format]!;
-  const ed = c.ed * w, md = c.md * w, aw = c.a * w, ah = (aw * 46) / 32;
+  const c = TEASER[format]!, sc = SCENES_T[c.scene];
+  const s = c.s || w / sc.w, iw = sc.w * s;
+  const left = sc.left || c.side;
   return (
-    <div className="sx sxw sxt" style={{ width: w, height: h, ["--k" as string]: c.k }}>
-      <PosterSky w={w} h={h} top={c.top} streak={false} className="sxw-sky" />
-      <div className="sx-body sxt-earth" style={{ left: w * 0.62, top: h * c.earth + ed / 2, width: ed }}>
-        <PixelPlanet kind="earth" cells={Math.round(ed / 9)} speed={0} viewLat={52} startLon={75} light={[-0.55, 0.8, 0.1]} className="sx-px" />
-      </div>
-      <div className="sx-body sxt-moon" style={{ left: w * 0.4, top: h * c.moon + md / 2, width: md }}>
-        <PixelPlanet kind="moon" cells={Math.round(md / 9)} speed={0} light={[0.5, 0.8, 0.3]} className="sx-px" />
-      </div>
-      <div className="sxt-astro" style={{ left: w * 0.4 - aw / 2, top: h * c.moon - ah + aw * 0.1, width: aw }}>
-        <AstronautFlat className="sx-px" />
-      </div>
+    <div className={`sx sxw sxt${c.side ? " sxt-side" : ""}${left ? " sxt-left" : ""}`} style={{ width: w, height: h, background: sc.bg, ["--k" as string]: c.k, ["--end" as string]: sc.end }}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={sc.src} alt="" className="sxt-scene" style={{ width: iw, left: c.side ? w - iw : (w - iw) / 2, top: -c.oy * s }} />
+      {sc.planets.map((pl) => (
+        <div key={pl.kind} className="sx-body sxt-planet" style={{ left: (c.side ? w - iw : (w - iw) / 2) + pl.x * s, top: (pl.y - c.oy) * s, width: pl.d * s }}>
+          <PixelPlanet kind={pl.kind} cells={Math.max(12, Math.round((pl.d * s) / 3))} speed={0} tilt={pl.kind === "saturn" ? -0.3 : 0} light={[0.7, -0.3, 0.6]} className="sx-px" />
+        </div>
+      ))}
       <div className="sxt-fade" />
       <div className="sxw-head">
         <PixelLogo year className="sxw-logo" />
@@ -445,12 +444,7 @@ function TeaserArt({ format }: { format: Format }) {
         <img src="/studio1-logo-dark.svg" alt="Studio1" className="sxw-s1" />
       </div>
       <div className="sxw-text sxt-hud" style={{ top: c.top * h }}>
-        <PixelText text="GAME PAUSED" color="#8d93a3" className="sxt-small" />
-        <h1 className="sxt-h" aria-label="Coming soon"><PixelText text="COMING SOON" color="#ffd94a" className="sxt-h-l" /></h1>
-        <div className="sxt-load">
-          {Array.from({ length: LOAD.cells }, (_, i) => <i key={i} className={i < LOAD.done ? "on" : undefined} />)}
-        </div>
-        <PixelText text="LOADING 2027" color="#7be05a" className="sxt-small" />
+        <h1 className="sxt-h" aria-label="Coming soon">{sc.lines.map((l) => <PixelText key={l} text={l} color="#ffd94a" className={sc.lines.length > 1 ? "sxt-h-l sxt-h-big" : "sxt-h-l"} />)}</h1>
       </div>
       <div className="sxt-foot">
         <PixelText text="SOMETHING IS LANDING IN KOLKATA" color="#ffffff" className="sxt-line" />

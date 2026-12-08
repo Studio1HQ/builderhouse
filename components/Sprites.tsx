@@ -60,7 +60,7 @@ const megaphone = (x: number, y: number) => {
 };
 /* S = detail. 1 is the site's sprite (32 x 46). Higher values draw the same figure on a grid S times finer:
    smoother curves, dithered shading and a thicker outline. Every measurement below is in S = 1 pixels. */
-const buildAstronaut = (mic = false, S = 1, flat = false) => {
+const buildAstronaut = (mic = false, S = 1, flat = false, back = false) => {
   const W = (mic ? 40 : 32) * S, H = 46 * S;
   const id = new Int8Array(W * H).fill(-1);
   const rrect = (x: number, y: number, x0: number, y0: number, x1: number, y1: number, r: number) => {
@@ -69,7 +69,7 @@ const buildAstronaut = (mic = false, S = 1, flat = false) => {
   };
   // back → front
   const parts: ((x: number, y: number) => boolean)[] = [
-    (x, y) => rrect(x, y, 3, 15, 10.5, 31, 2),                              // 0 backpack
+    (x, y) => !back && rrect(x, y, 3, 15, 10.5, 31, 2),                              // 0 backpack
     (x, y) => mic ? dSeg(x, y, 22.5, 23.5, 27.5, 25.5) < 2.6 || dSeg(x, y, 27.5, 25.5, 29.2, 18.6) < 2.4 : dSeg(x, y, 22.5, 23, 26.5, 30.5) < 2.7, // 1 right arm
     (x, y) => dSeg(x, y, 18.5, 33, 21.5, 41.5) < 3.1,                        // 2 right leg
     (x, y) => dSeg(x, y, 12.5, 33, 9, 39.5) < 3.1,                           // 3 left leg
@@ -90,7 +90,7 @@ const buildAstronaut = (mic = false, S = 1, flat = false) => {
     if (p < 0) continue;
     const u = (x + 0.5) / S, v = (y + 0.5) / S, ux = Math.floor(u), uy = Math.floor(v); // position in S = 1 pixels
     // visor: large dark oval with a cyan glint at the upper right
-    if (p === 6) {
+    if (p === 6 && !back) {
       const vx = (u - 16.5) / 7.8, vy = (v - 11.5) / 6.6, vr = vx * vx + vy * vy;
       if (vr < 1) {
         let c = vy > 0.35 ? "#1b3552" : "#22405f";
@@ -122,8 +122,11 @@ const buildAstronaut = (mic = false, S = 1, flat = false) => {
     }
     // shade by depth from the lower-right edge; on finer grids the steps are dithered into each other
     let lv = S === 1 ? d : Math.max(0, Math.min(3, Math.floor(d / S + (bayer(x, y) - 0.5) * 0.9)));
-    if (lit && lv >= 2) lv = 4;
-    if (edge) lv = Math.min(lv, 1);
+    if (flat) lv = edge ? 0 : d === 0 ? 1 : 3; // poster look: one soft shadow band, a slate line where parts overlap
+    else {
+      if (lit && lv >= 2) lv = 4;
+      if (edge) lv = Math.min(lv, 1);
+    }
     let c = (p === 0 ? SLATE : SUIT)[lv];
     // collar ring under the helmet
     if (p === 4 && uy <= 21) c = TRIM ?? SUIT[Math.max(1, lv - 1)];
@@ -138,11 +141,17 @@ const buildAstronaut = (mic = false, S = 1, flat = false) => {
   }
   // one S = 1 pixel, as an S x S block
   const block = (bx: number, by: number, c: string) => { for (let sy = 0; sy < S; sy++) for (let sx = 0; sx < S; sx++) px.push({ x: bx * S + sx, y: by * S + sy, c }); };
-  // chest panel with the Studio1 mark (bar + stepped "1")
-  for (let y = 23; y <= 28; y++) for (let x = 12; x <= 18; x++) block(x, y, y === 23 || x === 12 ? "#7a93a5" : "#4d6273");
-  [[14, 24], [14, 25], [14, 26], [14, 27], [15, 27], [17, 24], [17, 25], [17, 26], [17, 27], [16, 25]].forEach(([x, y]) => block(x, y, "#f3e3b5"));
-  // backpack light
-  block(5, 18, "#e5484d"); block(5, 20, "#7be05a");
+  if (back) {
+    // seen from behind: the backpack covers the torso
+    for (let y = 21; y <= 31; y++) for (let x = 10; x <= 21; x++) block(x, y, y === 21 || x === 10 ? SLATE[4] : y === 31 || x === 21 ? SLATE[1] : SLATE[2]);
+    block(12, 23, "#e5484d"); block(12, 25, "#7be05a");
+  } else {
+    // chest panel with the Studio1 mark (bar + stepped "1")
+    for (let y = 23; y <= 28; y++) for (let x = 12; x <= 18; x++) block(x, y, y === 23 || x === 12 ? "#7a93a5" : "#4d6273");
+    [[14, 24], [14, 25], [14, 26], [14, 27], [15, 27], [17, 24], [17, 25], [17, 26], [17, 27], [16, 25]].forEach(([x, y]) => block(x, y, "#f3e3b5"));
+    // backpack light
+    block(5, 18, "#e5484d"); block(5, 20, "#7be05a");
+  }
   if (S === 1) px.push(...outline(W, H, (x, y) => at(x, y) >= 0, INK));
   else {
     const t = Math.max(1, Math.round(S * 0.6)); // outline thickness grows with the detail
@@ -165,10 +174,11 @@ export function AstronautMic({ detail = 1, flat = false, ...p }: SP & { detail?:
   return <Pix w={a.W} h={a.H} px={a.px} {...p} />;
 }
 // the site's astronaut in the poster palette (cream suit, slate-blue trim)
-let flatAstro: ReturnType<typeof buildAstronaut> | undefined;
-export function AstronautFlat(p: SP) {
-  flatAstro ??= buildAstronaut(false, 1, true);
-  return <Pix w={flatAstro.W} h={flatAstro.H} px={flatAstro.px} {...p} />;
+const flatAstro = new Map<boolean, ReturnType<typeof buildAstronaut>>();
+export function AstronautFlat({ back = false, ...p }: SP & { back?: boolean }) {
+  let a = flatAstro.get(back);
+  if (!a) { a = buildAstronaut(false, 1, true, back); flatAstro.set(back, a); }
+  return <Pix w={a.W} h={a.H} px={a.px} {...p} />;
 }
 export const Astronaut = (p: SP) => <Pix w={ASTRONAUT.W} h={ASTRONAUT.H} px={ASTRONAUT.px} {...p} />;
 
