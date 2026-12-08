@@ -51,7 +51,9 @@ const KIT = {
 };
 // optional: only render formats whose name starts with this (e.g. "waitlist")
 const ONLY = process.argv[3];
-const OUT = join(process.cwd(), "socials");
+// optional: pixel density. 2 gives 4K (a 1920 x 1080 poster becomes 3840 x 2160), 4 gives 8K. Larger sizes go in their own folder.
+const SCALE = Number(process.argv[4] || 1);
+const OUT = join(process.cwd(), "socials", SCALE === 1 ? "" : SCALE === 2 ? "4k" : SCALE === 4 ? "8k" : `${SCALE}x`);
 mkdirSync(OUT, { recursive: true });
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -63,16 +65,17 @@ await new Promise((r) => (ws.onopen = r));
 let id = 0; const pending = new Map();
 ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id && pending.has(d.id)) { pending.get(d.id)(d); pending.delete(d.id); } };
 const send = (method, params = {}) => new Promise((r) => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
-const ev = async (e) => (await send("Runtime.evaluate", { expression: e, returnByValue: true })).result?.result?.value;
+const ev = async (e) => (await send("Runtime.evaluate", { expression: e, returnByValue: true, awaitPromise: true })).result?.result?.value;
 await send("Page.enable"); await send("Runtime.enable");
 
 for (const [format, [w, h, file]] of Object.entries(KIT)) {
   if (ONLY && !format.startsWith(ONLY)) continue;
-  await send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: false });
+  await send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: SCALE, mobile: false });
   await send("Page.navigate", { url: `${BASE}/socials-kit/${format}` });
   for (let i = 0; i < 80; i++) { await sleep(250); if (await ev("document.readyState === 'complete' && !!document.querySelector('.sx')")) break; }
   await ev("document.fonts.ready.then(() => true)");
   await sleep(2500); // let the canvases render
+  await ev("Promise.all([...document.images].map((i) => i.decode().catch(() => 0))).then(() => true)"); // large pictures must be fully decoded
   await ev("document.querySelectorAll('nextjs-portal').forEach((n) => n.remove())"); // dev-mode badge must not end up in the image
   const shot = await send("Page.captureScreenshot", { format: "png", clip: { x: 0, y: 0, width: w, height: h, scale: 1 } });
   writeFileSync(join(OUT, file), Buffer.from(shot.result.data, "base64"));

@@ -353,22 +353,22 @@ function WaitlistArt({ format }: { format: Format }) {
    and a framed panel below holds a picture, with the partner page address on a tab rising from the panel's
    bottom edge. Two styles:
    partners-*  = "Partner with us" on light paper, with the ridge picture;
-   community-* = "Community partners" on black with a yellow headline, with the field picture.
+   community-* = "Call for community partners"with the hill picture in pixel art.
    m = page margin as a fraction of the width; k = type scale; lines = the headline, one entry per row;
    oy = how many picture rows are cut off the top of the panel. */
 const PARTNER_STYLES = {
   paper: { cls: "", ink: "#0b0b0f", s1: "/studio1-logo.svg", label: "Partner with us" },
-  night: { cls: " sxp-night", ink: "#ffd94a", s1: "/studio1-logo-dark.svg", label: "Community partners" },
+  night: { cls: " sxp-night", ink: "#ffd94a", s1: "/studio1-logo-dark.svg", label: "Call for community partners" },
 };
 const PARTNERS: Partial<Record<Format, { style: keyof typeof PARTNER_STYLES; scene: keyof typeof SCENES_T; m: number; k: number; lines: string[]; oy: number }>> = {
   "partners-post": { style: "paper", scene: "ridge", m: 0.056, k: 1, lines: ["PARTNER", "WITH US"], oy: 325 },
   "partners-portrait": { style: "paper", scene: "ridge", m: 0.056, k: 1.04, lines: ["PARTNER", "WITH US"], oy: 215 },
   "partners-story": { style: "paper", scene: "ridge", m: 0.06, k: 1.1, lines: ["PARTNER", "WITH US"], oy: 20 },
   "partners-landscape": { style: "paper", scene: "ridge", m: 0.045, k: 1.2, lines: ["PARTNER WITH US"], oy: 425 },
-  "community-post": { style: "night", scene: "field", m: 0.056, k: 1, lines: ["COMMUNITY", "PARTNERS"], oy: 640 },
-  "community-portrait": { style: "night", scene: "field", m: 0.056, k: 1.04, lines: ["COMMUNITY", "PARTNERS"], oy: 470 },
-  "community-story": { style: "night", scene: "field", m: 0.06, k: 1.1, lines: ["COMMUNITY", "PARTNERS"], oy: 150 },
-  "community-landscape": { style: "night", scene: "field", m: 0.045, k: 1.2, lines: ["COMMUNITY PARTNERS"], oy: 745 },
+  "community-post": { style: "night", scene: "hill", m: 0.056, k: 1, lines: ["CALL FOR", "COMMUNITY", "PARTNERS"], oy: 300 },
+  "community-portrait": { style: "night", scene: "hill", m: 0.056, k: 1.04, lines: ["CALL FOR", "COMMUNITY", "PARTNERS"], oy: 250 },
+  "community-story": { style: "night", scene: "hill", m: 0.06, k: 1.1, lines: ["CALL FOR", "COMMUNITY", "PARTNERS"], oy: 200 },
+  "community-landscape": { style: "night", scene: "hill", m: 0.045, k: 1.2, lines: ["CALL FOR", "COMMUNITY PARTNERS"], oy: 400 },
 };
 
 function PartnersArt({ format }: { format: Format }) {
@@ -411,6 +411,8 @@ const SCENES_T = {
   field: { src: "/socials-art/teaser-field.jpg", w: 736, h: 1308, bg: "#000000", end: "#020503", lines: ["COMING", "SOON"], left: true,
     // small planets in the dark sky; x / y / d are in picture pixels, so they keep their place on every size
     planets: [{ kind: "saturn", x: 150, y: 650, d: 96 }, { kind: "mars", x: 318, y: 778, d: 34 }, { kind: "neptune", x: 62, y: 812, d: 26 }, { kind: "jupiter", x: 262, y: 560, d: 22 }] as SkyPlanet[] },
+  // pixel-art version of a photo: a walker on a grassy hill above the Earth (only used by the community partners poster)
+  hill: { src: "/socials-art/community-hill.png", w: 736, h: 1312, bg: "#08090a", end: "#020503", lines: [] as string[], left: false, planets: [] as SkyPlanet[] },
 };
 const TEASER: Partial<Record<Format, { scene: keyof typeof SCENES_T; top: number; k: number; s: number; oy: number; side?: boolean }>> = {
   "teaser-post": { scene: "ridge", top: 0.155, k: 0.92, s: 0, oy: 100 },

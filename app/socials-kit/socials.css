@@ -154,7 +154,7 @@ html, body { margin: 0; background: #000; }
 .sxt { --end: #0a0b12; }
 .sxt-planet { z-index: 2; filter: brightness(0.9) drop-shadow(0 0 calc(14px * var(--k)) rgba(90, 150, 255, 0.35)); }
 .sxt-scene { position: absolute; z-index: 1; height: auto; max-width: none; display: block; }
-.sxt-fade { position: absolute; inset: 0; z-index: 2; background: linear-gradient(180deg, transparent 72%, color-mix(in srgb, var(--end) 80%, transparent) 88%, var(--end) 100%); }
+.sxt-fade { position: absolute; inset: 0; z-index: 2; background: linear-gradient(180deg, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.45) 9%, transparent 20%), linear-gradient(180deg, transparent 72%, color-mix(in srgb, var(--end) 80%, transparent) 88%, var(--end) 100%); }
 .sxt-hud { z-index: 4; gap: calc(24px * var(--k)); }
 .sxt-h { margin: 0; display: flex; flex-direction: column; align-items: inherit; gap: calc(22px * var(--k)); filter: drop-shadow(0 calc(4px * var(--k)) 0 rgba(0, 0, 0, 0.45)); }
 .sxt-h-l { display: block; height: calc(72px * var(--k)); width: auto; }
@@ -165,5 +165,5 @@ html, body { margin: 0; background: #000; }
 /* text in a column on the left; on the wide format the picture sits on the right with a soft left edge */
 .sxt-left .sxt-hud { left: 7.4%; right: auto; align-items: flex-start; text-align: left; }
 .sxt-side .sxt-scene { -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 30%); mask-image: linear-gradient(90deg, transparent 0%, #000 30%); }
-.sxt-side .sxt-fade { background: linear-gradient(180deg, transparent 80%, var(--end) 100%); }
+.sxt-side .sxt-fade { background: linear-gradient(180deg, rgba(0, 0, 0, 0.7) 0%, rgba(0, 0, 0, 0.4) 10%, transparent 22%), linear-gradient(180deg, transparent 80%, var(--end) 100%); }
 .sxt-side .sxt-foot { left: 7.4%; right: auto; align-items: flex-start; bottom: calc(80px * var(--k)); }

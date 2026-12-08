@@ -45,7 +45,7 @@ The address on the button comes from `SITE_URL` in `lib/site.ts`. The wording li
 
 ## Call for partners (sponsors and communities)
 
-Editorial posters: the headline runs the full width at the top, both logos sit under it, and a framed panel holds a picture with the partner page address on a tab at the bottom. Two styles: "Partner with us" on light paper with the ridge picture (`*-call-for-partners.png`), and "Community partners" on black with a yellow headline and the field picture (`*-community-partners.png`, same four sizes). Render them with the `partners` and `community` prefixes.
+Editorial posters: the headline runs the full width at the top, both logos sit under it, and a framed panel holds a picture with the partner page address on a tab at the bottom. Two styles: "Partner with us" on light paper with the ridge picture (`*-call-for-partners.png`), and "Call for community partners" on black with a yellow headline and a pixel-art hill picture, `public/socials-art/community-hill.png` (`*-community-partners.png`, same four sizes). Render them with the `partners` and `community` prefixes. For 4K copies (twice the pixels, saved in `socials/4k/`) add `2` after the prefix: `node scripts/render-socials.mjs http://localhost:3200 community 2`.
 
 | File | Size | Use it for |
 | --- | --- | --- |
