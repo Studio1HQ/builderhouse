@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import PixelLogo, { textRuns, textWidth } from "@/components/PixelLogo";
 import PixelPlanet from "@/components/PixelPlanet";
+import { AstronautFlat, AstronautMic, Satellite } from "@/components/Sprites";
 
 /**
  * Social media artwork (rendered at exact pixel sizes by scripts/render-socials.mjs).
@@ -10,6 +11,7 @@ import PixelPlanet from "@/components/PixelPlanet";
  * and the Builder House lockup with "coming soon" messaging.
  */
 import { FORMATS, type Format } from "@/lib/socials";
+import { SITE_URL } from "@/lib/site";
 
 
 /* Minimal series: one big planet, a glowing pixel line, a sparkle and drifting dust. */
@@ -221,7 +223,247 @@ function MinimalArt({ format }: { format: Format }) {
   );
 }
 
+/* Poster series: pixel headline centred over deep space, with the solar system along the bottom
+   (the sun in the corner, the planets in a gentle arch away from it).
+   top = where the text block starts and sat = the satellite's height, as fractions of the height; k = type scale.
+   Sun and planets: x / y = centre as a fraction of width / height, d = diameter as a fraction of the shorter side. */
+type Scene = { top: number; k: number; sat: number; sun: { x: number; y: number; d: number }; bodies: Body[] };
+type Poster = Scene & { copy: "waitlist" | "soon" };
+const SCENES: Record<"post" | "portrait" | "story" | "landscape", Scene> = {
+  post: {
+    top: 0.2, k: 1, sat: 0.565, sun: { x: 0.96, y: 1.04, d: 0.5 },
+    bodies: [
+      { kind: "mercury", x: 0.66, y: 0.872, d: 0.04 }, { kind: "venus", x: 0.57, y: 0.83, d: 0.066 }, { kind: "earth", x: 0.458, y: 0.803, d: 0.092 },
+      { kind: "mars", x: 0.352, y: 0.826, d: 0.058 }, { kind: "jupiter", x: 0.2, y: 0.9, d: 0.19 }, { kind: "saturn", x: 0.05, y: 0.76, d: 0.1 },
+    ],
+  },
+  portrait: {
+    top: 0.205, k: 1.05, sat: 0.5, sun: { x: 0.96, y: 1.02, d: 0.62 },
+    bodies: [
+      { kind: "mercury", x: 0.625, y: 0.868, d: 0.045 }, { kind: "venus", x: 0.53, y: 0.827, d: 0.074 }, { kind: "earth", x: 0.415, y: 0.796, d: 0.104 },
+      { kind: "mars", x: 0.3, y: 0.806, d: 0.064 }, { kind: "jupiter", x: 0.19, y: 0.905, d: 0.23 }, { kind: "saturn", x: 0.07, y: 0.72, d: 0.115 },
+      { kind: "neptune", x: 0.17, y: 0.6, d: 0.048 },
+    ],
+  },
+  story: {
+    top: 0.26, k: 1.1, sat: 0.5, sun: { x: 0.98, y: 0.99, d: 0.86 },
+    bodies: [
+      { kind: "mercury", x: 0.6, y: 0.835, d: 0.05 }, { kind: "venus", x: 0.5, y: 0.796, d: 0.082 }, { kind: "earth", x: 0.38, y: 0.764, d: 0.118 },
+      { kind: "mars", x: 0.25, y: 0.766, d: 0.072 }, { kind: "jupiter", x: 0.2, y: 0.888, d: 0.28 }, { kind: "saturn", x: 0.7, y: 0.655, d: 0.14 },
+      { kind: "uranus", x: 0.1, y: 0.665, d: 0.06 },
+    ],
+  },
+  landscape: {
+    top: 0.18, k: 1.2, sat: 0.45, sun: { x: 0.975, y: 1.1, d: 0.64 },
+    bodies: [
+      { kind: "mercury", x: 0.748, y: 0.89, d: 0.038 }, { kind: "venus", x: 0.685, y: 0.868, d: 0.06 }, { kind: "earth", x: 0.61, y: 0.848, d: 0.084 },
+      { kind: "mars", x: 0.538, y: 0.86, d: 0.054 }, { kind: "jupiter", x: 0.425, y: 0.9, d: 0.17 }, { kind: "saturn", x: 0.288, y: 0.868, d: 0.1 },
+      { kind: "uranus", x: 0.18, y: 0.9, d: 0.058 }, { kind: "neptune", x: 0.105, y: 0.87, d: 0.052 },
+    ],
+  },
+};
+const WAITLIST: Partial<Record<Format, Poster>> = {
+  "waitlist-post": { ...SCENES.post, copy: "waitlist" }, "waitlist-portrait": { ...SCENES.portrait, copy: "waitlist" },
+  "waitlist-story": { ...SCENES.story, copy: "waitlist" }, "waitlist-landscape": { ...SCENES.landscape, copy: "waitlist" },
+  "soon-post": { ...SCENES.post, copy: "soon" }, "soon-portrait": { ...SCENES.portrait, copy: "soon" },
+  "soon-story": { ...SCENES.story, copy: "soon" }, "soon-landscape": { ...SCENES.landscape, copy: "soon" },
+};
+// chip = green pixel tag above the headline; eyebrow = small spaced line instead
+const POSTER_COPY: Record<Poster["copy"], { lines: string[]; sub: string; chip?: string; eyebrow?: string }> = {
+  waitlist: { chip: "COMING SOON", lines: ["JOIN THE", "WAITLIST."], sub: "Kolkata's flagship hackathon. Join the waitlist to be notified when registrations open." },
+  soon: { eyebrow: "Kolkata's flagship hackathon", lines: ["COMING", "SOON."], sub: "Builder House 2027 is almost here. Join the waitlist to hear the moment registrations open." },
+};
+
+/* Extra sky for the posters: crisp pixel stars, a few cross-shaped bright ones kept clear of the text, and one shooting star. */
+function PosterSky({ w, h, top, streak = true, className }: { w: number; h: number; top: number; streak?: boolean; className?: string }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const cv = ref.current, g = cv?.getContext("2d");
+    if (!cv || !g) return;
+    cv.width = w; cv.height = h;
+    const tints = ["255,255,255", "214,228,255", "255,236,196"];
+    // small square stars, everywhere above the horizon
+    for (let i = 0; i < 150; i++) {
+      const x = Math.round(hash(i, 31) * w), y = Math.round(hash(i, 32) * h * 0.8), b = hash(i, 33);
+      const sz = b > 0.82 ? 3 : 2;
+      g.fillStyle = `rgba(${tints[i % 3]},${(0.28 + b * 0.55).toFixed(2)})`;
+      g.fillRect(x, y, sz, sz);
+    }
+    // bright cross stars, only in the side margins and the band under the header
+    const cross = (x: number, y: number, u: number, c: string) => {
+      g.fillStyle = `rgba(${c},1)`; g.fillRect(x - u / 2, y - u / 2, u, u);
+      g.fillStyle = `rgba(${c},0.7)`; g.fillRect(x - u * 1.5, y - u / 2, u * 3, u); g.fillRect(x - u / 2, y - u * 1.5, u, u * 3);
+      g.fillStyle = `rgba(${c},0.3)`; g.fillRect(x - u * 2.5, y - u / 2, u * 5, u); g.fillRect(x - u / 2, y - u * 2.5, u, u * 5);
+    };
+    const spots: [number, number, number][] = [[0.05, top + 0.14, 4], [0.9, top + 0.05, 4], [0.76, top - 0.085, 2], [0.06, top + 0.42, 2], [0.93, top + 0.3, 2], [0.5, 0.135, 2], [0.18, top + 0.5, 2]];
+    spots.forEach(([x, y, u], i) => cross(Math.round(x * w), Math.round(y * h), u, tints[i % 3]));
+    if (!streak) return;
+    // shooting star: bright head falling down-left, with a stepped tail that thins and fades
+    const wide = w > h, u = 4, hx = (wide ? 0.085 : 0.13) * w, hy = (top + (wide ? 0.24 : -0.012)) * h, n = 46; // wide formats: beside the headline, clear of the logo
+    for (let i = 0; i < n; i++) {
+      const t = i / n, a = Math.pow(1 - t, 1.6);
+      if (t > 0.55 && i % 2) continue; // dithered end of the tail
+      const x = Math.round((hx + i * u * 1.0) / u) * u, y = Math.round((hy - i * u * 0.42) / u) * u;
+      g.fillStyle = `rgba(${t < 0.25 ? "255,255,255" : "196,220,255"},${a.toFixed(2)})`;
+      g.fillRect(x, y, u, t < 0.18 ? u * 2 : u);
+    }
+    cross(Math.round(hx), Math.round(hy + u), u, "255,255,255");
+  }, [w, h, top, streak]);
+  return <canvas ref={ref} className={className} aria-hidden="true" />;
+}
+
+function WaitlistArt({ format }: { format: Format }) {
+  const { w, h } = FORMATS[format];
+  const c = WAITLIST[format]!;
+  const copy = POSTER_COPY[c.copy];
+  const sm = Math.min(w, h);
+  return (
+    <div className="sx sxm sxw" style={{ width: w, height: h, ["--k" as string]: c.k }}>
+      <MilkyWay w={w} h={h} className="sxm-milky" />
+      <PosterSky w={w} h={h} top={c.top} className="sxw-sky" />
+      <div className="sx-sun sxw-sun" style={{ left: c.sun.x * w, top: c.sun.y * h, width: c.sun.d * sm * 1.2 }}><PixelSun cells={Math.round((c.sun.d * sm) / 4)} className="sx-px" /></div>
+      {c.bodies.map((b) => (
+        <div key={b.kind} className="sx-body sxw-body" style={{ left: b.x * w, top: b.y * h, width: b.d * sm * (b.kind === "saturn" ? 1.9 : 1) }}>
+          <PixelPlanet kind={b.kind} cells={Math.max(16, Math.round((b.d * sm) / 3))} speed={0} tilt={b.kind === "saturn" ? -0.32 : 0} light={[0.62, -0.2, 0.76]} className="sx-px" />
+        </div>
+      ))}
+      <Satellite className="sxw-sat" style={{ top: c.sat * h }} />
+      <div className="sxw-head">
+        <PixelLogo year className="sxw-logo" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/studio1-logo-dark.svg" alt="Studio1" className="sxw-s1" />
+      </div>
+      <div className="sxw-text" style={{ top: c.top * h }}>
+        {copy.chip
+          ? <span className="sxw-chip"><PixelText text={copy.chip} color="#7be05a" className="sxw-chip-t" /></span>
+          : <span className="sxw-eyebrow">{copy.eyebrow}</span>}
+        <h1 className="sxw-h" aria-label={copy.lines.join(" ")}>
+          {copy.lines.map((l) => <PixelText key={l} text={l} color="#ffd94a" className="sxw-h-l" />)}
+        </h1>
+        <p className="sxw-sub">{copy.sub}</p>
+        <span className="sxw-cta">
+          {SITE_URL.replace(/^https?:\/\//, "")}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/* Call for partners: an editorial poster. The headline runs the full width at the top, a thin row of
+   logos sits under it on light paper, and the pixel-art scene (astronaut with a megaphone above the Earth, Moon far off)
+   fills a framed panel below.
+   m = page margin as a fraction of the width; k = type scale; lines = the headline, one entry per row.
+   Inside the panel, as fractions of the panel: rise = how much Earth shows, astro x = centre of the body,
+   feet = height of the feet, a = astronaut height; moon x / y = centre, d = diameter (of the shorter side). */
+const PARTNERS: Partial<Record<Format, { m: number; k: number; lines: string[]; rise: number; astro: { x: number; feet: number; a: number }; moon: { x: number; y: number; d: number } }>> = {
+  "partners-post": { m: 0.056, k: 1, lines: ["PARTNER", "WITH US"], rise: 0.25, astro: { x: 0.52, feet: 0.86, a: 0.68 }, moon: { x: 0.14, y: 0.24, d: 0.2 } },
+  "partners-portrait": { m: 0.056, k: 1.04, lines: ["PARTNER", "WITH US"], rise: 0.25, astro: { x: 0.47, feet: 0.83, a: 0.6 }, moon: { x: 0.15, y: 0.17, d: 0.16 } },
+  "partners-story": { m: 0.06, k: 1.1, lines: ["PARTNER", "WITH US"], rise: 0.25, astro: { x: 0.43, feet: 0.81, a: 0.47 }, moon: { x: 0.17, y: 0.14, d: 0.17 } },
+  "partners-landscape": { m: 0.045, k: 1.2, lines: ["PARTNER WITH US"], rise: 0.25, astro: { x: 0.55, feet: 0.88, a: 0.72 }, moon: { x: 0.14, y: 0.27, d: 0.2 } },
+};
+// three pixel arcs leaving the megaphone, on the astronaut's own pixel grid
+const WAVES = [2.5, 5, 7.5].map((r, i) => {
+  const cells = new Map<string, [number, number]>();
+  for (let a = -46; a <= 46; a += 2) { const x = Math.floor(r * Math.cos((a * Math.PI) / 180)), y = Math.floor(8.5 + r * Math.sin((a * Math.PI) / 180)); cells.set(`${x},${y}`, [x, y]); }
+  return { cells: [...cells.values()], o: [1, 0.7, 0.4][i] };
+});
+
+function PartnersArt({ format }: { format: Format }) {
+  const { w, h } = FORMATS[format];
+  const c = PARTNERS[format]!;
+  const m = Math.round(w * c.m), cw = w - 2 * m;
+  // headline: one pixel-font unit sized so the longest row spans the full width
+  const u = cw / Math.max(...c.lines.map(textWidth)), lh = 7 * u, lg = 1.5 * u;
+  const th = c.lines.length * lh + (c.lines.length - 1) * lg;
+  const gap = 30 * c.k, metaH = 42 * c.k;
+  const pTop = Math.round(m + th + gap + metaH + gap * 0.8), pw = cw, ph = h - m - pTop;
+  const sm = Math.min(pw, ph), ed = Math.max(pw * 1.9, ph * 1.4);
+  const ah = c.astro.a * ph, aw = (ah * 32) / 46; // the astronaut is 32 x 46 site pixels; the megaphone adds 8 more to the right
+  return (
+    <div className="sx sxp" style={{ width: w, height: h, ["--k" as string]: c.k }}>
+      <h1 className="sxp-h" aria-label="Partner with us" style={{ left: m, top: m, gap: lg }}>
+        {c.lines.map((l) => <span key={l} style={{ height: lh, width: textWidth(l) * u }}><PixelText text={l} color="#0b0b0f" className="sxp-h-l" /></span>)}
+      </h1>
+      <div className="sxp-meta" style={{ left: m, width: cw, top: m + th + gap, height: metaH }}>
+        <PixelLogo year className="sxp-logo" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/studio1-logo.svg" alt="Studio1" className="sxp-s1" />
+      </div>
+      <div className="sxp-panel" style={{ left: m, top: pTop, width: pw, height: ph }}>
+        <PosterSky w={pw} h={ph} top={0} streak={false} className="sxw-sky" />
+        <PixelText text="CALL FOR SPONSORS + COMMUNITIES" color="#ffffff" className="sxp-tag" />
+        <div className="sx-body sxp-moon" style={{ left: c.moon.x * pw, top: c.moon.y * ph, width: c.moon.d * sm }}>
+          <PixelPlanet kind="moon" cells={Math.round((c.moon.d * sm) / 6)} speed={0} className="sx-px" />
+        </div>
+        <div className="sx-body sxp-earth" style={{ left: pw / 2, top: ph * (1 - c.rise) + ed / 2, width: ed }}>
+          <PixelPlanet kind="earth" cells={Math.round(ed / 9)} speed={0} viewLat={52} startLon={75} light={[-0.55, 0.8, 0.1]} className="sx-px" />
+        </div>
+        <div className="sxp-astro" style={{ left: c.astro.x * pw - aw / 2, top: c.astro.feet * ph - ah, width: (aw * 40) / 32 }}>
+          <AstronautMic flat className="sx-px" />
+          <svg className="sxp-waves" viewBox="0 0 9 17" shapeRendering="crispEdges" aria-hidden="true">
+            {WAVES.map((wv, i) => <g key={i} opacity={wv.o}>{wv.cells.map(([x, y]) => <rect key={`${x},${y}`} x={x} y={y} width={1.02} height={1.02} fill="#ffd94a" />)}</g>)}
+          </svg>
+        </div>
+        <span className="sxw-cta sxp-cta">{SITE_URL.replace(/^https?:\/\//, "")}/partner</span>
+      </div>
+    </div>
+  );
+}
+
+/* Teaser: a paused game screen. A lone astronaut stands on the Moon looking at the Earth; the HUD at the top
+   says the game is paused and coming soon, with a loading bar, and one line at the bottom hints at what it is.
+   Fractions of the height: top = where the HUD starts, earth / moon = where each horizon sits.
+   Fractions of the width: ed / md = Earth and Moon diameters, a = astronaut width. k = type scale. */
+const TEASER: Partial<Record<Format, { top: number; k: number; earth: number; moon: number; ed: number; md: number; a: number }>> = {
+  "teaser-post": { top: 0.2, k: 1, earth: 0.52, moon: 0.75, ed: 2.4, md: 2, a: 0.1 },
+  "teaser-portrait": { top: 0.19, k: 1.05, earth: 0.5, moon: 0.74, ed: 2.6, md: 2.1, a: 0.11 },
+  "teaser-story": { top: 0.17, k: 1.12, earth: 0.47, moon: 0.72, ed: 3, md: 2.3, a: 0.13 },
+  "teaser-landscape": { top: 0.22, k: 1.25, earth: 0.57, moon: 0.79, ed: 1.5, md: 1.2, a: 0.055 },
+};
+const LOAD = { cells: 14, done: 5 };
+
+function TeaserArt({ format }: { format: Format }) {
+  const { w, h } = FORMATS[format];
+  const c = TEASER[format]!;
+  const ed = c.ed * w, md = c.md * w, aw = c.a * w, ah = (aw * 46) / 32;
+  return (
+    <div className="sx sxw sxt" style={{ width: w, height: h, ["--k" as string]: c.k }}>
+      <PosterSky w={w} h={h} top={c.top} streak={false} className="sxw-sky" />
+      <div className="sx-body sxt-earth" style={{ left: w * 0.62, top: h * c.earth + ed / 2, width: ed }}>
+        <PixelPlanet kind="earth" cells={Math.round(ed / 9)} speed={0} viewLat={52} startLon={75} light={[-0.55, 0.8, 0.1]} className="sx-px" />
+      </div>
+      <div className="sx-body sxt-moon" style={{ left: w * 0.4, top: h * c.moon + md / 2, width: md }}>
+        <PixelPlanet kind="moon" cells={Math.round(md / 9)} speed={0} light={[0.5, 0.8, 0.3]} className="sx-px" />
+      </div>
+      <div className="sxt-astro" style={{ left: w * 0.4 - aw / 2, top: h * c.moon - ah + aw * 0.1, width: aw }}>
+        <AstronautFlat className="sx-px" />
+      </div>
+      <div className="sxt-fade" />
+      <div className="sxw-head">
+        <PixelLogo year className="sxw-logo" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/studio1-logo-dark.svg" alt="Studio1" className="sxw-s1" />
+      </div>
+      <div className="sxw-text sxt-hud" style={{ top: c.top * h }}>
+        <PixelText text="GAME PAUSED" color="#8d93a3" className="sxt-small" />
+        <h1 className="sxt-h" aria-label="Coming soon"><PixelText text="COMING SOON" color="#ffd94a" className="sxt-h-l" /></h1>
+        <div className="sxt-load">
+          {Array.from({ length: LOAD.cells }, (_, i) => <i key={i} className={i < LOAD.done ? "on" : undefined} />)}
+        </div>
+        <PixelText text="LOADING 2027" color="#7be05a" className="sxt-small" />
+      </div>
+      <div className="sxt-foot">
+        <PixelText text="SOMETHING IS LANDING IN KOLKATA" color="#ffffff" className="sxt-line" />
+        <span className="sxt-url">{SITE_URL.replace(/^https?:\/\//, "")}</span>
+      </div>
+    </div>
+  );
+}
+
 export default function SocialArt({ format }: { format: Format }) {
+  if (PARTNERS[format]) return <PartnersArt format={format} />;
+  if (TEASER[format]) return <TeaserArt format={format} />;
+  if (WAITLIST[format]) return <WaitlistArt format={format} />;
   if (MINIMAL[format]) return <MinimalArt format={format} />;
   const { w, h } = FORMATS[format];
   const L = LAYOUTS[format]!;

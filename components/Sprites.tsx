@@ -50,8 +50,18 @@ function outline(w: number, h: number, filled: (x: number, y: number) => boolean
 }
 
 /* ===================== Astronaut (procedural, matched to the reference image) ===================== */
-const ASTRONAUT = (() => {
-  const W = 32, H = 46;
+/* mic = true: the right arm is raised and holds a megaphone up to the helmet (the sprite is 8 pixels wider for the cone) */
+// megaphone, side view: mouthpiece at the helmet, cone flaring to the right, wide rim at the end
+const megaphone = (x: number, y: number) => {
+  const dy = Math.abs(y - 11);
+  if (x >= 25 && x < 27) return dy < 1.5;
+  if (x >= 27 && x < 36) return dy < 1.6 + (x - 27) * 0.36;
+  return x >= 36 && x < 38 && dy < 5.6;
+};
+/* S = detail. 1 is the site's sprite (32 x 46). Higher values draw the same figure on a grid S times finer:
+   smoother curves, dithered shading and a thicker outline. Every measurement below is in S = 1 pixels. */
+const buildAstronaut = (mic = false, S = 1, flat = false) => {
+  const W = (mic ? 40 : 32) * S, H = 46 * S;
   const id = new Int8Array(W * H).fill(-1);
   const rrect = (x: number, y: number, x0: number, y0: number, x1: number, y1: number, r: number) => {
     const cx = Math.max(x0 + r, Math.min(x, x1 - r)), cy = Math.max(y0 + r, Math.min(y, y1 - r));
@@ -60,60 +70,106 @@ const ASTRONAUT = (() => {
   // back → front
   const parts: ((x: number, y: number) => boolean)[] = [
     (x, y) => rrect(x, y, 3, 15, 10.5, 31, 2),                              // 0 backpack
-    (x, y) => dSeg(x, y, 22.5, 23, 26.5, 30.5) < 2.7,                        // 1 right arm
+    (x, y) => mic ? dSeg(x, y, 22.5, 23.5, 27.5, 25.5) < 2.6 || dSeg(x, y, 27.5, 25.5, 29.2, 18.6) < 2.4 : dSeg(x, y, 22.5, 23, 26.5, 30.5) < 2.7, // 1 right arm
     (x, y) => dSeg(x, y, 18.5, 33, 21.5, 41.5) < 3.1,                        // 2 right leg
     (x, y) => dSeg(x, y, 12.5, 33, 9, 39.5) < 3.1,                           // 3 left leg
     (x, y) => rrect(x, y, 8.5, 20, 23.5, 34, 3),                             // 4 torso
     (x, y) => dSeg(x, y, 9, 22.5, 6, 30) < 2.6 || dSeg(x, y, 6, 30, 8.5, 34) < 2.4, // 5 left arm (bent)
     (x, y) => Math.hypot(x - 16, y - 11.5) < 11,                             // 6 helmet
+    (x, y) => mic && (megaphone(x, y) || dSeg(x, y, 29.5, 13, 29.5, 16.4) < 0.9), // 7 megaphone and its handle
   ];
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) parts.forEach((f, i) => { if (f(x + 0.5, y + 0.5)) id[y * W + x] = i; });
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) parts.forEach((f, i) => { if (f((x + 0.5) / S, (y + 0.5) / S)) id[y * W + x] = i; });
   const at = (x: number, y: number) => (x < 0 || y < 0 || x >= W || y >= H ? -1 : id[y * W + x]);
-  const SUIT = ["#8f7a52", "#bda57a", "#dcc99a", "#f3e3b5", "#fff4d6"];
+  // flat = the poster look: a cream suit in few flat tones with slate-blue trim, instead of the site's tan
+  const SUIT = flat ? ["#8d9db3", "#cbd0d2", "#f1ead3", "#f1ead3", "#fffbee"] : ["#8f7a52", "#bda57a", "#dcc99a", "#f3e3b5", "#fff4d6"];
+  const TRIM = flat ? "#6f86a3" : null, INK = flat ? "#0c1738" : "#14202f";
   const SLATE = ["#2c3a48", "#3b4d5e", "#4d6273", "#627a8c", "#7a93a5"];
   const px: Px[] = [];
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const p = at(x, y);
     if (p < 0) continue;
+    const u = (x + 0.5) / S, v = (y + 0.5) / S, ux = Math.floor(u), uy = Math.floor(v); // position in S = 1 pixels
     // visor: large dark oval with a cyan glint at the upper right
     if (p === 6) {
-      const vx = (x + 0.5 - 16.5) / 7.8, vy = (y + 0.5 - 11.5) / 6.6, vr = vx * vx + vy * vy;
+      const vx = (u - 16.5) / 7.8, vy = (v - 11.5) / 6.6, vr = vx * vx + vy * vy;
       if (vr < 1) {
         let c = vy > 0.35 ? "#1b3552" : "#22405f";
         if (vr > 0.82) c = "#14263b";
         const ang = Math.atan2(vy, vx);
         if (vr > 0.42 && vr < 0.74 && ang > -1.45 && ang < -0.35) c = "#8ecde0";
-        if ((x === 12 && y === 9) || (x === 13 && y === 9)) c = "#4f7fa6";
+        if ((ux === 12 && uy === 9) || (ux === 13 && uy === 9)) c = "#4f7fa6";
         px.push({ x, y, c });
         continue;
       }
     }
+    if (p === 7) {
+      const t = v - 11; // above (negative) or below the megaphone's centre line
+      let c: string;
+      if (!megaphone(u, v)) c = ux <= 28 ? "#4d6273" : "#2c3a48";                          // handle
+      else if (u >= 36) c = t < -2 ? "#ff6b6f" : t < 2.5 ? "#e5484d" : "#b5343a";          // red rim
+      else if (u < 27) c = t < 0 ? "#8b9099" : "#62676f";                                  // mouthpiece
+      else if (ux === 27) c = "#3b4d5e";                                                   // collar
+      else { const k = t / (1.6 + (u - 27) * 0.36); c = k < -0.35 ? "#ffffff" : k < 0.3 ? "#e6e9ee" : "#b4bac4"; } // white cone, lit from above
+      px.push({ x, y, c });
+      continue;
+    }
     let d = 0;
-    while (d < 3 && at(x + d + 1, y + d + 1) === p) d++;
-    const lit = at(x - 1, y) !== p || at(x, y - 1) !== p;
-    let lv = d === 0 ? 0 : d === 1 ? 1 : d === 2 ? 2 : 3;
+    while (d < 3 * S && at(x + d + 1, y + d + 1) === p) d++;
+    let lit = false, edge = false;
+    for (let k = 1; k <= S; k++) {
+      if (at(x - k, y) !== p || at(x, y - k) !== p) lit = true;
+      if ([at(x + k, y), at(x, y + k)].some((q) => q >= 0 && q < p)) edge = true;
+    }
+    // shade by depth from the lower-right edge; on finer grids the steps are dithered into each other
+    let lv = S === 1 ? d : Math.max(0, Math.min(3, Math.floor(d / S + (bayer(x, y) - 0.5) * 0.9)));
     if (lit && lv >= 2) lv = 4;
-    if ([at(x + 1, y), at(x, y + 1)].some((q) => q >= 0 && q < p)) lv = Math.min(lv, 1);
+    if (edge) lv = Math.min(lv, 1);
     let c = (p === 0 ? SLATE : SUIT)[lv];
     // collar ring under the helmet
-    if (p === 4 && y <= 21) c = SUIT[Math.max(1, lv - 1)];
+    if (p === 4 && uy <= 21) c = TRIM ?? SUIT[Math.max(1, lv - 1)];
     // belt
-    if (p === 4 && (y === 31 || y === 32)) c = SUIT[1];
+    if (p === 4 && (uy === 31 || uy === 32)) c = TRIM ?? SUIT[1];
     // gloves + boots
-    if ((p === 5 && y >= 32) || (p === 1 && y >= 29)) c = SUIT[Math.max(0, lv - 1)];
-    if ((p === 2 && y >= 40) || (p === 3 && y >= 38)) c = SLATE[Math.max(1, lv)];
+    if ((p === 5 && uy >= 32) || (p === 1 && (mic ? uy <= 20 : uy >= 29))) c = SUIT[Math.max(0, lv - 1)];
+    if ((p === 2 && uy >= 40) || (p === 3 && uy >= 38)) c = SLATE[Math.max(1, lv)];
     // knee bands
-    if ((p === 2 && y === 37) || (p === 3 && y === 36)) c = SUIT[1];
+    if ((p === 2 && uy === 37) || (p === 3 && uy === 36)) c = TRIM ?? SUIT[1];
     px.push({ x, y, c });
   }
+  // one S = 1 pixel, as an S x S block
+  const block = (bx: number, by: number, c: string) => { for (let sy = 0; sy < S; sy++) for (let sx = 0; sx < S; sx++) px.push({ x: bx * S + sx, y: by * S + sy, c }); };
   // chest panel with the Studio1 mark (bar + stepped "1")
-  for (let y = 23; y <= 28; y++) for (let x = 12; x <= 18; x++) px.push({ x, y, c: y === 23 || x === 12 ? "#7a93a5" : "#4d6273" });
-  [[14, 24], [14, 25], [14, 26], [14, 27], [15, 27], [17, 24], [17, 25], [17, 26], [17, 27], [16, 25]].forEach(([x, y]) => px.push({ x, y, c: "#f3e3b5" }));
+  for (let y = 23; y <= 28; y++) for (let x = 12; x <= 18; x++) block(x, y, y === 23 || x === 12 ? "#7a93a5" : "#4d6273");
+  [[14, 24], [14, 25], [14, 26], [14, 27], [15, 27], [17, 24], [17, 25], [17, 26], [17, 27], [16, 25]].forEach(([x, y]) => block(x, y, "#f3e3b5"));
   // backpack light
-  px.push({ x: 5, y: 18, c: "#e5484d" }, { x: 5, y: 20, c: "#7be05a" });
-  px.push(...outline(W, H, (x, y) => at(x, y) >= 0, "#14202f"));
+  block(5, 18, "#e5484d"); block(5, 20, "#7be05a");
+  if (S === 1) px.push(...outline(W, H, (x, y) => at(x, y) >= 0, INK));
+  else {
+    const t = Math.max(1, Math.round(S * 0.6)); // outline thickness grows with the detail
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      if (at(x, y) >= 0) continue;
+      let near = false;
+      for (let dy = -t; dy <= t && !near; dy++) for (let dx = -t; dx <= t; dx++) if (dx * dx + dy * dy <= t * t + 1 && at(x + dx, y + dy) >= 0) { near = true; break; }
+      if (near) px.push({ x, y, c: INK });
+    }
+  }
   return { W, H, px };
-})();
+};
+const ASTRONAUT = buildAstronaut();
+// the megaphone astronaut is only used on posters, so it is drawn on first use (detail = pixels per site pixel)
+const micCache = new Map<string, ReturnType<typeof buildAstronaut>>();
+export function AstronautMic({ detail = 1, flat = false, ...p }: SP & { detail?: number; flat?: boolean }) {
+  const key = `${detail}${flat}`;
+  let a = micCache.get(key);
+  if (!a) { a = buildAstronaut(true, detail, flat); micCache.set(key, a); }
+  return <Pix w={a.W} h={a.H} px={a.px} {...p} />;
+}
+// the site's astronaut in the poster palette (cream suit, slate-blue trim)
+let flatAstro: ReturnType<typeof buildAstronaut> | undefined;
+export function AstronautFlat(p: SP) {
+  flatAstro ??= buildAstronaut(false, 1, true);
+  return <Pix w={flatAstro.W} h={flatAstro.H} px={flatAstro.px} {...p} />;
+}
 export const Astronaut = (p: SP) => <Pix w={ASTRONAUT.W} h={ASTRONAUT.H} px={ASTRONAUT.px} {...p} />;
 
 /* ===================== Satellite (gold-foil body, teal solar wings) ===================== */

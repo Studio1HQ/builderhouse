@@ -24,7 +24,25 @@ const KIT = {
   neptune: [1080, 1080, "instagram-post-stay-tuned.png"],
   venus: [1080, 1080, "instagram-post-registrations-open-soon.png"],
   "email-banner": [1200, 440, "../public/email/banner.png"],
+  "waitlist-post": [1080, 1080, "instagram-post-join-the-waitlist.png"],
+  "waitlist-portrait": [1080, 1350, "instagram-portrait-join-the-waitlist.png"],
+  "waitlist-story": [1080, 1920, "instagram-story-join-the-waitlist.png"],
+  "teaser-post": [1080, 1080, "instagram-post-teaser.png"],
+  "teaser-portrait": [1080, 1350, "instagram-portrait-teaser.png"],
+  "teaser-story": [1080, 1920, "instagram-story-teaser.png"],
+  "teaser-landscape": [1920, 1080, "landscape-poster-teaser.png"],
+  "soon-post": [1080, 1080, "instagram-post-coming-soon.png"],
+  "soon-portrait": [1080, 1350, "instagram-portrait-coming-soon.png"],
+  "soon-story": [1080, 1920, "instagram-story-coming-soon.png"],
+  "waitlist-landscape": [1920, 1080, "landscape-poster-join-the-waitlist.png"],
+  "soon-landscape": [1920, 1080, "landscape-poster-coming-soon.png"],
+  "partners-post": [1080, 1080, "instagram-post-call-for-partners.png"],
+  "partners-portrait": [1080, 1350, "instagram-portrait-call-for-partners.png"],
+  "partners-story": [1080, 1920, "instagram-story-call-for-partners.png"],
+  "partners-landscape": [1920, 1080, "landscape-poster-call-for-partners.png"],
 };
+// optional: only render formats whose name starts with this (e.g. "waitlist")
+const ONLY = process.argv[3];
 const OUT = join(process.cwd(), "socials");
 mkdirSync(OUT, { recursive: true });
 
@@ -41,11 +59,13 @@ const ev = async (e) => (await send("Runtime.evaluate", { expression: e, returnB
 await send("Page.enable"); await send("Runtime.enable");
 
 for (const [format, [w, h, file]] of Object.entries(KIT)) {
+  if (ONLY && !format.startsWith(ONLY)) continue;
   await send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: false });
   await send("Page.navigate", { url: `${BASE}/socials-kit/${format}` });
   for (let i = 0; i < 80; i++) { await sleep(250); if (await ev("document.readyState === 'complete' && !!document.querySelector('.sx')")) break; }
   await ev("document.fonts.ready.then(() => true)");
   await sleep(2500); // let the canvases render
+  await ev("document.querySelectorAll('nextjs-portal').forEach((n) => n.remove())"); // dev-mode badge must not end up in the image
   const shot = await send("Page.captureScreenshot", { format: "png", clip: { x: 0, y: 0, width: w, height: h, scale: 1 } });
   writeFileSync(join(OUT, file), Buffer.from(shot.result.data, "base64"));
   console.log("✓", file);
