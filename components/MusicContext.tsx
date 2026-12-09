@@ -32,6 +32,7 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
   const [volume, setVolume] = useState(1);
   const [time, setTime] = useState({ cur: 0, dur: 0 });
   const started = useRef(false);
+  const blobs = useRef(new Map<string, Promise<string>>()); // downloaded tracks, by file address
   const [autoplayBlocked, setAutoplayBlocked] = useState(false);
   const track = PLAYLIST[idx];
   const isSynth = track.synth !== undefined;
@@ -94,11 +95,28 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
       setTime(s.position);
       if (started.current) s.play().then(() => setPlaying(true)); else setPlaying(false);
     } else if (track.src) {
-      a.src = track.src;
-      a.load();
-      if (started.current) a.play().catch(() => setPlaying(false));
+      // The file is downloaded in full first and played from memory. Pointing the player straight at the file
+      // lets the browser pause the download half-way, and on the live site (one shared HTTP/2 connection)
+      // that paused download held up every later request, so links like "Apply to partner" did nothing.
+      const [url, frag = ""] = track.src.split("#");
+      const startAt = parseFloat(/(?:^|&)t=([\d.]+)/.exec(frag)?.[1] ?? "0") || 0;
+      a.removeAttribute("src");
+      let alive = true;
+      let got = blobs.current.get(url);
+      if (!got) {
+        got = fetch(url).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.blob(); }).then((b) => URL.createObjectURL(b));
+        blobs.current.set(url, got);
+      }
+      got.then((blobUrl) => {
+        if (!alive) return;
+        a.src = blobUrl;
+        if (startAt) a.addEventListener("loadedmetadata", () => { a.currentTime = startAt; }, { once: true });
+        a.load();
+        if (started.current) a.play().catch(() => setPlaying(false));
+      }).catch(() => { blobs.current.delete(url); if (alive) next(); });
+      return () => { alive = false; };
     }
-  }, [track]);
+  }, [track, next]);
 
   const start = useCallback(() => {
     started.current = true;
@@ -118,8 +136,8 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
     const attempt = () => {
       if (started.current) return;
       const a = audio.current;
-      // wait (up to ~5 s) for the track to be attached
-      if (!a?.getAttribute("src") && PLAYLIST[idx].synth === undefined && tries++ < 20) { id = window.setTimeout(attempt, 250); return; }
+      // wait (up to ~15 s) for the track to download
+      if (!a?.getAttribute("src") && PLAYLIST[idx].synth === undefined && tries++ < 60) { id = window.setTimeout(attempt, 250); return; }
       if (!a?.getAttribute("src")) { setAutoplayBlocked(true); return; } // synth audio always needs a gesture
       a.play().then(() => { started.current = true; }).catch(() => { setAutoplayBlocked(true); /* blocked: wait for a gesture */ });
     };

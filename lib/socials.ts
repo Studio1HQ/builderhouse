@@ -1,5 +1,5 @@
 // Social media kit formats (shared by the render page, the artwork and scripts/render-socials.mjs).
-export type Format = "post" | "story" | "landscape" | "x-header" | "linkedin-banner" | "moon" | "earth" | "moon-story" | "earth-story" | "jupiter" | "saturn" | "mars" | "neptune" | "venus" | "email-banner";
+export type Format = "post" | "story" | "landscape" | "x-header" | "linkedin-banner" | "moon" | "earth" | "moon-story" | "earth-story" | "jupiter" | "saturn" | "mars" | "neptune" | "venus" | "email-banner" | "waitlist-post" | "waitlist-portrait" | "waitlist-story" | "soon-post" | "soon-portrait" | "community-post" | "community-portrait" | "community-story" | "community-landscape" | "teaser-post" | "teaser-portrait" | "teaser-story" | "teaser-landscape" | "teaser2-post" | "teaser2-portrait" | "teaser2-story" | "teaser2-landscape" | "soon-story" | "waitlist-landscape" | "soon-landscape" | "partners-post" | "partners-portrait" | "partners-story" | "partners-landscape";
 export const FORMATS: Record<Format, { w: number; h: number; file: string; label: string }> = {
   post: { w: 1080, h: 1080, file: "instagram-post-builder-house.png", label: "Instagram / LinkedIn post · 1080×1080" },
   story: { w: 1080, h: 1920, file: "instagram-story-builder-house.png", label: "Instagram / WhatsApp story · 1080×1920" },
@@ -16,4 +16,28 @@ export const FORMATS: Record<Format, { w: number; h: number; file: string; label
   neptune: { w: 1080, h: 1080, file: "instagram-post-stay-tuned.png", label: "Minimal Neptune post · 1080×1080" },
   "email-banner": { w: 1200, h: 440, file: "email-banner.png", label: "Email header banner · 1200×440" },
   venus: { w: 1080, h: 1080, file: "instagram-post-registrations-open-soon.png", label: "Minimal Venus post · 1080×1080" },
+  "waitlist-post": { w: 1080, h: 1080, file: "instagram-post-join-the-waitlist.png", label: "Waitlist Instagram post · 1080×1080" },
+  "waitlist-portrait": { w: 1080, h: 1350, file: "instagram-portrait-join-the-waitlist.png", label: "Waitlist Instagram portrait post · 1080×1350" },
+  "waitlist-story": { w: 1080, h: 1920, file: "instagram-story-join-the-waitlist.png", label: "Waitlist Instagram story · 1080×1920" },
+  "community-post": { w: 1080, h: 1080, file: "instagram-post-community-partners.png", label: "Community partners Instagram post · 1080×1080" },
+  "community-portrait": { w: 1080, h: 1350, file: "instagram-portrait-community-partners.png", label: "Community partners Instagram portrait post · 1080×1350" },
+  "community-story": { w: 1080, h: 1920, file: "instagram-story-community-partners.png", label: "Community partners Instagram story · 1080×1920" },
+  "community-landscape": { w: 1920, h: 1080, file: "landscape-poster-community-partners.png", label: "Community partners landscape poster · 1920×1080" },
+  "teaser-post": { w: 1080, h: 1080, file: "instagram-post-teaser.png", label: "Teaser Instagram post · 1080×1080" },
+  "teaser-portrait": { w: 1080, h: 1350, file: "instagram-portrait-teaser.png", label: "Teaser Instagram portrait post · 1080×1350" },
+  "teaser-story": { w: 1080, h: 1920, file: "instagram-story-teaser.png", label: "Teaser Instagram story · 1080×1920" },
+  "teaser-landscape": { w: 1920, h: 1080, file: "landscape-poster-teaser.png", label: "Teaser landscape poster · 1920×1080" },
+  "teaser2-post": { w: 1080, h: 1080, file: "instagram-post-teaser-2.png", label: "Teaser 2 Instagram post · 1080×1080" },
+  "teaser2-portrait": { w: 1080, h: 1350, file: "instagram-portrait-teaser-2.png", label: "Teaser 2 Instagram portrait post · 1080×1350" },
+  "teaser2-story": { w: 1080, h: 1920, file: "instagram-story-teaser-2.png", label: "Teaser 2 Instagram story · 1080×1920" },
+  "teaser2-landscape": { w: 1920, h: 1080, file: "landscape-poster-teaser-2.png", label: "Teaser 2 landscape poster · 1920×1080" },
+  "soon-post": { w: 1080, h: 1080, file: "instagram-post-coming-soon.png", label: "Coming soon Instagram post · 1080×1080" },
+  "soon-portrait": { w: 1080, h: 1350, file: "instagram-portrait-coming-soon.png", label: "Coming soon Instagram portrait post · 1080×1350" },
+  "soon-story": { w: 1080, h: 1920, file: "instagram-story-coming-soon.png", label: "Coming soon Instagram story · 1080×1920" },
+  "waitlist-landscape": { w: 1920, h: 1080, file: "landscape-poster-join-the-waitlist.png", label: "Waitlist landscape poster · 1920×1080" },
+  "soon-landscape": { w: 1920, h: 1080, file: "landscape-poster-coming-soon.png", label: "Coming soon landscape poster · 1920×1080" },
+  "partners-post": { w: 1080, h: 1080, file: "instagram-post-call-for-partners.png", label: "Call for partners Instagram post · 1080×1080" },
+  "partners-portrait": { w: 1080, h: 1350, file: "instagram-portrait-call-for-partners.png", label: "Call for partners Instagram portrait post · 1080×1350" },
+  "partners-story": { w: 1080, h: 1920, file: "instagram-story-call-for-partners.png", label: "Call for partners Instagram story · 1080×1920" },
+  "partners-landscape": { w: 1920, h: 1080, file: "landscape-poster-call-for-partners.png", label: "Call for partners landscape poster · 1920×1080" },
 };

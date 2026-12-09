@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { LOGIN_URL, REGISTER_URL } from "@/lib/launch";
 import { useEffect, useRef, useState } from "react";
 
 /** Phone/tablet menu for the landing page: section links, the account actions and Discord. */
@@ -30,8 +30,8 @@ export default function MobileNav({ links, open: regOpen, discord }: { links: [s
           <span className="mnav-sep" />
           {regOpen ? (
             <div className="mnav-cta">
-              <Link href="/login" className="btn btn-glass btn-sm" onClick={() => setOpen(false)}>Log in</Link>
-              <Link href="/signup" className="btn btn-primary btn-sm" onClick={() => setOpen(false)}>Register</Link>
+              <a href={LOGIN_URL} className="btn btn-glass btn-sm" onClick={() => setOpen(false)}>Log in</a>
+              <a href={REGISTER_URL} className="btn btn-primary btn-sm" onClick={() => setOpen(false)}>Register</a>
             </div>
           ) : (
             <div className="mnav-cta">

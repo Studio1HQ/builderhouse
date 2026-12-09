@@ -1,5 +1,6 @@
 import { EVENT } from "@/lib/event";
 import { GEO, LEGAL_NAME, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
+import { REGISTER_URL, REGISTRATION_OPEN } from "@/lib/launch";
 
 /**
  * Structured data for search & answer engines (SEO / AEO / GEO):
@@ -37,7 +38,7 @@ export default function JsonLd() {
       geo: { "@type": "GeoCoordinates", latitude: GEO.lat, longitude: GEO.lng },
     },
     organizer: { "@type": "Organization", name: "Studio1", legalName: LEGAL_NAME, url: "https://studio1hq.com" },
-    offers: { "@type": "Offer", price: "0", priceCurrency: "INR", availability: "https://schema.org/InStock", url: `${SITE_URL}/signup` },
+    offers: { "@type": "Offer", price: "0", priceCurrency: "INR", availability: "https://schema.org/InStock", url: REGISTRATION_OPEN ? REGISTER_URL : `${SITE_URL}/#updates` },
     image: [`${SITE_URL}/opengraph-image`],
   } : null;
   if (event) event["@type"] = "Event";
