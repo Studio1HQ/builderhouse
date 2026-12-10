@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { MailIcon } from "@/components/Sprites";
 import ConsentTicks, { consentErrors, type Consent } from "@/components/ConsentTicks";
 import { EMAIL_OK, HACKATHON_SLUG, postForm, saveToNeon, storedRef, type FieldErrors } from "@/lib/forms";
+import { trackEvent } from "@/lib/analytics";
 
 const ROLES = [
   { v: "student", l: "Student" },
@@ -53,6 +54,7 @@ export default function Waitlist() {
     const r = await postForm("/api/hackathons/waitlist", body);
     if (!r.ok) { setErrors(r.fields); setState("error"); setMsg(r.error); return; }
     void saveToNeon("/api/waitlist", body);
+    if (!r.already) trackEvent("waitlist_signup", { role });
     setState("done");
     setOpen(false);
     setMsg(r.already ? "You're already on the waitlist. We'll email you when registrations open." : "You're on the waitlist. Check your inbox for a confirmation.");
