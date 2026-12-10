@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import ConsentTicks, { consentErrors, type Consent } from "@/components/ConsentTicks";
 import { ReqStar } from "@/components/TeamSignup";
 import { EMAIL_OK, HACKATHON_SLUG, postForm, saveToNeon, type FieldErrors } from "@/lib/forms";
+import { trackEvent } from "@/lib/analytics";
 
 const KINDS = [
   { v: "sponsor", l: "Sponsor" },
@@ -58,6 +59,7 @@ export default function PartnerForm({ initialKind = "" }: { initialKind?: string
     const r = await postForm("/api/hackathons/partners", body);
     if (!r.ok) { setErrors(r.fields); setState("error"); setMsg(r.error); return; }
     void saveToNeon("/api/partner", body);
+    trackEvent("partner_application", { partner_kind: kind });
     setState("done");
   };
 

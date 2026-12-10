@@ -5,6 +5,7 @@ import { GEO, KEYWORDS, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from
 import RefTracker from "@/components/RefTracker";
 import { MusicProvider } from "@/components/MusicContext";
 import ClickSound from "@/components/ClickSound";
+import Analytics from "@/components/Analytics";
 
 // Same type setup as cycoders.in: Instrument Sans (variable 100–900) everywhere.
 const instrumentSans = Instrument_Sans({ subsets: ["latin"], variable: "--font-instrument-sans", display: "swap" });
@@ -42,6 +43,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <RefTracker />
         <ClickSound />
         <MusicProvider>{children}</MusicProvider>
+        <Analytics />
       </body>
     </html>
   );
