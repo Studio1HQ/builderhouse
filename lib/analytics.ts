@@ -8,6 +8,8 @@
  * "production", so previews and `next dev` send nothing. There is no cookie
  * banner here, so visitors in the EEA, the UK and Switzerland stay at "denied"
  * (cookieless pings only). Ad storage is denied everywhere: the site runs no ads.
+ * Referral links (?ref=NAME-CODE) never reach GA: RefTracker removes `ref` from the
+ * address bar before gtag.js loads and reads the URL.
  */
 export const GA_MEASUREMENT_ID = "G-2VTPYVBGWQ";
 
